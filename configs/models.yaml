@@ -1,0 +1,83 @@
+# OralCell-Perturb-Bench Model & Endpoint Registry
+# Edit model_id and api_base to swap CellGemma E4B for CellGemma 2/3 or any
+# OpenAI-compatible /v1/completions endpoint with zero code changes.
+
+cache:
+  directory: ".cache/api_responses"
+  enabled: true
+
+models:
+  mean_shift_baseline:
+    kind: "null_mean_shift"
+    description: "Mandatory Null #1 (0 API cost): predicts 0 residual beyond mean_delta_global."
+    enabled: true
+
+  permuted_null_control:
+    kind: "null_permutation"
+    description: "Mandatory Null #2: exact (k+1)/(n+1) permutation p-value across N=100 random/housekeeping perturbations."
+    n_permutations: 100
+    seed: 42
+    enabled: true
+
+  cellgemma_remote_api:
+    kind: "remote_completions"
+    description: "Stage 1 CellGemma remote HTTPS completions endpoint (raw prompt pass-through)."
+    model_id: "google/cellgemma-e4b"
+    api_base: "https://router.huggingface.co/v1"
+    completions_path: "/completions"
+    api_key_env: "HF_TOKEN"
+    timeout_seconds: 60.0
+    max_retries: 4
+    backoff_base_seconds: 1.0
+    generation:
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 1024
+      stop:
+        - "<turn|>"
+        - "<eos>"
+    enabled: true
+
+  cellgemma_vertex_garden:
+    kind: "remote_completions"
+    description: "Alternative Stage 1 endpoint on Google Vertex AI Model Garden REST API."
+    model_id: "google/cellgemma-e4b"
+    api_base: "https://us-central1-aiplatform.googleapis.com/v1"
+    completions_path: "/projects/${GCP_PROJECT_ID}/locations/us-central1/endpoints/${VERTEX_ENDPOINT_ID}:rawPredict"
+    api_key_env: "VERTEX_ACCESS_TOKEN"
+    timeout_seconds: 60.0
+    max_retries: 4
+    backoff_base_seconds: 1.0
+    generation:
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 1024
+      stop:
+        - "<turn|>"
+        - "<eos>"
+    enabled: false
+
+decoders:
+  tahoe_epithelial:
+    dataset_id: "tahoe"
+    cohort: "oscc_pemt"
+    path: "decoders/tahoe"
+    description: "Epithelial cancer ExpressionDecoder matched to OSCC p-EMT reversal."
+
+  sciplex_epithelial:
+    dataset_id: "sciplex"
+    cohort: "oscc_pemt"
+    path: "decoders/sciplex"
+    description: "Sci-Plex epithelial drug perturbation ExpressionDecoder matched to OSCC p-EMT reversal."
+
+  parse_pbmc:
+    dataset_id: "parse"
+    cohort: "periodontitis_immune"
+    path: "decoders/parse"
+    description: "Parse PBMC cytokine ExpressionDecoder matched to Periodontitis immune leukocytes."
+
+  dong_pbmc:
+    dataset_id: "dong"
+    cohort: "periodontitis_immune"
+    path: "decoders/dong"
+    description: "Dong PBMC ExpressionDecoder matched to Periodontitis immune leukocytes."
