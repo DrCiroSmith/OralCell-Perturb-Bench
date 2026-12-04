@@ -7,8 +7,14 @@ from pathlib import Path
 
 from hypothesis import given, settings, strategies as st
 import numpy as np
+import pytest
 
-from oralcell_perturb.decoder import DecoderLayer, ExpressionDecoder, soft_clamp_exp
+from oralcell_perturb.decoder import (
+    DecoderLayer,
+    ExpressionDecoder,
+    reconstruct_expression,
+    soft_clamp_exp,
+)
 
 
 def _build_test_decoder(in_dim: int = 4, hidden_dim: int = 6, out_dim: int = 4) -> ExpressionDecoder:
@@ -117,3 +123,34 @@ def test_decoder_from_directory_json(tmp_path: Path) -> None:
     assert np.all(out.predicted_expr >= 0.0)
     assert np.allclose(out.predicted_expr, np.array([1.6, 0.0]))
     assert dec.kg_sentences["EZH2"].startswith("EZH2 knockdown")
+
+
+_HF_ARTIFACTS = Path("data/hf_artifacts")
+
+
+@pytest.mark.skipif(
+    not (_HF_ARTIFACTS / "controls_sample.json").exists(),
+    reason="HF artifacts not fetched locally",
+)
+@pytest.mark.parametrize("decoder_name", ["tahoe", "sciplex", "parse", "dong"])
+def test_real_cellgemma_safetensors_decoder_zero_shape_mismatch(decoder_name: str) -> None:
+    dec = ExpressionDecoder.from_directory(_HF_ARTIFACTS / "decoders" / decoder_name)
+    assert dec.input_dim == 12
+
+    controls = json.loads((_HF_ARTIFACTS / "controls_sample.json").read_text(encoding="utf-8"))
+    ds = controls.get(decoder_name, controls["tahoe"])
+    genes = [g.upper() for g in ds["genes"]]
+    ctrl_expr = np.array(ds["cells"][0]["expression"], dtype=np.float64)
+    baseline = np.maximum(0.0, ctrl_expr + dec.mean_delta_vector(genes))
+
+    pred_expr, pred_lfc = reconstruct_expression(
+        f"+{genes[0]} +{genes[1]} -{genes[2]}",
+        genes,
+        ctrl_expr,
+        baseline,
+        dec,
+    )
+    assert pred_expr.shape == ctrl_expr.shape
+    assert pred_lfc.shape == ctrl_expr.shape
+    assert np.all(np.isfinite(pred_expr))
+    assert np.all(pred_expr >= 0.0)

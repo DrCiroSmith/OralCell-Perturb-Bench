@@ -6,9 +6,11 @@ import re
 from typing import Mapping
 
 PROMPT_INSTRUCTION = (
-    "Given the baseline single-cell gene expression profile ranked from highest to "
-    "lowest expression and the specified perturbation, predict the ranked genes "
-    "after perturbation."
+    "Examine how the single-cell sample, captured in 'Source:', responds"
+    " transcriptionally to the perturbation under the stated experimental"
+    " conditions. You are given the dataset-wide average prediction in 'Mean"
+    " Global prediction:' and you need to predict the residual from that mean"
+    " to the true final expression."
 )
 
 TURN_USER_OPEN = "<|turn>user\n"

@@ -6,7 +6,7 @@ __pycache__/
 .hypothesis/
 .cache/
 cache/
-data/raw/
+data/
 *.h5ad
 *.pt
 *.pth
