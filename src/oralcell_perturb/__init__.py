@@ -1,7 +1,11 @@
 """OralCell-Perturb-Bench: cloud-API-first single-cell oral perturbation benchmark."""
 
 from oralcell_perturb.api_client import CompletionResult, RemoteCompletionsClient
-from oralcell_perturb.baselines import MeanShiftBaseline, PermutedNullControl
+from oralcell_perturb.baselines import (
+    MeanShiftBaseline,
+    PermutedNullControl,
+    PermutedResidualNull,
+)
 from oralcell_perturb.cache import DiskResponseCache, compute_prompt_hash
 from oralcell_perturb.config import BenchmarkConfig, load_config
 from oralcell_perturb.decoder import ExpressionDecoder, soft_clamp_exp
@@ -27,6 +31,7 @@ __all__ = [
     "MeanShiftBaseline",
     "PROMPT_INSTRUCTION",
     "PermutedNullControl",
+    "PermutedResidualNull",
     "RemoteCompletionsClient",
     "build_perturbation_prompt",
     "compute_prompt_hash",

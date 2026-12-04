@@ -28,12 +28,12 @@ I separate evaluation into two decoupled stages so I can diagnose whether failur
 2. **Stage 2 (Expression-Space Evaluation):** Reconstruct `predicted_expr = baseline + delta` using the pure-NumPy `ExpressionDecoder` and evaluate Pearson Delta (`r` between predicted `delta` and observed `delta`) and MSE/MAE on log-normalized expression. If Stage 1 succeeds while Stage 2 fails, the failure is isolated to decoder OOD calibration rather than foundation-model gene reasoning.
 
 ## 4. Pre-Registered Disproof Gates
-A candidate model is **disproved** (rejected) on a cohort if it fails any of the following gates:
+I separate the two mandatory null contrasts so that `mean_delta_global` scale is never conflated with foundation-model residual reasoning:
 
-1. **Gate 1 (Beat Mean-Shift Null):** Candidate Pearson Delta and Spearman rank correlation must strictly exceed `mean_shift_baseline` (which predicts `0` residual beyond `mean_delta_global`).
-2. **Gate 2 (Permutation Significance):** Exact permutation p-value `p = (k + 1) / (n + 1)` across `N = 100` random/housekeeping perturbations must satisfy `p < 0.05` (`k <= 3` for `n = 100`, where `k` is the count of null perturbations scoring at least as high as the target perturbation).
-3. **Gate 3 (Non-Negativity Invariant):** Every reconstructed expression vector must satisfy `predicted_expr = baseline + delta >= 0` across all genes and all finite inputs.
-4. **Gate 4 (Biological Directionality):** On Cohort 1 (`oscc_pemt`), p-EMT reversal perturbations must yield positive net `CDH1` shift relative to `SNAI2`/`LAMB3`/`VIM`/`SERPINE1`. On Cohort 2 (`periodontitis_immune`), cytokine perturbations must recover canonical pro-inflammatory / resolution response directionality.
+1. **Baseline Anchor (`MeanShiftBaseline`, `residual = 0`):** Reports exact `Pearson Delta` (`Delta_0`) and `Spearman Rank` for `baseline = max(0, ctrl + mean_delta_global)`. Any candidate model MUST exceed this floor (`Delta_model - Delta_0 > 0`).
+2. **Residual Permutation Null (`PermutedResidualNull`):** Holds `mean_delta_global` intact (`baseline = max(0, ctrl + mean_delta_global)`) and permutes only the residual gene shifts (`+GENE` / `-GENE`) across `N = 100` random perturbations. Under this contrast, `MeanShiftBaseline` (`residual = 0`) sits honestly around `p ~ 0.50 to 1.00`, while a true model must achieve `p = (k + 1) / (n + 1) < 0.05` (`k <= 3` for `n = 100`).
+3. **Non-Negativity Invariant:** Every reconstructed expression vector must satisfy `predicted_expr = baseline + delta >= 0` across all genes and all finite inputs.
+4. **Biological Directionality:** On Cohort 1 (`oscc_pemt`), p-EMT reversal perturbations must yield positive net `CDH1` shift relative to `SNAI2`/`LAMB3`/`VIM`/`SERPINE1`. On Cohort 2 (`periodontitis_immune`), cytokine perturbations must recover canonical pro-inflammatory / resolution response directionality.
 
 ## 5. API-Caching Provenance
 Every Stage 1 remote call is hashed using SHA-256 over the canonical JSON serialization of `(model_id, raw_prompt, temperature, top_p, max_tokens, stop)` and persisted to `.cache/api_responses/<sha256>.json`.

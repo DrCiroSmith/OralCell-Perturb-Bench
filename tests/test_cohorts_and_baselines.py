@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from oralcell_perturb.baselines import MeanShiftBaseline, PermutedNullControl
+from oralcell_perturb.baselines import (
+    MeanShiftBaseline,
+    PermutedNullControl,
+    PermutedResidualNull,
+)
+from oralcell_perturb.cli import main as cli_main
 from oralcell_perturb.cohorts import (
     COHORT_REGISTRY,
     PerturbationTarget,
@@ -79,3 +84,31 @@ def test_disproof_gates_and_baselines() -> None:
     )
     assert perm.n_permutations == 100
     assert perm.p_value < 0.05
+
+
+def test_permuted_residual_null_zero_residual_is_non_significant() -> None:
+    rng = np.random.default_rng(7)
+    ctrl = rng.uniform(0.0, 5.0, size=200)
+    mean_delta = rng.normal(0.0, 0.2, size=200)
+    baseline = np.maximum(0.0, ctrl + mean_delta)
+    true_delta = rng.normal(0.0, 1.0, size=200)
+
+    res = PermutedResidualNull(n_permutations=100, seed=42).evaluate(
+        ctrl_expr=ctrl,
+        baseline_expr=baseline,
+        candidate_residual=np.zeros_like(ctrl),
+        true_delta=true_delta,
+    )
+    assert res.observed_score == 0.0
+    assert res.p_value >= 0.20
+
+
+def test_cli_dry_run_api_never_prints_secrets(monkeypatch, capsys) -> None:
+    monkeypatch.setenv("HF_TOKEN", "super-secret-token-value-12345")
+    rc = cli_main(["-" * 2 + "dry-run-api"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "HF_TOKEN: SET" in out
+    assert "super-secret-token-value-12345" not in out
+    assert "10-cell pilot" in out
+    assert "50-cell full" in out
