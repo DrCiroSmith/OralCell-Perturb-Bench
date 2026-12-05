@@ -74,7 +74,7 @@ def build_fig1_svg(data: dict[str, Any], theme: str) -> str:
     out.append(f'<rect x="175" y="76" width="14" height="10" rx="2" fill="{t["null"]}"/><text x="195" y="85" font-family="Inter,system-ui,sans-serif" font-size="11" fill="{t["muted"]}">Delta_0 (0-Residual Baseline)</text>')
 
     zero_x = 460
-    scale = 680.0  # 0.30 -> 204px
+    scale = 680.0
     out.append(f'<line x1="{zero_x}" y1="104" x2="{zero_x}" y2="334" stroke="{t["border"]}" stroke-width="1.5" stroke-dasharray="4 3"/>')
     for tick in (-0.30, -0.15, 0.00, 0.15, 0.30):
         tx = zero_x + tick * scale
@@ -206,7 +206,7 @@ def build_readme(data: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
+def build_html(data: dict[str, Any], payload: dict[str, Any]) -> str:
     res = data["results"]
     rows_html = []
     for label, r in [
@@ -222,261 +222,287 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
             f"<td>{r['cellgemma_pearson_mean']:.4f}</td>"
             f"<td>{r['delta_0_pearson_mean']:.4f}</td>"
             f"<td>{r['cellgemma_top100_deg_pearson']:.4f} / {r['delta_0_top100_deg_pearson']:.4f}</td>"
+            f"<td>{r['directional_concordance']:.3f}</td>"
+            f"<td>{r['mse']:.4f}</td>"
             f"<td>{d_txt}</td>"
             f"<td>{r['residual_perm_p_value']:.4f}</td></tr>"
         )
     table_body = "\n".join(rows_html)
+    ot_rows = "\n".join(
+        f"<tr><td><strong>{o['gene']}</strong></td><td>{o['disease']}</td><td>{o['role']}</td><td>{o['tractability']}</td><td>{o['source']}</td></tr>"
+        for o in payload["opentargets"]
+    )
     results_json = json.dumps(res)
-    samples_json = json.dumps(samples)
+    payload_json = json.dumps(payload, separators=(",", ":"))
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OralCell-Perturb-Bench | Translational Oral Pathology &amp; Drug-Discovery Studio</title>
+  <title>OralCell-Perturb-Bench | Translational Genomics Workbench</title>
   <style>
     :root {{
-      --bg: #FAF9F6; --card: #FFFFFF; --surface: #F1F5F9; --text: #0F172A; --muted: #475569;
+      --bg: #F8F7F4; --card: #FFFFFF; --surface: #F1F5F9; --text: #0F172A; --muted: #475569;
       --border: #E2E8F0; --accent: #0F766E; --accent-soft: rgba(15,118,110,0.10);
-      --warn: #B45309; --warn-soft: rgba(180,83,9,0.10); --null: #94A3B8;
-      --up: #047857; --down: #B91C1C;
+      --warn: #B45309; --null: #64748B; --up: #047857; --down: #B91C1C;
     }}
     body.dark {{
-      --bg: #0B1120; --card: #111827; --surface: #1E293B; --text: #F8FAFC; --muted: #94A3B8;
+      --bg: #090D16; --card: #111827; --surface: #1E293B; --text: #F8FAFC; --muted: #94A3B8;
       --border: #1E293B; --accent: #2DD4BF; --accent-soft: rgba(45,212,191,0.12);
-      --warn: #F59E0B; --warn-soft: rgba(245,158,11,0.12); --null: #64748B;
-      --up: #34D399; --down: #F87171;
+      --warn: #F59E0B; --null: #64748B; --up: #34D399; --down: #F87171;
     }}
     * {{ box-sizing: border-box; }}
-    body {{ font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; line-height: 1.6; }}
-    .topbar {{ display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }}
+    body {{ font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 60px; line-height: 1.55; }}
+    .topbar {{ position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }}
+    .wrap {{ max-width: 1280px; margin: 0 auto; padding: 20px 20px 0; }}
     .brand {{ font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }}
     .controls {{ display: flex; gap: 8px; flex-wrap: wrap; }}
-    button {{ padding: 8px 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; }}
+    button {{ padding: 7px 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; }}
     button.active {{ background: var(--accent); color: #FFFFFF; border-color: var(--accent); }}
-    .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }}
-    .grid-4 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }}
-    .metric-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }}
-    .metric-val {{ font-family: ui-monospace, monospace; font-size: 24px; font-weight: 700; color: var(--accent); margin: 6px 0; }}
-    .metric-val.warn {{ color: var(--warn); }}
-    .metric-sub {{ font-size: 12px; color: var(--muted); }}
-    .pipeline {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }}
-    .stage {{ padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }}
-    .stage.active {{ border-color: var(--accent); background: var(--accent-soft); }}
-    .stage-title {{ font-weight: 700; font-size: 13px; color: var(--accent); }}
-    .stage-sub {{ font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }}
-    .glossary {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }}
-    .gloss-item {{ padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }}
-    .pill {{ display: inline-block; padding: 3px 8px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 12px; margin: 3px; }}
+    .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }}
+    .legend-bar {{ display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); padding: 10px 14px; background: var(--surface); border-radius: 8px; margin-bottom: 16px; border: 1px solid var(--border); }}
+    .workbench {{ display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }}
+    @media (max-width: 900px) {{ .workbench {{ grid-template-columns: 1fr; }} }}
+    .rail-group {{ margin-bottom: 14px; }}
+    .rail-label {{ font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }}
+    .pill {{ display: inline-block; padding: 3px 8px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 11px; margin: 2px; }}
     .pill.up {{ background: rgba(4,120,87,0.12); color: var(--up); }}
     .pill.down {{ background: rgba(185,28,28,0.12); color: var(--down); }}
     table {{ width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 12px; overflow-x: auto; display: block; }}
-    th, td {{ text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }}
-    .bar-row {{ margin: 12px 0; }}
-    .bar-label {{ font-family: ui-monospace, monospace; font-size: 12px; margin-bottom: 4px; display: flex; justify-content: space-between; }}
-    .bar-track {{ background: var(--surface); height: 14px; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }}
-    .bar-fill {{ height: 100%; border-radius: 4px; }}
+    th, td {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }}
     .hidden {{ display: none; }}
     code {{ font-family: ui-monospace, monospace; font-size: 0.9em; }}
+    select {{ width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: ui-monospace, monospace; font-size: 12px; }}
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">OralCell-Perturb-Bench <span style="color:var(--muted);font-weight:400;">| Translational Oral Pathology Studio</span></div>
+    <div class="brand">OralCell-Perturb-Bench <span style="color:var(--muted);font-weight:400;">| Translational Oral Genomics Workbench</span></div>
     <div class="controls">
-      <button id="modeBtn" onclick="toggleMode()">Switch to Technical Mode</button>
+      <button id="modeBtn" onclick="toggleMode()">Technical Audit (?mode=technical)</button>
       <button onclick="document.body.classList.toggle('dark')">Toggle Theme</button>
     </div>
   </div>
 
-  <div class="card">
-    <h1 style="margin-top:0;font-size:24px;">Can In Vitro Cell Foundation Models Predict Primary Human Oral Disease?</h1>
-    <p style="margin-bottom:8px;"><strong>Clinical Stakes:</strong> Oral Squamous Cell Carcinoma (<code>OSCC</code>, <code>GSE103322</code>) carries ~50% 5-year mortality driven by malignant cells undergoing partial epithelial-to-mesenchymal transition (<code>p-EMT</code>). Severe Periodontitis (<code>GSE164241</code>) is driven by destructive mucosal immune shifts across <code>PTPRC+</code> gingival leukocytes.</p>
-    <p style="margin-bottom:0;color:var(--muted);font-size:14px;"><strong>Physical Workflow Reality:</strong> <code>CellGemma E4B</code> is not a chairside camera or saliva strip. It requires sequenced <code>scRNA-seq</code> mRNA profiles (~19,720 genes/cell) from a clinical tissue biopsy and serves translational oral oncology and periodontal drug-discovery teams screening candidate therapies before wet-lab validation.</p>
-  </div>
-
-  <div id="plainView">
-    <div class="grid-4">
-      <div class="metric-card">
-        <div class="metric-sub">Stage 1 Biological Signal</div>
-        <div class="metric-val">p = 0.0099</div>
-        <div class="metric-sub">100/100 scrambled permutations beaten across all 4 cohorts</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-sub">Stage 2 Petri-Dish-to-Patient Gap</div>
-        <div class="metric-val warn">0.1343 vs 0.1868</div>
-        <div class="metric-sub">Do-nothing Delta_0 (0.1868) beats zero-shot parse decoder (0.1343)</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-sub">Live Evaluated Patient Cells</div>
-        <div class="metric-val">110 Cells</div>
-        <div class="metric-sub">50 OSCC p-EMT + 60 Periodontitis leukocytes (245,869 tokens)</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-sub">Local Laptop GPU Power</div>
-        <div class="metric-val">0 Watts</div>
-        <div class="metric-sub">100% remote bfloat16_eager inference + SHA-256 disk cache</div>
-      </div>
+  <div class="wrap">
+    <div class="card">
+      <h1 style="margin:0 0 8px;font-size:22px;">From Oral Biopsy to Virtual Cell: Testing Google CellGemma E4B on Human Mouth Disease</h1>
+      <p style="margin:0 0 6px;font-size:14px;"><strong>Clinical Problem:</strong> Oral Squamous Cell Carcinoma (<code>OSCC</code>, <code>GSE103322</code>) carries ~50% 5-year mortality driven by malignant <code>p-EMT</code> invasion. Severe Periodontitis (<code>GSE164241</code>) is driven by destructive <code>PTPRC+</code> gingival leukocyte shifts.</p>
+      <p style="margin:0;font-size:13px;color:var(--muted);"><strong>Physical Workflow:</strong> Requires sequenced <code>scRNA-seq</code> mRNA profiles (~19,720 genes/cell) from a clinical tissue biopsy. Empirical finding: Stage 1 emits non-random gene tokens (<code>p = 0.0099</code>), yet zero-shot Stage 2 fails to materially beat the do-nothing <code>Delta_0</code> baseline (<code>0.1343</code> vs <code>0.1868</code> on <code>parse</code>).</p>
     </div>
 
-    <div class="card">
-      <h2 style="margin-top:0;font-size:18px;">Interactive 5-Stage Clinical-to-Benchmark Pipeline</h2>
-      <div class="pipeline" id="pipelineStages"></div>
-      <div id="stageDetail" style="padding:12px;background:var(--surface);border-radius:8px;font-size:13px;"></div>
+    <div class="legend-bar">
+      <span><strong>Pearson r:</strong> -1 to +1 linear match</span>
+      <span><strong>Delta_0:</strong> 0-gene-token baseline</span>
+      <span><strong>Perm p = 0.0099:</strong> 100x gene-shuffle null</span>
+      <span><strong>sciplex/tahoe:</strong> in vitro cancer lines</span>
+      <span><strong>dong/parse:</strong> in vitro immune cytokines</span>
     </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <h2 style="margin:0;font-size:18px;">Head-to-Head: CellGemma E4B vs Delta_0 (Do-Nothing Baseline)</h2>
+    <div id="plainView">
+      <div class="workbench">
+        <div class="card" style="margin-bottom:0;">
+          <div class="rail-group">
+            <div class="rail-label">1. Patient Cohort</div>
+            <button id="btnOscc" class="active" style="width:100%;margin-bottom:6px;text-align:left;" onclick="setCohort('oscc')">OSCC p-EMT (GSE103322, n=50)</button>
+            <button id="btnPerio" style="width:100%;text-align:left;" onclick="setCohort('perio')">Periodontitis (GSE164241, n=60)</button>
+          </div>
+          <div class="rail-group">
+            <div class="rail-label">2. Stage 2 Decoder (.safetensors)</div>
+            <div id="decoderButtons"></div>
+          </div>
+          <div class="rail-group">
+            <div class="rail-label">3. Gene Scope</div>
+            <button id="btnAllGenes" class="active" onclick="setScope('all')">All 19,720</button>
+            <button id="btnTop100" onclick="setScope('top100')">Top-100 DEGs</button>
+          </div>
+          <div class="rail-group" style="margin-bottom:0;">
+            <div class="rail-label">4. Patient Cell (110 Cached)</div>
+            <select id="cellSelect" onchange="selectCell(Number(this.value))"></select>
+          </div>
+        </div>
+
         <div>
-          <button id="btnAllGenes" class="active" onclick="renderChart('all')">All 19,720 Genes</button>
-          <button id="btnTop100" onclick="renderChart('top100')">Top-100 Disease Genes (DEGs)</button>
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:16px;">Canvas A: Signed Diverging Benchmark &amp; 110-Cell Strip Plot (-0.35 to +0.35)</h2>
+            <div id="canvasA"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:16px;">Canvas B: Top-100 True DEGs (True Biopsy Delta vs Stage 2 Decoded Delta)</h2>
+            <div id="canvasB"></div>
+            <div id="scatterTip" style="margin-top:8px;padding:8px 10px;background:var(--surface);border-radius:6px;font-size:12px;font-family:ui-monospace,monospace;color:var(--muted);">Hover or click any gene dot above to inspect True Biopsy vs CellGemma vs Delta_0.</div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <h2 style="margin:0 0 8px;font-size:16px;">Canvas C: Selected Patient Cell Stage 1 Gene Program &amp; OpenTargets Context</h2>
+            <div id="canvasC"></div>
+          </div>
         </div>
       </div>
-      <div id="chartContainer" style="margin-top:14px;"></div>
     </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <h2 style="margin:0;font-size:18px;">Interactive Oral Gene Program Inspector (Real Cached Cells)</h2>
-        <div>
-          <button id="btnOscc" class="active" onclick="selectCohort('oscc')">OSCC p-EMT (GSE103322)</button>
-          <button id="btnPerio" onclick="selectCohort('perio')">Periodontitis (GSE164241)</button>
-        </div>
+    <div id="techView" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:17px;">Full Statistical, Top-100 DEG &amp; Donor-Level Matrix</h2>
+        <table>
+          <thead><tr><th>Cohort / Decoder</th><th>N</th><th>CellGemma r</th><th>Delta_0 r</th><th>Top-100 DEG (CG / D0)</th><th>Concordance</th><th>MSE</th><th>Donor r (Mean, Range)</th><th>Perm p</th></tr></thead>
+          <tbody>{table_body}</tbody>
+        </table>
+        <p style="color:var(--muted);font-size:12px;margin-bottom:0;">run_id={data['run_id']} | dataset_sha256={data['dataset_sha256']} | total_tokens={data['api_stats']['total_tokens']:,}</p>
       </div>
-      <div id="cellButtons" style="margin:12px 0;"></div>
-      <div id="geneOutput"></div>
-    </div>
 
-    <div class="card">
-      <h2 style="margin-top:0;font-size:18px;">Plain-English Visual Legend &amp; Glossary</h2>
-      <div class="glossary">
-        <div class="gloss-item"><strong>Pearson r (-1.0 to +1.0):</strong> Measures how closely the AI's predicted 19,720-gene shift matches the real patient biopsy shift.</div>
-        <div class="gloss-item"><strong>Delta_0 (Do-Nothing Baseline):</strong> Predicts zero cellular perturbation (0 gene tokens changed), passing only the decoder's baseline offset.</div>
-        <div class="gloss-item"><strong>PermutedResidualNull (p = 0.0099):</strong> Shuffles CellGemma's predicted gene names 100 times at random to verify non-random gene co-regulation.</div>
-        <div class="gloss-item"><strong>sciplex &amp; tahoe:</strong> In vitro cancer cell lines treated with oncology drugs, paired here with OSCC oral cancer.</div>
-        <div class="gloss-item"><strong>dong &amp; parse:</strong> In vitro human immune leukocytes stimulated with cytokines, paired here with Periodontitis leukocytes.</div>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:17px;">GSE164241 Donor-Level Dispersion (N = 3 Donors, 20 Cells/Donor)</h2>
+        <div id="donorChart"></div>
       </div>
-    </div>
-  </div>
 
-  <div id="techView" class="hidden">
-    <div class="card">
-      <h2 style="margin-top:0;font-size:18px;">Technical Cohort, Top-100 DEG &amp; Donor-Level Matrix</h2>
-      <table>
-        <thead><tr><th>Cohort / Decoder</th><th>N</th><th>CellGemma r</th><th>Delta_0 r</th><th>Top-100 DEG (CG / D0)</th><th>Donor r (Mean, Range)</th><th>Perm p</th></tr></thead>
-        <tbody>{table_body}</tbody>
-      </table>
-      <p style="color:var(--muted);font-size:12px;margin-bottom:0;">run_id={data['run_id']} | dataset_sha256={data['dataset_sha256']} | total_tokens={data['api_stats']['total_tokens']:,}</p>
-    </div>
-
-    <div class="card">
-      <h2 style="margin-top:0;font-size:18px;">GSE164241 Donor-Level Dispersion (N = 3 Donors, 20 Cells/Donor)</h2>
-      <p style="font-size:13px;color:var(--muted);margin-top:0;">Visualizing per-donor mean Pearson r range (min to max) vs overall mean to expose donor-level variance.</p>
-      <div id="donorChart"></div>
-    </div>
-
-    <div class="card">
-      <h2 style="margin-top:0;font-size:18px;">Adversarial Red-Team Audit &amp; Next-Step Solution Architecture</h2>
-      <ul style="font-size:14px;padding-left:20px;">
-        <li><strong>Donor Pseudoreplication (GSE164241):</strong> N=6 donors (3 Healthy, 3 Periodontitis) with 20 cells/donor. Donor-level mean r is 0.0117 (dong) and 0.1343 (parse).</li>
-        <li><strong>OOD Domain Shift:</strong> In vitro chemical/cytokine perturbation pretraining does not transfer zero-shot to in vivo steady-state patient disease.</li>
-        <li><strong>Compositional Confounding:</strong> Unpaired true_delta in PTPRC+ leukocytes reflects immune cell-type proportion shifts as well as cell-intrinsic changes.</li>
-        <li><strong>Next-Step Architecture:</strong> Freeze CellGemma's Stage 1 backbone and fine-tune lightweight Stage 2 ridge/MLP adapters on primary human oral cell atlases.</li>
-      </ul>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:17px;">OpenTargets Translational Context (Why Calibrating Stage 2 Matters)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">Contextualizes Stage 1 oral pathology genes; CellGemma did not discover these drugs.</p>
+        <table>
+          <thead><tr><th>Gene</th><th>Disease</th><th>Pathology Role</th><th>Tractability</th><th>Source</th></tr></thead>
+          <tbody>{ot_rows}</tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
     const RESULTS = {results_json};
-    const SAMPLES = {samples_json};
-    const STAGES = [
-      ["1. Oral Biopsy", "OSCC / Gingiva", "Clinical oral biopsy or gingival tissue sample collected from patient."],
-      ["2. scRNA-seq", "19,720 genes/cell", "Lab single-cell RNA sequencing quantifies mRNA counts per cell."],
-      ["3. CellGemma E4B", "Stage 1 LLM", "Remote bfloat16_eager model emits +Up / -Down gene program tokens."],
-      ["4. Stage 2 Decoder", ".safetensors", "Pure-NumPy ExpressionDecoder maps gene tokens to continuous log-fold shifts."],
-      ["5. Popperian Gates", "vs Delta_0", "Evaluates predictions against zero-residual Delta_0 and 100x PermutedNull."]
-    ];
-
-    function renderPipeline(activeIdx) {{
-      const el = document.getElementById('pipelineStages');
-      el.innerHTML = STAGES.map((s, i) =>
-        `<div class="stage ${{i===activeIdx?'active':''}}" onclick="renderPipeline(${{i}})"><div class="stage-title">${{s[0]}}</div><div class="stage-sub">${{s[1]}}</div></div>`
-      ).join('');
-      document.getElementById('stageDetail').textContent = STAGES[activeIdx][2];
-    }}
-
+    const PAYLOAD = {payload_json};
     const GENE_ROLES = {{
-      "MMP1": "Matrix metalloproteinase-1: degrades interstitial collagen/bone matrix during OSCC tumor invasion.",
-      "SERPINE2": "Serpin peptidase inhibitor E2: promotes extracellular matrix remodeling and p-EMT invasion.",
-      "SULF1": "Sulfatase 1: modulates heparan sulfate proteoglycans at the invasive OSCC front.",
+      "MMP1": "Matrix metalloproteinase-1: degrades interstitial collagen/bone matrix during OSCC invasion.",
       "CDH1": "E-cadherin loss (-CDH1): canonical hallmark of epithelial-to-mesenchymal transition (p-EMT).",
       "EPCAM": "Epithelial cell adhesion molecule loss (-EPCAM): reflects loss of epithelial polarity.",
-      "DSP": "Desmoplakin loss (-DSP): desmosomal junction disassembly during tumor cell detachment.",
-      "KRT19": "Keratin 19 downregulation: classic epithelial differentiation marker lost in p-EMT.",
-      "KRT17": "Keratin 17 downregulation: stratified epithelial cytoskeleton shift.",
-      "S100A8": "Calprotectin subunit A8: mucosal alarmin and innate immune/epithelial stress marker.",
-      "S100A9": "Calprotectin subunit A9: dimerizes with S100A8 in oral inflammation and OSCC.",
-      "SLPI": "Secretory leukocyte protease inhibitor: mucosal barrier defense protein.",
-      "HLA-A": "MHC Class I heavy chain A: antigen presentation upregulation in inflamed gingival leukocytes.",
-      "HLA-B": "MHC Class I heavy chain B: cytotoxic T-cell immune synapse activation.",
-      "HLA-C": "MHC Class I heavy chain C: NK/T-cell recognition in periodontal lesions.",
-      "HLA-E": "Non-classical MHC-I: regulates NK-cell and CD8+ T-cell checkpoint signaling.",
-      "B2M": "Beta-2 microglobulin: essential light chain stabilizing MHC-I surface expression.",
-      "CXCL13": "B-cell chemoattractant: recruits B-cells/plasma cells, a hallmark of severe periodontitis.",
-      "CCL4": "Macrophage inflammatory protein-1 beta: recruits monocytes and T-cells to gingiva.",
-      "MZB1": "Marginal zone B1 protein: plasma-cell differentiation marker in advanced periodontal lesions.",
-      "IGKC": "Immunoglobulin kappa constant: reflects local gingival plasma-cell antibody production.",
-      "NFKBIA": "NF-kappa-B inhibitor alpha: feedback regulator of acute inflammatory cytokine signaling.",
-      "ISG15": "Interferon-stimulated gene 15: innate antiviral/interferon response in gingival leukocytes.",
-      "IFITM1": "Interferon-induced transmembrane protein 1: innate immune activation.",
-      "IFITM2": "Interferon-induced transmembrane protein 2: innate immune activation.",
-      "IFITM3": "Interferon-induced transmembrane protein 3: innate immune activation.",
-      "IRF7": "Interferon regulatory factor 7: master transcriptional regulator of type-I interferon."
+      "DSP": "Desmoplakin loss (-DSP): desmosomal junction disassembly during tumor detachment.",
+      "S100A8": "Calprotectin subunit A8: mucosal alarmin in oral inflammation and OSCC.",
+      "HLA-B": "MHC Class I heavy chain B: cytotoxic T-cell immune synapse activation in gingiva.",
+      "CXCL13": "B-cell chemoattractant: recruits B-cells/plasma cells in severe periodontitis.",
+      "NFKBIA": "NF-kappa-B inhibitor alpha: feedback regulator of acute inflammatory signaling."
     }};
 
-    function renderChart(mode) {{
-      document.getElementById('btnAllGenes').classList.toggle('active', mode === 'all');
-      document.getElementById('btnTop100').classList.toggle('active', mode === 'top100');
-      const rows = [
-        ["OSCC / sciplex", RESULTS["oscc_pemt/sciplex"]],
-        ["OSCC / tahoe", RESULTS["oscc_pemt/tahoe"]],
-        ["Perio / dong", RESULTS["periodontitis_immune/dong"]],
-        ["Perio / parse", RESULTS["periodontitis_immune/parse"]]
-      ];
+    let state = {{ cohort: 'oscc', dec: 'sciplex', scope: 'all', cellIdx: 0 }};
+
+    function setCohort(c) {{
+      state.cohort = c;
+      state.dec = c === 'oscc' ? 'sciplex' : 'parse';
+      state.cellIdx = 0;
+      document.getElementById('btnOscc').classList.toggle('active', c === 'oscc');
+      document.getElementById('btnPerio').classList.toggle('active', c === 'perio');
+      renderDecoderButtons();
+      populateCellSelect();
+      renderAll();
+    }}
+
+    function setDecoder(d) {{
+      state.dec = d;
+      renderDecoderButtons();
+      renderAll();
+    }}
+
+    function setScope(s) {{
+      state.scope = s;
+      document.getElementById('btnAllGenes').classList.toggle('active', s === 'all');
+      document.getElementById('btnTop100').classList.toggle('active', s === 'top100');
+      renderCanvasA();
+    }}
+
+    function selectCell(idx) {{
+      state.cellIdx = idx;
+      document.getElementById('cellSelect').value = String(idx);
+      renderCanvasA();
+      renderCanvasC();
+    }}
+
+    function renderDecoderButtons() {{
+      const decs = state.cohort === 'oscc' ? ['sciplex', 'tahoe'] : ['parse', 'dong'];
+      document.getElementById('decoderButtons').innerHTML = decs.map(d =>
+        `<button class="${{state.dec===d?'active':''}}" style="margin-right:6px;" onclick="setDecoder('${{d}}')">${{d}}</button>`
+      ).join('');
+    }}
+
+    function populateCellSelect() {{
+      const cells = PAYLOAD.cells[state.cohort];
+      document.getElementById('cellSelect').innerHTML = cells.map(c =>
+        `<option value="${{c.idx}}">Cell #${{c.idx}}${{c.donor ? ' ('+c.donor+')' : ''}}</option>`
+      ).join('');
+    }}
+
+    function renderCanvasA() {{
+      const key = (state.cohort === 'oscc' ? 'oscc_pemt/' : 'periodontitis_immune/') + state.dec;
+      const r = RESULTS[key];
+      const cells = PAYLOAD.cells[state.cohort];
       const zeroX = 360;
-      const scale = 600; // 0.30 -> 180px
-      let svg = `<svg viewBox="0 0 820 270" width="100%" style="max-width:820px;display:block;" role="img" aria-label="Diverging Pearson r chart">`;
-      svg += `<rect x="10" y="6" width="12" height="10" rx="2" fill="var(--accent)"/><text x="28" y="15" font-size="11" fill="var(--text)">Google CellGemma E4B</text>`;
-      svg += `<rect x="175" y="6" width="12" height="10" rx="2" fill="var(--null)"/><text x="193" y="15" font-size="11" fill="var(--muted)">Delta_0 (Do-Nothing Baseline)</text>`;
-      svg += `<line x1="${{zeroX}}" y1="28" x2="${{zeroX}}" y2="235" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      const scale = 700;
+      const cg = state.scope === 'all' ? r.cellgemma_pearson_mean : r.cellgemma_top100_deg_pearson;
+      const d0 = state.scope === 'all' ? r.delta_0_pearson_mean : r.delta_0_top100_deg_pearson;
+
+      let svg = `<svg viewBox="0 0 740 155" width="100%" style="max-width:740px;display:block;">`;
+      svg += `<rect x="10" y="6" width="12" height="10" rx="2" fill="var(--accent)"/><text x="28" y="15" font-size="11" fill="var(--text)">CellGemma E4B</text>`;
+      svg += `<rect x="145" y="6" width="12" height="10" rx="2" fill="var(--null)"/><text x="163" y="15" font-size="11" fill="var(--muted)">Delta_0 Baseline</text>`;
+      svg += `<line x1="${{zeroX}}" y1="26" x2="${{zeroX}}" y2="122" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
       [-0.30, -0.15, 0.00, 0.15, 0.30].forEach(t => {{
         const tx = zeroX + t * scale;
-        svg += `<line x1="${{tx}}" y1="235" x2="${{tx}}" y2="240" stroke="var(--muted)" stroke-width="1"/>`;
-        svg += `<text x="${{tx}}" y="254" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="var(--muted)">${{t>=0?'+':''}}${{t.toFixed(2)}}</text>`;
+        svg += `<text x="${{tx}}" y="142" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="var(--muted)">${{t>=0?'+':''}}${{t.toFixed(2)}}</text>`;
       }});
-      rows.forEach(([label, r], idx) => {{
-        const y = 38 + idx * 48;
-        const cg = mode === 'all' ? r.cellgemma_pearson_mean : r.cellgemma_top100_deg_pearson;
-        const d0 = mode === 'all' ? r.delta_0_pearson_mean : r.delta_0_top100_deg_pearson;
-        svg += `<text x="10" y="${{y+18}}" font-family="ui-monospace,monospace" font-size="12" fill="var(--text)">${{label}}</text>`;
-        const wCg = Math.max(2, Math.abs(cg) * scale);
-        const xCg = cg >= 0 ? zeroX : zeroX - wCg;
-        svg += `<rect x="${{xCg.toFixed(1)}}" y="${{y}}" width="${{wCg.toFixed(1)}}" height="13" rx="3" fill="var(--accent)"/>`;
-        if (mode === 'all' && r.cellgemma_pearson_ci95) {{
-          const c1 = zeroX + r.cellgemma_pearson_ci95[0] * scale;
-          const c2 = zeroX + r.cellgemma_pearson_ci95[1] * scale;
-          svg += `<line x1="${{c1.toFixed(1)}}" y1="${{y+6.5}}" x2="${{c2.toFixed(1)}}" y2="${{y+6.5}}" stroke="var(--text)" stroke-width="1.5"/>`;
-        }}
-        svg += `<text x="615" y="${{y+11}}" font-family="ui-monospace,monospace" font-size="11" fill="var(--accent)">CG: ${{cg>=0?'+':''}}${{cg.toFixed(4)}}</text>`;
-        const wD0 = Math.max(2, Math.abs(d0) * scale);
-        const xD0 = d0 >= 0 ? zeroX : zeroX - wD0;
-        svg += `<rect x="${{xD0.toFixed(1)}}" y="${{y+17}}" width="${{wD0.toFixed(1)}}" height="13" rx="3" fill="var(--null)"/>`;
-        svg += `<text x="615" y="${{y+28}}" font-family="ui-monospace,monospace" font-size="11" fill="var(--muted)">D0: ${{d0>=0?'+':''}}${{d0.toFixed(4)}}</text>`;
+      const wCg = Math.max(2, Math.abs(cg) * scale);
+      const xCg = cg >= 0 ? zeroX : zeroX - wCg;
+      svg += `<text x="10" y="52" font-family="ui-monospace,monospace" font-size="12" fill="var(--text)">Mean (${{state.dec}})</text>`;
+      svg += `<rect x="${{xCg.toFixed(1)}}" y="38" width="${{wCg.toFixed(1)}}" height="14" rx="3" fill="var(--accent)"/>`;
+      svg += `<text x="615" y="49" font-family="ui-monospace,monospace" font-size="11" fill="var(--accent)">CG: ${{cg>=0?'+':''}}${{cg.toFixed(4)}}</text>`;
+      const wD0 = Math.max(2, Math.abs(d0) * scale);
+      const xD0 = d0 >= 0 ? zeroX : zeroX - wD0;
+      svg += `<rect x="${{xD0.toFixed(1)}}" y="56" width="${{wD0.toFixed(1)}}" height="14" rx="3" fill="var(--null)"/>`;
+      svg += `<text x="615" y="67" font-family="ui-monospace,monospace" font-size="11" fill="var(--muted)">D0: ${{d0>=0?'+':''}}${{d0.toFixed(4)}}</text>`;
+
+      svg += `<text x="10" y="98" font-family="ui-monospace,monospace" font-size="11" fill="var(--muted)">Single Cells (${{cells.length}})</text>`;
+      cells.forEach(c => {{
+        const cr = c.r_by_dec[state.dec].cg;
+        const cx = Math.max(120, Math.min(605, zeroX + cr * scale));
+        const sel = c.idx === state.cellIdx;
+        svg += `<circle cx="${{cx.toFixed(1)}}" cy="94" r="${{sel?6:3.5}}" fill="${{sel?'var(--warn)':'var(--accent)'}}" opacity="${{sel?1:0.55}}" style="cursor:pointer;" onclick="selectCell(${{c.idx}})"/>`;
       }});
       svg += `</svg>`;
-      document.getElementById('chartContainer').innerHTML = svg;
+      document.getElementById('canvasA').innerHTML = svg;
+    }}
+
+    function renderCanvasB() {{
+      const key = (state.cohort === 'oscc' ? 'oscc_pemt/' : 'periodontitis_immune/') + state.dec;
+      const pts = PAYLOAD.scatter_top100[key] || [];
+      const w = 640, h = 240, pad = 36;
+      const maxAbs = Math.max(0.5, ...pts.map(p => Math.max(Math.abs(p.true), Math.abs(p.cg))));
+      const sx = v => w/2 + (v / maxAbs) * (w/2 - pad);
+      const sy = v => h/2 - (v / maxAbs) * (h/2 - pad);
+      let svg = `<svg viewBox="0 0 ${{w}} ${{h}}" width="100%" style="max-width:${{w}}px;display:block;background:var(--surface);border-radius:8px;">`;
+      svg += `<line x1="${{pad}}" y1="${{h/2}}" x2="${{w-pad}}" y2="${{h/2}}" stroke="var(--border)"/>`;
+      svg += `<line x1="${{w/2}}" y1="${{pad}}" x2="${{w/2}}" y2="${{h-pad}}" stroke="var(--border)"/>`;
+      svg += `<line x1="${{pad}}" y1="${{h-pad}}" x2="${{w-pad}}" y2="${{pad}}" stroke="var(--null)" stroke-dasharray="4 3"/>`;
+      pts.forEach(p => {{
+        const cx = sx(p.true), cy = sy(p.cg);
+        const hi = Boolean(GENE_ROLES[p.g]);
+        svg += `<circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="${{hi?5:3}}" fill="${{hi?'var(--warn)':'var(--accent)'}}" opacity="0.8" style="cursor:pointer;" onclick="showScatter('${{p.g}}',${{p.true}},${{p.cg}},${{p.d0}})" onmouseover="showScatter('${{p.g}}',${{p.true}},${{p.cg}},${{p.d0}})"/>`;
+      }});
+      svg += `<text x="${{w/2}}" y="${{h-8}}" text-anchor="middle" font-size="10" fill="var(--muted)">True Patient Biopsy Delta</text>`;
+      svg += `<text x="12" y="16" font-size="10" fill="var(--muted)">Stage 2 CellGemma Delta</text>`;
+      svg += `</svg>`;
+      document.getElementById('canvasB').innerHTML = svg;
+    }}
+
+    function showScatter(g, t, cg, d0) {{
+      const role = GENE_ROLES[g] ? ` | ${{GENE_ROLES[g]}}` : '';
+      document.getElementById('scatterTip').textContent = `${{g}}: True=${{t.toFixed(3)}} | CellGemma=${{cg.toFixed(3)}} | Delta_0=${{d0.toFixed(3)}}${{role}}`;
+    }}
+
+    function renderCanvasC() {{
+      const c = PAYLOAD.cells[state.cohort][state.cellIdx];
+      const ups = c.up.map(g => `<span class="pill up">+${{g}}</span>`).join('');
+      const downs = c.down.map(g => `<span class="pill down">-${{g}}</span>`).join('');
+      const rInfo = c.r_by_dec[state.dec];
+      document.getElementById('canvasC').innerHTML =
+        `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Cell #${{c.idx}}${{c.donor?' (Donor '+c.donor+')':''}} | r=${{rInfo.cg.toFixed(4)}} vs Delta_0=${{rInfo.d0.toFixed(4)}} | ${{c.n_up}} up, ${{c.n_down}} down</div>` +
+        `<div>${{ups}}</div><div style="margin-top:4px;">${{downs}}</div>`;
     }}
 
     function renderDonorChart() {{
@@ -484,12 +510,11 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
         ["Perio / dong (N=3 donors)", RESULTS["periodontitis_immune/dong"].donor_level],
         ["Perio / parse (N=3 donors)", RESULTS["periodontitis_immune/parse"].donor_level]
       ];
-      const zeroX = 300;
-      const scale = 800;
-      let svg = `<svg viewBox="0 0 700 120" width="100%" style="max-width:700px;display:block;">`;
-      svg += `<line x1="${{zeroX}}" y1="10" x2="${{zeroX}}" y2="95" stroke="var(--border)" stroke-dasharray="4 3"/>`;
+      const zeroX = 300, scale = 800;
+      let svg = `<svg viewBox="0 0 700 100" width="100%" style="max-width:700px;display:block;">`;
+      svg += `<line x1="${{zeroX}}" y1="10" x2="${{zeroX}}" y2="85" stroke="var(--border)" stroke-dasharray="4 3"/>`;
       rows.forEach(([label, dl], idx) => {{
-        const y = 24 + idx * 40;
+        const y = 24 + idx * 36;
         const x1 = zeroX + dl.donor_pearson_min * scale;
         const x2 = zeroX + dl.donor_pearson_max * scale;
         const xm = zeroX + dl.donor_pearson_mean * scale;
@@ -502,53 +527,16 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
       document.getElementById('donorChart').innerHTML = svg;
     }}
 
-    let activeCohort = 'oscc';
-    function selectCohort(c) {{
-      activeCohort = c;
-      document.getElementById('btnOscc').classList.toggle('active', c === 'oscc');
-      document.getElementById('btnPerio').classList.toggle('active', c === 'perio');
-      const cells = SAMPLES[c];
-      document.getElementById('cellButtons').innerHTML = cells.map((cell, i) =>
-        `<button onclick="showCell(${{i}})" style="margin-right:6px;">Cell #${{cell.cell_idx}}${{cell.donor ? ' ('+cell.donor+')' : ''}}</button>`
-      ).join('');
-      showCell(0);
-    }}
-
-    function showCell(idx) {{
-      const cell = SAMPLES[activeCohort][idx];
-      const pill = (g, dir) => {{
-        const role = GENE_ROLES[g] || '';
-        const cls = dir === '+' ? 'up' : 'down';
-        return `<span class="pill ${{cls}}" style="cursor:${{role?'pointer':'default'}};" title="${{role}}" onclick="showGeneRole('${{g}}')">${{dir}}${{g}}${{role?' *':''}}</span>`;
-      }};
-      const ups = cell.up.map(g => pill(g, '+')).join('');
-      const downs = cell.down.map(g => pill(g, '-')).join('');
-      document.getElementById('geneOutput').innerHTML =
-        `<div style="font-size:13px;margin-bottom:8px;">Emitted ${{cell.n_up}} upregulated and ${{cell.n_down}} downregulated gene tokens (click any <code>*</code> gene for oral pathology role):</div>` +
-        `<div>${{ups}}</div><div style="margin-top:4px;">${{downs}}</div>` +
-        `<div id="geneRoleBox" style="margin-top:10px;padding:10px;background:var(--surface);border-radius:8px;font-size:12px;color:var(--muted);">Click an annotated gene (*) above to inspect its oral pathology mechanism.</div>`;
-    }}
-
-    function showGeneRole(g) {{
-      const role = GENE_ROLES[g];
-      if (role) {{
-        document.getElementById('geneRoleBox').innerHTML = `<strong>${{g}}:</strong> ${{role}}`;
-      }}
-    }}
-
+    function renderAll() {{ renderCanvasA(); renderCanvasB(); renderCanvasC(); }}
     function setMode(tech) {{
       document.getElementById('plainView').classList.toggle('hidden', tech);
       document.getElementById('techView').classList.toggle('hidden', !tech);
-      document.getElementById('modeBtn').textContent = tech ? 'Switch to Plain-English' : 'Switch to Technical Mode';
+      document.getElementById('modeBtn').textContent = tech ? 'Interactive Workbench' : 'Technical Audit (?mode=technical)';
     }}
-    function toggleMode() {{
-      setMode(document.getElementById('techView').classList.contains('hidden'));
-    }}
+    function toggleMode() {{ setMode(document.getElementById('techView').classList.contains('hidden')); }}
 
-    renderPipeline(0);
-    renderChart('all');
+    setCohort('oscc');
     renderDonorChart();
-    selectCohort('oscc');
     if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode(true);
   </script>
 </body>
@@ -558,7 +546,7 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
 
 def main() -> int:
     data = json.loads(Path("data/results/live_cellgemma_benchmark.json").read_text(encoding="utf-8"))
-    samples = json.loads(Path("data/results/sample_cells.json").read_text(encoding="utf-8"))
+    payload = json.loads(Path("data/results/workbench_payload.json").read_text(encoding="utf-8"))
     assets = Path("assets")
     assets.mkdir(exist_ok=True)
     for theme in ("light", "dark"):
@@ -569,7 +557,7 @@ def main() -> int:
     docs = Path("docs")
     docs.mkdir(exist_ok=True)
     (docs / ".nojekyll").write_text("", encoding="utf-8")
-    (docs / "index.html").write_text(build_html(data, samples), encoding="utf-8")
+    (docs / "index.html").write_text(build_html(data, payload), encoding="utf-8")
     print("Generated SVGs, README.md, and docs/index.html")
     return 0
 
