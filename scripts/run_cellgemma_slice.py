@@ -111,7 +111,8 @@ def finalize_all() -> None:
         ("oscc", "oscc_pemt", ("tahoe", "sciplex")),
         ("perio", "periodontitis_immune", ("parse", "dong")),
     ]:
-        ctrl, true_delta, genes, prompts, _ = _cohort_prompts(cohort)
+        ctrl, true_delta, genes, prompts, donors = _cohort_prompts(cohort)
+        top100_idx = np.argsort(np.abs(true_delta))[-100:]
         completions: list[str] = []
         for p in prompts:
             res = client.complete(p)
@@ -131,6 +132,7 @@ def finalize_all() -> None:
             null_model = MeanShiftBaseline(mean_vec)
 
             cand_p, cand_s, null_p, null_s, mses, maes, concs = [], [], [], [], [], [], []
+            cand_p_top100, null_p_top100 = [], []
             cand_deltas = []
             min_cand = float("inf")
 
@@ -145,6 +147,8 @@ def finalize_all() -> None:
                 min_cand = min(min_cand, float(np.min(c_expr)))
                 cand_p.append(pearson_delta(c_delta, true_delta))
                 cand_s.append(spearman_rank(c_delta, true_delta))
+                cand_p_top100.append(pearson_delta(c_delta[top100_idx], true_delta[top100_idx]))
+                null_p_top100.append(pearson_delta(n_pred.delta[top100_idx], true_delta[top100_idx]))
                 mses.append(float(np.mean((c_delta - true_delta) ** 2)))
                 maes.append(float(np.mean(np.abs(c_delta - true_delta))))
                 nz = np.abs(true_delta) > 1e-6
@@ -161,11 +165,28 @@ def finalize_all() -> None:
                 candidate_gene_indices=np.where(centroid_ctrl > 0.1)[0],
             )
 
+            donor_summary = None
+            if donors is not None:
+                unique_donors = sorted({str(d) for d in donors})
+                donor_means = [
+                    float(np.mean([cand_p[i] for i, d in enumerate(donors) if str(d) == ud]))
+                    for ud in unique_donors
+                ]
+                donor_summary = {
+                    "n_donors": len(unique_donors),
+                    "donor_pearson_mean": float(np.mean(donor_means)),
+                    "donor_pearson_min": float(np.min(donor_means)),
+                    "donor_pearson_max": float(np.max(donor_means)),
+                }
+
             results[f"{cohort_key}/{dec_name}"] = {
                 "n_cells": int(len(ctrl)),
                 "cellgemma_pearson_mean": float(np.mean(cand_p)),
                 "cellgemma_pearson_sd": float(np.std(cand_p, ddof=1)),
                 "cellgemma_pearson_ci95": _bootstrap_ci(cand_p),
+                "cellgemma_top100_deg_pearson": float(np.mean(cand_p_top100)),
+                "delta_0_top100_deg_pearson": float(np.mean(null_p_top100)),
+                "donor_level": donor_summary,
                 "cellgemma_spearman_mean": float(np.mean(cand_s)),
                 "delta_0_pearson_mean": float(np.mean(null_p)),
                 "delta_0_spearman_mean": float(np.mean(null_s)),
@@ -187,6 +208,7 @@ def finalize_all() -> None:
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "exact_model_id": "google/cellgemma-e4b",
         "precision": "bfloat16_eager",
+        "max_completion_tokens": 256,
         "dataset_sha256": h.hexdigest(),
         "laptop_gpu_watts": 0,
         "api_stats": stats,

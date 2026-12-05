@@ -122,20 +122,27 @@ def build_readme(data: dict[str, Any]) -> str:
         "",
         "## 15-Second Plain-English Overview",
         "",
-        "OralCell-Perturb-Bench tests whether `google/cellgemma-e4b` (`bfloat16` + `eager` attention) can predict single-cell gene expression shifts in oral squamous cell carcinoma (`GSE103322`) and severe periodontitis (`GSE164241`) out-of-distribution without fine-tuning. Every prediction is compared against `Delta_0` (a zero-residual baseline) and `PermutedResidualNull` (`N=100` permutations).",
+        "OralCell-Perturb-Bench is a zero-shot out-of-distribution clinical falsification benchmark following the Ahlmann-Eltze et al. (*Nature Methods* 2025) and `DrNemo-Caries-Foundry` standard. It demonstrates that `google/cellgemma-e4b` (`bfloat16` + `eager` attention, `max_completion_tokens=256`) emits non-random gene-token rankings (`p = 0.0099` vs scrambled residuals) yet fails to materially outperform a zero-residual `Delta_0` baseline (`r = 0.0117` to `0.1343`, `r^2 < 0.02`) when transferred zero-shot to primary human OSCC (`GSE103322`) and severe periodontitis (`GSE164241`) patient cohorts. Clinicians and translational biologists must benchmark in vitro-trained cell foundation models against `Delta_0` on primary patient tissue before trusting drug or target predictions.",
         "",
         "![Hero Banner](assets/hero_banner_light.svg)",
         "",
         "## Live Benchmark Results (`google/cellgemma-e4b`, `bfloat16_eager`)",
         "",
-        "| Cohort | Decoder | N Cells | CellGemma Pearson r | Delta_0 Pearson r | Perm p-value | Beats Delta_0 |",
-        "| :--- | :--- | ---: | ---: | ---: | ---: | :---: |",
+        "| Cohort | Decoder | N Cells | CellGemma r | Delta_0 r | Top-100 DEG r (CG / D0) | Donor r (Mean, Range) | Perm p |",
+        "| :--- | :--- | ---: | ---: | ---: | :---: | :---: | ---: |",
     ]
     for cohort, dec, r in rows:
+        dl = r.get("donor_level")
+        donor_str = (
+            f"`{dl['donor_pearson_mean']:.4f}` (`{dl['donor_pearson_min']:.4f}`..`{dl['donor_pearson_max']:.4f}`, N={dl['n_donors']})"
+            if dl
+            else "N/A (untracked)"
+        )
         lines.append(
             f"| {cohort} | `{dec}` | {r['n_cells']} | `{r['cellgemma_pearson_mean']:.4f}` | "
-            f"`{r['delta_0_pearson_mean']:.4f}` | `{r['residual_perm_p_value']:.4f}` | "
-            f"{'Yes' if r['beats_delta_0_pearson'] else 'No'} |"
+            f"`{r['delta_0_pearson_mean']:.4f}` | "
+            f"`{r['cellgemma_top100_deg_pearson']:.4f}` / `{r['delta_0_top100_deg_pearson']:.4f}` | "
+            f"{donor_str} | `{r['residual_perm_p_value']:.4f}` |"
         )
     lines.extend([
         "",
