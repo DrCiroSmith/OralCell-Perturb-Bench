@@ -73,10 +73,13 @@ def build_fig1_svg(data: dict[str, Any], theme: str) -> str:
     out.append(f'<rect x="40" y="76" width="14" height="10" rx="2" fill="{t["accent"]}"/><text x="60" y="85" font-family="Inter,system-ui,sans-serif" font-size="11" fill="{t["text"]}">CellGemma E4B</text>')
     out.append(f'<rect x="175" y="76" width="14" height="10" rx="2" fill="{t["null"]}"/><text x="195" y="85" font-family="Inter,system-ui,sans-serif" font-size="11" fill="{t["muted"]}">Delta_0 (0-Residual Baseline)</text>')
 
-    zero_x = 340
-    scale = 1600.0
-    out.append(f'<line x1="{zero_x}" y1="104" x2="{zero_x}" y2="334" stroke="{t["border"]}" stroke-width="1.5"/>')
-    out.append(f'<text x="{zero_x - 8}" y="352" font-family="ui-monospace,monospace" font-size="11" fill="{t["muted"]}">0.00</text>')
+    zero_x = 460
+    scale = 680.0  # 0.30 -> 204px
+    out.append(f'<line x1="{zero_x}" y1="104" x2="{zero_x}" y2="334" stroke="{t["border"]}" stroke-width="1.5" stroke-dasharray="4 3"/>')
+    for tick in (-0.30, -0.15, 0.00, 0.15, 0.30):
+        tx = zero_x + tick * scale
+        out.append(f'<line x1="{tx:.1f}" y1="334" x2="{tx:.1f}" y2="339" stroke="{t["muted"]}" stroke-width="1"/>')
+        out.append(f'<text x="{tx:.1f}" y="354" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="{t["muted"]}">{tick:+.2f}</text>')
     for idx, (label, r) in enumerate(rows):
         y = 114 + idx * 56
         cg = r["cellgemma_pearson_mean"]
@@ -85,12 +88,12 @@ def build_fig1_svg(data: dict[str, Any], theme: str) -> str:
         w_cg = max(2.0, abs(cg) * scale)
         x_cg = zero_x if cg >= 0 else zero_x - w_cg
         out.append(f'<rect x="{x_cg:.1f}" y="{y}" width="{w_cg:.1f}" height="14" rx="3" fill="{t["accent"]}"/>')
-        out.append(f'<text x="680" y="{y + 12}" font-family="ui-monospace,monospace" font-size="12" fill="{t["accent"]}">CellGemma: {cg:.4f}</text>')
+        out.append(f'<text x="720" y="{y + 12}" font-family="ui-monospace,monospace" font-size="12" fill="{t["accent"]}">CellGemma: {cg:+.4f}</text>')
 
         w_d0 = max(2.0, abs(d0) * scale)
         x_d0 = zero_x if d0 >= 0 else zero_x - w_d0
         out.append(f'<rect x="{x_d0:.1f}" y="{y + 18}" width="{w_d0:.1f}" height="14" rx="3" fill="{t["null"]}"/>')
-        out.append(f'<text x="680" y="{y + 30}" font-family="ui-monospace,monospace" font-size="12" fill="{t["muted"]}">Delta_0: {d0:.4f}</text>')
+        out.append(f'<text x="720" y="{y + 30}" font-family="ui-monospace,monospace" font-size="12" fill="{t["muted"]}">Delta_0: {d0:+.4f}</text>')
 
     out.append("</svg>\n")
     return "\n".join(out)
@@ -369,6 +372,12 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
     </div>
 
     <div class="card">
+      <h2 style="margin-top:0;font-size:18px;">GSE164241 Donor-Level Dispersion (N = 3 Donors, 20 Cells/Donor)</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Visualizing per-donor mean Pearson r range (min to max) vs overall mean to expose donor-level variance.</p>
+      <div id="donorChart"></div>
+    </div>
+
+    <div class="card">
       <h2 style="margin-top:0;font-size:18px;">Adversarial Red-Team Audit &amp; Next-Step Solution Architecture</h2>
       <ul style="font-size:14px;padding-left:20px;">
         <li><strong>Donor Pseudoreplication (GSE164241):</strong> N=6 donors (3 Healthy, 3 Periodontitis) with 20 cells/donor. Donor-level mean r is 0.0117 (dong) and 0.1343 (parse).</li>
@@ -398,6 +407,35 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
       document.getElementById('stageDetail').textContent = STAGES[activeIdx][2];
     }}
 
+    const GENE_ROLES = {{
+      "MMP1": "Matrix metalloproteinase-1: degrades interstitial collagen/bone matrix during OSCC tumor invasion.",
+      "SERPINE2": "Serpin peptidase inhibitor E2: promotes extracellular matrix remodeling and p-EMT invasion.",
+      "SULF1": "Sulfatase 1: modulates heparan sulfate proteoglycans at the invasive OSCC front.",
+      "CDH1": "E-cadherin loss (-CDH1): canonical hallmark of epithelial-to-mesenchymal transition (p-EMT).",
+      "EPCAM": "Epithelial cell adhesion molecule loss (-EPCAM): reflects loss of epithelial polarity.",
+      "DSP": "Desmoplakin loss (-DSP): desmosomal junction disassembly during tumor cell detachment.",
+      "KRT19": "Keratin 19 downregulation: classic epithelial differentiation marker lost in p-EMT.",
+      "KRT17": "Keratin 17 downregulation: stratified epithelial cytoskeleton shift.",
+      "S100A8": "Calprotectin subunit A8: mucosal alarmin and innate immune/epithelial stress marker.",
+      "S100A9": "Calprotectin subunit A9: dimerizes with S100A8 in oral inflammation and OSCC.",
+      "SLPI": "Secretory leukocyte protease inhibitor: mucosal barrier defense protein.",
+      "HLA-A": "MHC Class I heavy chain A: antigen presentation upregulation in inflamed gingival leukocytes.",
+      "HLA-B": "MHC Class I heavy chain B: cytotoxic T-cell immune synapse activation.",
+      "HLA-C": "MHC Class I heavy chain C: NK/T-cell recognition in periodontal lesions.",
+      "HLA-E": "Non-classical MHC-I: regulates NK-cell and CD8+ T-cell checkpoint signaling.",
+      "B2M": "Beta-2 microglobulin: essential light chain stabilizing MHC-I surface expression.",
+      "CXCL13": "B-cell chemoattractant: recruits B-cells/plasma cells, a hallmark of severe periodontitis.",
+      "CCL4": "Macrophage inflammatory protein-1 beta: recruits monocytes and T-cells to gingiva.",
+      "MZB1": "Marginal zone B1 protein: plasma-cell differentiation marker in advanced periodontal lesions.",
+      "IGKC": "Immunoglobulin kappa constant: reflects local gingival plasma-cell antibody production.",
+      "NFKBIA": "NF-kappa-B inhibitor alpha: feedback regulator of acute inflammatory cytokine signaling.",
+      "ISG15": "Interferon-stimulated gene 15: innate antiviral/interferon response in gingival leukocytes.",
+      "IFITM1": "Interferon-induced transmembrane protein 1: innate immune activation.",
+      "IFITM2": "Interferon-induced transmembrane protein 2: innate immune activation.",
+      "IFITM3": "Interferon-induced transmembrane protein 3: innate immune activation.",
+      "IRF7": "Interferon regulatory factor 7: master transcriptional regulator of type-I interferon."
+    }};
+
     function renderChart(mode) {{
       document.getElementById('btnAllGenes').classList.toggle('active', mode === 'all');
       document.getElementById('btnTop100').classList.toggle('active', mode === 'top100');
@@ -407,18 +445,61 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
         ["Perio / dong", RESULTS["periodontitis_immune/dong"]],
         ["Perio / parse", RESULTS["periodontitis_immune/parse"]]
       ];
-      const html = rows.map(([label, r]) => {{
+      const zeroX = 360;
+      const scale = 600; // 0.30 -> 180px
+      let svg = `<svg viewBox="0 0 820 270" width="100%" style="max-width:820px;display:block;" role="img" aria-label="Diverging Pearson r chart">`;
+      svg += `<rect x="10" y="6" width="12" height="10" rx="2" fill="var(--accent)"/><text x="28" y="15" font-size="11" fill="var(--text)">Google CellGemma E4B</text>`;
+      svg += `<rect x="175" y="6" width="12" height="10" rx="2" fill="var(--null)"/><text x="193" y="15" font-size="11" fill="var(--muted)">Delta_0 (Do-Nothing Baseline)</text>`;
+      svg += `<line x1="${{zeroX}}" y1="28" x2="${{zeroX}}" y2="235" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      [-0.30, -0.15, 0.00, 0.15, 0.30].forEach(t => {{
+        const tx = zeroX + t * scale;
+        svg += `<line x1="${{tx}}" y1="235" x2="${{tx}}" y2="240" stroke="var(--muted)" stroke-width="1"/>`;
+        svg += `<text x="${{tx}}" y="254" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="var(--muted)">${{t>=0?'+':''}}${{t.toFixed(2)}}</text>`;
+      }});
+      rows.forEach(([label, r], idx) => {{
+        const y = 38 + idx * 48;
         const cg = mode === 'all' ? r.cellgemma_pearson_mean : r.cellgemma_top100_deg_pearson;
         const d0 = mode === 'all' ? r.delta_0_pearson_mean : r.delta_0_top100_deg_pearson;
-        const wCg = Math.min(100, Math.max(2, Math.abs(cg) * 350));
-        const wD0 = Math.min(100, Math.max(2, Math.abs(d0) * 350));
-        return `<div class="bar-row">
-          <div class="bar-label"><span>${{label}}</span><span>CellGemma: ${{cg.toFixed(4)}} | Delta_0: ${{d0.toFixed(4)}}</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${{wCg}}%;background:var(--accent);"></div></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${{wD0}}%;background:var(--null);"></div></div>
-        </div>`;
-      }}).join('');
-      document.getElementById('chartContainer').innerHTML = html;
+        svg += `<text x="10" y="${{y+18}}" font-family="ui-monospace,monospace" font-size="12" fill="var(--text)">${{label}}</text>`;
+        const wCg = Math.max(2, Math.abs(cg) * scale);
+        const xCg = cg >= 0 ? zeroX : zeroX - wCg;
+        svg += `<rect x="${{xCg.toFixed(1)}}" y="${{y}}" width="${{wCg.toFixed(1)}}" height="13" rx="3" fill="var(--accent)"/>`;
+        if (mode === 'all' && r.cellgemma_pearson_ci95) {{
+          const c1 = zeroX + r.cellgemma_pearson_ci95[0] * scale;
+          const c2 = zeroX + r.cellgemma_pearson_ci95[1] * scale;
+          svg += `<line x1="${{c1.toFixed(1)}}" y1="${{y+6.5}}" x2="${{c2.toFixed(1)}}" y2="${{y+6.5}}" stroke="var(--text)" stroke-width="1.5"/>`;
+        }}
+        svg += `<text x="615" y="${{y+11}}" font-family="ui-monospace,monospace" font-size="11" fill="var(--accent)">CG: ${{cg>=0?'+':''}}${{cg.toFixed(4)}}</text>`;
+        const wD0 = Math.max(2, Math.abs(d0) * scale);
+        const xD0 = d0 >= 0 ? zeroX : zeroX - wD0;
+        svg += `<rect x="${{xD0.toFixed(1)}}" y="${{y+17}}" width="${{wD0.toFixed(1)}}" height="13" rx="3" fill="var(--null)"/>`;
+        svg += `<text x="615" y="${{y+28}}" font-family="ui-monospace,monospace" font-size="11" fill="var(--muted)">D0: ${{d0>=0?'+':''}}${{d0.toFixed(4)}}</text>`;
+      }});
+      svg += `</svg>`;
+      document.getElementById('chartContainer').innerHTML = svg;
+    }}
+
+    function renderDonorChart() {{
+      const rows = [
+        ["Perio / dong (N=3 donors)", RESULTS["periodontitis_immune/dong"].donor_level],
+        ["Perio / parse (N=3 donors)", RESULTS["periodontitis_immune/parse"].donor_level]
+      ];
+      const zeroX = 300;
+      const scale = 800;
+      let svg = `<svg viewBox="0 0 700 120" width="100%" style="max-width:700px;display:block;">`;
+      svg += `<line x1="${{zeroX}}" y1="10" x2="${{zeroX}}" y2="95" stroke="var(--border)" stroke-dasharray="4 3"/>`;
+      rows.forEach(([label, dl], idx) => {{
+        const y = 24 + idx * 40;
+        const x1 = zeroX + dl.donor_pearson_min * scale;
+        const x2 = zeroX + dl.donor_pearson_max * scale;
+        const xm = zeroX + dl.donor_pearson_mean * scale;
+        svg += `<text x="10" y="${{y+4}}" font-family="ui-monospace,monospace" font-size="12" fill="var(--text)">${{label}}</text>`;
+        svg += `<line x1="${{x1.toFixed(1)}}" y1="${{y}}" x2="${{x2.toFixed(1)}}" y2="${{y}}" stroke="var(--accent)" stroke-width="3"/>`;
+        svg += `<circle cx="${{xm.toFixed(1)}}" cy="${{y}}" r="5" fill="var(--accent)"/>`;
+        svg += `<text x="480" y="${{y+4}}" font-family="ui-monospace,monospace" font-size="11" fill="var(--muted)">mean=${{dl.donor_pearson_mean.toFixed(4)}} [${{dl.donor_pearson_min.toFixed(4)}}..${{dl.donor_pearson_max.toFixed(4)}}]</text>`;
+      }});
+      svg += `</svg>`;
+      document.getElementById('donorChart').innerHTML = svg;
     }}
 
     let activeCohort = 'oscc';
@@ -435,11 +516,24 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
 
     function showCell(idx) {{
       const cell = SAMPLES[activeCohort][idx];
-      const ups = cell.up.map(g => `<span class="pill up">+${{g}}</span>`).join('');
-      const downs = cell.down.map(g => `<span class="pill down">-${{g}}</span>`).join('');
+      const pill = (g, dir) => {{
+        const role = GENE_ROLES[g] || '';
+        const cls = dir === '+' ? 'up' : 'down';
+        return `<span class="pill ${{cls}}" style="cursor:${{role?'pointer':'default'}};" title="${{role}}" onclick="showGeneRole('${{g}}')">${{dir}}${{g}}${{role?' *':''}}</span>`;
+      }};
+      const ups = cell.up.map(g => pill(g, '+')).join('');
+      const downs = cell.down.map(g => pill(g, '-')).join('');
       document.getElementById('geneOutput').innerHTML =
-        `<div style="font-size:13px;margin-bottom:8px;">Emitted ${{cell.n_up}} upregulated and ${{cell.n_down}} downregulated gene tokens (top 10 shown):</div>` +
-        `<div>${{ups}}</div><div style="margin-top:4px;">${{downs}}</div>`;
+        `<div style="font-size:13px;margin-bottom:8px;">Emitted ${{cell.n_up}} upregulated and ${{cell.n_down}} downregulated gene tokens (click any <code>*</code> gene for oral pathology role):</div>` +
+        `<div>${{ups}}</div><div style="margin-top:4px;">${{downs}}</div>` +
+        `<div id="geneRoleBox" style="margin-top:10px;padding:10px;background:var(--surface);border-radius:8px;font-size:12px;color:var(--muted);">Click an annotated gene (*) above to inspect its oral pathology mechanism.</div>`;
+    }}
+
+    function showGeneRole(g) {{
+      const role = GENE_ROLES[g];
+      if (role) {{
+        document.getElementById('geneRoleBox').innerHTML = `<strong>${{g}}:</strong> ${{role}}`;
+      }}
     }}
 
     function setMode(tech) {{
@@ -453,6 +547,7 @@ def build_html(data: dict[str, Any], samples: dict[str, Any]) -> str:
 
     renderPipeline(0);
     renderChart('all');
+    renderDonorChart();
     selectCohort('oscc');
     if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode(true);
   </script>
