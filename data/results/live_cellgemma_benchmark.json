@@ -1,0 +1,93 @@
+{
+  "api_stats": {
+    "cache_hits": 101,
+    "completion_tokens": 25565,
+    "live_http_calls_made": 9,
+    "prompt_tokens": 220304,
+    "total_tokens": 245869
+  },
+  "dataset_sha256": "7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427",
+  "exact_model_id": "google/cellgemma-e4b",
+  "laptop_gpu_watts": 0,
+  "precision": "bfloat16_eager",
+  "results": {
+    "oscc_pemt/sciplex": {
+      "beats_delta_0_pearson": true,
+      "beats_perm_null_p05": true,
+      "cellgemma_pearson_ci95": [
+        0.04562842893652215,
+        0.05833673516539867
+      ],
+      "cellgemma_pearson_mean": 0.05219419697328305,
+      "cellgemma_pearson_sd": 0.022827268774592523,
+      "cellgemma_spearman_mean": 0.02352257390231842,
+      "delta_0_pearson_mean": 0.03608329799968053,
+      "delta_0_spearman_mean": 0.022178934110056638,
+      "directional_concordance": 0.2975939086294416,
+      "mae": 0.31899960239253233,
+      "min_predicted_expr": 0.0,
+      "mse": 0.42221090142259565,
+      "n_cells": 50,
+      "residual_perm_p_value": 0.009900990099009901
+    },
+    "oscc_pemt/tahoe": {
+      "beats_delta_0_pearson": true,
+      "beats_perm_null_p05": true,
+      "cellgemma_pearson_ci95": [
+        0.013782027824769266,
+        0.03765912998544449
+      ],
+      "cellgemma_pearson_mean": 0.02629985178106321,
+      "cellgemma_pearson_sd": 0.042954927423714234,
+      "cellgemma_spearman_mean": -0.09805403673856139,
+      "delta_0_pearson_mean": -0.08019126316632004,
+      "delta_0_spearman_mean": -0.10049130492013203,
+      "directional_concordance": 0.27432197244379986,
+      "mae": 0.3194233526385524,
+      "min_predicted_expr": 0.0,
+      "mse": 0.42248022483441056,
+      "n_cells": 50,
+      "residual_perm_p_value": 0.009900990099009901
+    },
+    "periodontitis_immune/dong": {
+      "beats_delta_0_pearson": true,
+      "beats_perm_null_p05": true,
+      "cellgemma_pearson_ci95": [
+        0.0016974915459942565,
+        0.0215405780427715
+      ],
+      "cellgemma_pearson_mean": 0.011747151742780276,
+      "cellgemma_pearson_sd": 0.03851104529585681,
+      "cellgemma_spearman_mean": -0.08351091334638897,
+      "delta_0_pearson_mean": 0.005060802786405299,
+      "delta_0_spearman_mean": -0.08303531609651513,
+      "directional_concordance": 0.28084615384615386,
+      "mae": 0.04994051487561047,
+      "min_predicted_expr": 0.0,
+      "mse": 0.01714276837743761,
+      "n_cells": 60,
+      "residual_perm_p_value": 0.009900990099009901
+    },
+    "periodontitis_immune/parse": {
+      "beats_delta_0_pearson": false,
+      "beats_perm_null_p05": true,
+      "cellgemma_pearson_ci95": [
+        0.12167971521038767,
+        0.1462190304100753
+      ],
+      "cellgemma_pearson_mean": 0.13429036587372428,
+      "cellgemma_pearson_sd": 0.0484815360875998,
+      "cellgemma_spearman_mean": 0.042813433826676996,
+      "delta_0_pearson_mean": 0.18677766172741245,
+      "delta_0_spearman_mean": 0.04303110257598296,
+      "directional_concordance": 0.33534455128205115,
+      "mae": 0.051967665866101805,
+      "min_predicted_expr": 0.0,
+      "mse": 0.01672062273303574,
+      "n_cells": 60,
+      "residual_perm_p_value": 0.009900990099009901
+    }
+  },
+  "run_id": "05d73060-bca8-4ed8-93bb-2ef87a30f138",
+  "timestamp_utc": "2026-12-05T04:27:47.245951+00:00"
+}

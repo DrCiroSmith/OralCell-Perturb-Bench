@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OralCell-Perturb-Bench</title>
+  <style>
+    :root { --bg: #FAF9F6; --card: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #E2E8F0; --accent: #0F766E; }
+    body.dark { --bg: #0B1120; --card: #111827; --text: #F8FAFC; --muted: #94A3B8; --border: #1E293B; --accent: #2DD4BF; }
+    body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 980px; margin: 0 auto; padding: 24px; line-height: 1.6; }
+    .bar { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    button { padding: 8px 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 6px; cursor: pointer; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <strong>OralCell-Perturb-Bench</strong>
+    <div>
+      <button id="modeBtn" onclick="toggleMode()">Switch to Technical Mode</button>
+      <button onclick="document.body.classList.toggle('dark')">Toggle Theme</button>
+    </div>
+  </div>
+  <div id="plainView" class="card">
+    <h1>15-Second Plain-English Overview</h1>
+    <p>OralCell-Perturb-Bench evaluates <code>google/cellgemma-e4b</code> (<code>bfloat16_eager</code>) zero-shot on oral cancer (<code>GSE103322</code>) and severe periodontitis (<code>GSE164241</code>) against <code>Delta_0</code> and <code>PermutedResidualNull</code>.</p>
+    <p>On <code>periodontitis_immune/parse</code>, <code>Delta_0</code> (0.1868) outperforms <code>CellGemma E4B</code> (0.1343), demonstrating out-of-distribution limits on steady-state patient cohorts.</p>
+  </div>
+  <div id="techView" class="card hidden">
+    <h2>Technical Cohort &amp; Decoder Audit</h2>
+    <table>
+      <thead><tr><th>Cohort / Decoder</th><th>N</th><th>CellGemma r</th><th>Delta_0 r</th><th>Perm p</th></tr></thead>
+      <tbody><tr><td>GSE103322 OSCC / sciplex</td><td>50</td><td>0.0522</td><td>0.0361</td><td>0.0099</td></tr>
+<tr><td>GSE103322 OSCC / tahoe</td><td>50</td><td>0.0263</td><td>-0.0802</td><td>0.0099</td></tr>
+<tr><td>GSE164241 Perio / dong</td><td>60</td><td>0.0117</td><td>0.0051</td><td>0.0099</td></tr>
+<tr><td>GSE164241 Perio / parse</td><td>60</td><td>0.1343</td><td>0.1868</td><td>0.0099</td></tr></tbody>
+    </table>
+    <p style="color: var(--muted); font-size: 12px;">run_id=05d73060-bca8-4ed8-93bb-2ef87a30f138 | dataset_sha256=7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427</p>
+  </div>
+  <script>
+    function setMode(tech) {
+      document.getElementById('plainView').classList.toggle('hidden', tech);
+      document.getElementById('techView').classList.toggle('hidden', !tech);
+      document.getElementById('modeBtn').textContent = tech ? 'Switch to Plain-English' : 'Switch to Technical Mode';
+    }
+    function toggleMode() {
+      const isTech = document.getElementById('techView').classList.contains('hidden');
+      setMode(isTech);
+    }
+    if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode(true);
+  </script>
+</body>
+</html>
