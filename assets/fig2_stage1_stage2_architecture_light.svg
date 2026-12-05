@@ -1,15 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="Stage 1 and Stage 2 Pipeline Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" width="960" height="230" role="img" aria-label="Stage 1 and Stage 2 Pipeline Architecture">
 <!-- Provenance: dataset_sha256=7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427 -->
 
-<rect width="960" height="220" rx="12" fill="#FAF9F6"/>
-<text x="40" y="40" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700" fill="#0F172A">Figure 2. Two-Stage Evaluation Pipeline</text>
-<rect x="40" y="70" width="260" height="100" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="56" y="106" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#0F766E">Stage 1: Remote LLM</text>
-<text x="56" y="134" font-family="ui-monospace,monospace" font-size="11" fill="#475569">google/cellgemma-e4b (bfloat16 eager)</text>
-<rect x="350" y="70" width="260" height="100" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="366" y="106" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#0F766E">SHA-256 Disk Cache</text>
-<text x="366" y="134" font-family="ui-monospace,monospace" font-size="11" fill="#475569">110 cells cached, 0 local GPU watts</text>
-<rect x="660" y="70" width="260" height="100" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="676" y="106" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#0F766E">Stage 2: Pure-NumPy</text>
-<text x="676" y="134" font-family="ui-monospace,monospace" font-size="11" fill="#475569">ExpressionDecoder + Delta_0 + PermNull</text>
+<rect width="960" height="230" rx="12" fill="#FAF9F6"/>
+<text x="40" y="38" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700" fill="#0F172A">Figure 2. Biopsy scRNA-seq to Popperian Calibration Pipeline</text>
+<rect x="36" y="72" width="196" height="104" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="50" y="110" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#0F766E">1. Oral Biopsy scRNA-seq</text>
+<text x="50" y="138" font-family="ui-monospace,monospace" font-size="11" fill="#475569">19,720 mRNA counts/cell</text>
+<text x="238" y="128" font-family="ui-monospace,monospace" font-size="16" fill="#475569">-&gt;</text>
+<rect x="268" y="72" width="196" height="104" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="282" y="110" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#0F766E">2. Stage 1 CellGemma</text>
+<text x="282" y="138" font-family="ui-monospace,monospace" font-size="11" fill="#475569">bfloat16_eager (+Up/-Down)</text>
+<text x="470" y="128" font-family="ui-monospace,monospace" font-size="16" fill="#475569">-&gt;</text>
+<rect x="500" y="72" width="196" height="104" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="514" y="110" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#0F766E">3. Stage 2 Decoder</text>
+<text x="514" y="138" font-family="ui-monospace,monospace" font-size="11" fill="#475569">Pure-NumPy .safetensors</text>
+<text x="702" y="128" font-family="ui-monospace,monospace" font-size="16" fill="#475569">-&gt;</text>
+<rect x="732" y="72" width="196" height="104" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="746" y="110" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#0F766E">4. Popperian Gates</text>
+<text x="746" y="138" font-family="ui-monospace,monospace" font-size="11" fill="#475569">vs Delta_0 & PermutedNull</text>
 </svg>

@@ -3,53 +3,232 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OralCell-Perturb-Bench</title>
+  <title>OralCell-Perturb-Bench | Translational Oral Pathology &amp; Drug-Discovery Studio</title>
   <style>
-    :root { --bg: #FAF9F6; --card: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #E2E8F0; --accent: #0F766E; }
-    body.dark { --bg: #0B1120; --card: #111827; --text: #F8FAFC; --muted: #94A3B8; --border: #1E293B; --accent: #2DD4BF; }
-    body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 980px; margin: 0 auto; padding: 24px; line-height: 1.6; }
-    .bar { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    button { padding: 8px 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 6px; cursor: pointer; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 13px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    :root {
+      --bg: #FAF9F6; --card: #FFFFFF; --surface: #F1F5F9; --text: #0F172A; --muted: #475569;
+      --border: #E2E8F0; --accent: #0F766E; --accent-soft: rgba(15,118,110,0.10);
+      --warn: #B45309; --warn-soft: rgba(180,83,9,0.10); --null: #94A3B8;
+      --up: #047857; --down: #B91C1C;
+    }
+    body.dark {
+      --bg: #0B1120; --card: #111827; --surface: #1E293B; --text: #F8FAFC; --muted: #94A3B8;
+      --border: #1E293B; --accent: #2DD4BF; --accent-soft: rgba(45,212,191,0.12);
+      --warn: #F59E0B; --warn-soft: rgba(245,158,11,0.12); --null: #64748B;
+      --up: #34D399; --down: #F87171;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; line-height: 1.6; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { padding: 8px 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; }
+    button.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .metric-val { font-family: ui-monospace, monospace; font-size: 24px; font-weight: 700; color: var(--accent); margin: 6px 0; }
+    .metric-val.warn { color: var(--warn); }
+    .metric-sub { font-size: 12px; color: var(--muted); }
+    .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+    .stage { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+    .stage.active { border-color: var(--accent); background: var(--accent-soft); }
+    .stage-title { font-weight: 700; font-size: 13px; color: var(--accent); }
+    .stage-sub { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .gloss-item { padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 12px; margin: 3px; }
+    .pill.up { background: rgba(4,120,87,0.12); color: var(--up); }
+    .pill.down { background: rgba(185,28,28,0.12); color: var(--down); }
+    table { width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 12px; overflow-x: auto; display: block; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .bar-row { margin: 12px 0; }
+    .bar-label { font-family: ui-monospace, monospace; font-size: 12px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .bar-track { background: var(--surface); height: 14px; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+    .bar-fill { height: 100%; border-radius: 4px; }
     .hidden { display: none; }
+    code { font-family: ui-monospace, monospace; font-size: 0.9em; }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <strong>OralCell-Perturb-Bench</strong>
-    <div>
+  <div class="topbar">
+    <div class="brand">OralCell-Perturb-Bench <span style="color:var(--muted);font-weight:400;">| Translational Oral Pathology Studio</span></div>
+    <div class="controls">
       <button id="modeBtn" onclick="toggleMode()">Switch to Technical Mode</button>
       <button onclick="document.body.classList.toggle('dark')">Toggle Theme</button>
     </div>
   </div>
-  <div id="plainView" class="card">
-    <h1>15-Second Plain-English Overview</h1>
-    <p>OralCell-Perturb-Bench evaluates <code>google/cellgemma-e4b</code> (<code>bfloat16_eager</code>) zero-shot on oral cancer (<code>GSE103322</code>) and severe periodontitis (<code>GSE164241</code>) against <code>Delta_0</code> and <code>PermutedResidualNull</code>.</p>
-    <p>On <code>periodontitis_immune/parse</code>, <code>Delta_0</code> (0.1868) outperforms <code>CellGemma E4B</code> (0.1343), demonstrating out-of-distribution limits on steady-state patient cohorts.</p>
+
+  <div class="card">
+    <h1 style="margin-top:0;font-size:24px;">Can In Vitro Cell Foundation Models Predict Primary Human Oral Disease?</h1>
+    <p style="margin-bottom:8px;"><strong>Clinical Stakes:</strong> Oral Squamous Cell Carcinoma (<code>OSCC</code>, <code>GSE103322</code>) carries ~50% 5-year mortality driven by malignant cells undergoing partial epithelial-to-mesenchymal transition (<code>p-EMT</code>). Severe Periodontitis (<code>GSE164241</code>) is driven by destructive mucosal immune shifts across <code>PTPRC+</code> gingival leukocytes.</p>
+    <p style="margin-bottom:0;color:var(--muted);font-size:14px;"><strong>Physical Workflow Reality:</strong> <code>CellGemma E4B</code> is not a chairside camera or saliva strip. It requires sequenced <code>scRNA-seq</code> mRNA profiles (~19,720 genes/cell) from a clinical tissue biopsy and serves translational oral oncology and periodontal drug-discovery teams screening candidate therapies before wet-lab validation.</p>
   </div>
-  <div id="techView" class="card hidden">
-    <h2>Technical Cohort &amp; Decoder Audit</h2>
-    <table>
-      <thead><tr><th>Cohort / Decoder</th><th>N</th><th>CellGemma r</th><th>Delta_0 r</th><th>Perm p</th></tr></thead>
-      <tbody><tr><td>GSE103322 OSCC / sciplex</td><td>50</td><td>0.0522</td><td>0.0361</td><td>0.0099</td></tr>
-<tr><td>GSE103322 OSCC / tahoe</td><td>50</td><td>0.0263</td><td>-0.0802</td><td>0.0099</td></tr>
-<tr><td>GSE164241 Perio / dong</td><td>60</td><td>0.0117</td><td>0.0051</td><td>0.0099</td></tr>
-<tr><td>GSE164241 Perio / parse</td><td>60</td><td>0.1343</td><td>0.1868</td><td>0.0099</td></tr></tbody>
-    </table>
-    <p style="color: var(--muted); font-size: 12px;">run_id=d800bf55-da91-48d6-94c2-c9c82b1395a5 | dataset_sha256=7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427</p>
+
+  <div id="plainView">
+    <div class="grid-4">
+      <div class="metric-card">
+        <div class="metric-sub">Stage 1 Biological Signal</div>
+        <div class="metric-val">p = 0.0099</div>
+        <div class="metric-sub">100/100 scrambled permutations beaten across all 4 cohorts</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-sub">Stage 2 Petri-Dish-to-Patient Gap</div>
+        <div class="metric-val warn">0.1343 vs 0.1868</div>
+        <div class="metric-sub">Do-nothing Delta_0 (0.1868) beats zero-shot parse decoder (0.1343)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-sub">Live Evaluated Patient Cells</div>
+        <div class="metric-val">110 Cells</div>
+        <div class="metric-sub">50 OSCC p-EMT + 60 Periodontitis leukocytes (245,869 tokens)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-sub">Local Laptop GPU Power</div>
+        <div class="metric-val">0 Watts</div>
+        <div class="metric-sub">100% remote bfloat16_eager inference + SHA-256 disk cache</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;font-size:18px;">Interactive 5-Stage Clinical-to-Benchmark Pipeline</h2>
+      <div class="pipeline" id="pipelineStages"></div>
+      <div id="stageDetail" style="padding:12px;background:var(--surface);border-radius:8px;font-size:13px;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2 style="margin:0;font-size:18px;">Head-to-Head: CellGemma E4B vs Delta_0 (Do-Nothing Baseline)</h2>
+        <div>
+          <button id="btnAllGenes" class="active" onclick="renderChart('all')">All 19,720 Genes</button>
+          <button id="btnTop100" onclick="renderChart('top100')">Top-100 Disease Genes (DEGs)</button>
+        </div>
+      </div>
+      <div id="chartContainer" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2 style="margin:0;font-size:18px;">Interactive Oral Gene Program Inspector (Real Cached Cells)</h2>
+        <div>
+          <button id="btnOscc" class="active" onclick="selectCohort('oscc')">OSCC p-EMT (GSE103322)</button>
+          <button id="btnPerio" onclick="selectCohort('perio')">Periodontitis (GSE164241)</button>
+        </div>
+      </div>
+      <div id="cellButtons" style="margin:12px 0;"></div>
+      <div id="geneOutput"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;font-size:18px;">Plain-English Visual Legend &amp; Glossary</h2>
+      <div class="glossary">
+        <div class="gloss-item"><strong>Pearson r (-1.0 to +1.0):</strong> Measures how closely the AI's predicted 19,720-gene shift matches the real patient biopsy shift.</div>
+        <div class="gloss-item"><strong>Delta_0 (Do-Nothing Baseline):</strong> Predicts zero cellular perturbation (0 gene tokens changed), passing only the decoder's baseline offset.</div>
+        <div class="gloss-item"><strong>PermutedResidualNull (p = 0.0099):</strong> Shuffles CellGemma's predicted gene names 100 times at random to verify non-random gene co-regulation.</div>
+        <div class="gloss-item"><strong>sciplex &amp; tahoe:</strong> In vitro cancer cell lines treated with oncology drugs, paired here with OSCC oral cancer.</div>
+        <div class="gloss-item"><strong>dong &amp; parse:</strong> In vitro human immune leukocytes stimulated with cytokines, paired here with Periodontitis leukocytes.</div>
+      </div>
+    </div>
   </div>
+
+  <div id="techView" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0;font-size:18px;">Technical Cohort, Top-100 DEG &amp; Donor-Level Matrix</h2>
+      <table>
+        <thead><tr><th>Cohort / Decoder</th><th>N</th><th>CellGemma r</th><th>Delta_0 r</th><th>Top-100 DEG (CG / D0)</th><th>Donor r (Mean, Range)</th><th>Perm p</th></tr></thead>
+        <tbody><tr><td>GSE103322 OSCC / sciplex</td><td>50</td><td>0.0522</td><td>0.0361</td><td>-0.0020 / 0.0211</td><td>N/A</td><td>0.0099</td></tr>
+<tr><td>GSE103322 OSCC / tahoe</td><td>50</td><td>0.0263</td><td>-0.0802</td><td>0.0632 / 0.0097</td><td>N/A</td><td>0.0099</td></tr>
+<tr><td>GSE164241 Perio / dong</td><td>60</td><td>0.0117</td><td>0.0051</td><td>-0.1392 / -0.2620</td><td>0.0117 (-0.0094..0.0240)</td><td>0.0099</td></tr>
+<tr><td>GSE164241 Perio / parse</td><td>60</td><td>0.1343</td><td>0.1868</td><td>0.1234 / 0.1586</td><td>0.1343 (0.1070..0.1559)</td><td>0.0099</td></tr></tbody>
+      </table>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:0;">run_id=d800bf55-da91-48d6-94c2-c9c82b1395a5 | dataset_sha256=7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427 | total_tokens=245,869</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;font-size:18px;">Adversarial Red-Team Audit &amp; Next-Step Solution Architecture</h2>
+      <ul style="font-size:14px;padding-left:20px;">
+        <li><strong>Donor Pseudoreplication (GSE164241):</strong> N=6 donors (3 Healthy, 3 Periodontitis) with 20 cells/donor. Donor-level mean r is 0.0117 (dong) and 0.1343 (parse).</li>
+        <li><strong>OOD Domain Shift:</strong> In vitro chemical/cytokine perturbation pretraining does not transfer zero-shot to in vivo steady-state patient disease.</li>
+        <li><strong>Compositional Confounding:</strong> Unpaired true_delta in PTPRC+ leukocytes reflects immune cell-type proportion shifts as well as cell-intrinsic changes.</li>
+        <li><strong>Next-Step Architecture:</strong> Freeze CellGemma's Stage 1 backbone and fine-tune lightweight Stage 2 ridge/MLP adapters on primary human oral cell atlases.</li>
+      </ul>
+    </div>
+  </div>
+
   <script>
+    const RESULTS = {"oscc_pemt/sciplex": {"beats_delta_0_pearson": true, "beats_perm_null_p05": true, "cellgemma_pearson_ci95": [0.04562842893652215, 0.05833673516539867], "cellgemma_pearson_mean": 0.05219419697328305, "cellgemma_pearson_sd": 0.022827268774592523, "cellgemma_spearman_mean": 0.02352257390231842, "cellgemma_top100_deg_pearson": -0.0019854903998307505, "delta_0_pearson_mean": 0.03608329799968053, "delta_0_spearman_mean": 0.022178934110056638, "delta_0_top100_deg_pearson": 0.021081884193489945, "directional_concordance": 0.2975939086294416, "donor_level": null, "mae": 0.31899960239253233, "min_predicted_expr": 0.0, "mse": 0.42221090142259565, "n_cells": 50, "residual_perm_p_value": 0.009900990099009901}, "oscc_pemt/tahoe": {"beats_delta_0_pearson": true, "beats_perm_null_p05": true, "cellgemma_pearson_ci95": [0.013782027824769266, 0.03765912998544449], "cellgemma_pearson_mean": 0.02629985178106321, "cellgemma_pearson_sd": 0.042954927423714234, "cellgemma_spearman_mean": -0.09805403673856139, "cellgemma_top100_deg_pearson": 0.06317800885506993, "delta_0_pearson_mean": -0.08019126316632004, "delta_0_spearman_mean": -0.10049130492013203, "delta_0_top100_deg_pearson": 0.009710414377928746, "directional_concordance": 0.27432197244379986, "donor_level": null, "mae": 0.3194233526385524, "min_predicted_expr": 0.0, "mse": 0.42248022483441056, "n_cells": 50, "residual_perm_p_value": 0.009900990099009901}, "periodontitis_immune/dong": {"beats_delta_0_pearson": true, "beats_perm_null_p05": true, "cellgemma_pearson_ci95": [0.0016974915459942565, 0.0215405780427715], "cellgemma_pearson_mean": 0.011747151742780276, "cellgemma_pearson_sd": 0.03851104529585681, "cellgemma_spearman_mean": -0.08351091334638897, "cellgemma_top100_deg_pearson": -0.13923898641900104, "delta_0_pearson_mean": 0.005060802786405299, "delta_0_spearman_mean": -0.08303531609651513, "delta_0_top100_deg_pearson": -0.26198826621264365, "directional_concordance": 0.28084615384615386, "donor_level": {"donor_pearson_max": 0.02397657882987553, "donor_pearson_mean": 0.011747151742780274, "donor_pearson_min": -0.009362592014846651, "n_donors": 3}, "mae": 0.04994051487561047, "min_predicted_expr": 0.0, "mse": 0.01714276837743761, "n_cells": 60, "residual_perm_p_value": 0.009900990099009901}, "periodontitis_immune/parse": {"beats_delta_0_pearson": false, "beats_perm_null_p05": true, "cellgemma_pearson_ci95": [0.12167971521038767, 0.1462190304100753], "cellgemma_pearson_mean": 0.13429036587372428, "cellgemma_pearson_sd": 0.0484815360875998, "cellgemma_spearman_mean": 0.042813433826676996, "cellgemma_top100_deg_pearson": 0.12335550191878818, "delta_0_pearson_mean": 0.18677766172741245, "delta_0_spearman_mean": 0.04303110257598296, "delta_0_top100_deg_pearson": 0.15855538556739548, "directional_concordance": 0.33534455128205115, "donor_level": {"donor_pearson_max": 0.15587373651141037, "donor_pearson_mean": 0.13429036587372425, "donor_pearson_min": 0.10703695307802708, "n_donors": 3}, "mae": 0.051967665866101805, "min_predicted_expr": 0.0, "mse": 0.01672062273303574, "n_cells": 60, "residual_perm_p_value": 0.009900990099009901}};
+    const SAMPLES = {"oscc": [{"cell_idx": 0, "up": ["RPS4Y1", "S100A8", "S100A9", "LCN2", "CSTA", "S100A12", "HBB", "EEF1A2", "CFD", "SLC6A8"], "down": ["RPL10", "APLP2", "ID1", "BCLAF1", "EIF5", "FOSB", "ADM", "EGR1", "AHNAK", "AHNAK2"], "n_up": 64, "n_down": 64}, {"cell_idx": 25, "up": ["RPS4Y1", "EIF1AY", "AQP3", "SERPINE2", "MMP1", "PMP22", "SRPX", "GAS1", "APOD", "AKAP12"], "down": ["KRT19", "EPCAM", "SLPI", "DSP", "KRT17", "ID1", "TACSTD2", "RAB25", "CA2", "KRT8"], "n_up": 85, "n_down": 43}, {"cell_idx": 49, "up": ["RPS4Y1", "S100A8", "S100A9", "SULF1", "NCAM1", "CNN1", "DES", "PDLIM3", "TPM2", "PLN"], "down": ["S100A11", "ANXA5", "SLPI", "KRT17", "DSP", "KRT7", "TACSTD2", "CDH1", "EPCAM", "AHNAK2"], "n_up": 64, "n_down": 64}], "perio": [{"cell_idx": 0, "donor": "GSM5005048", "up": ["B2M", "HLA-B", "HLA-C", "HLA-A", "CXCL13", "CCL4", "HLA-E", "U2AF1", "ZFP36L2", "NFKBIA"], "down": ["VCAN", "TPSB2", "CSF3R", "MCEMP1", "FCGR1A", "IER2", "JUND", "IFI30", "FOS", "EGR1"], "n_up": 64, "n_down": 63}, {"cell_idx": 20, "donor": "GSM5005049", "up": ["IGKC", "IFITM2", "HLA-A", "HLA-B", "B2M", "HLA-E", "HLA-C", "ISG15", "IFITM1", "MZB1"], "down": ["TYMP", "RNF144B", "FCER1G", "YBX1", "AIF1", "ZFP36", "ARPC3", "S100A4"], "n_up": 13, "n_down": 8}, {"cell_idx": 40, "donor": "GSM5005051", "up": ["ISG15", "IFI6", "IFITM3", "LY6E", "IFITM1", "IFITM2", "IRF7", "CXCL11", "OAS1", "OASL"], "down": ["CD55", "ARRB2", "PLAUR", "NLRP3", "FCER1G", "TIMP1", "CYBB", "AIF1", "ACTB", "YBX1"], "n_up": 64, "n_down": 64}]};
+    const STAGES = [
+      ["1. Oral Biopsy", "OSCC / Gingiva", "Clinical oral biopsy or gingival tissue sample collected from patient."],
+      ["2. scRNA-seq", "19,720 genes/cell", "Lab single-cell RNA sequencing quantifies mRNA counts per cell."],
+      ["3. CellGemma E4B", "Stage 1 LLM", "Remote bfloat16_eager model emits +Up / -Down gene program tokens."],
+      ["4. Stage 2 Decoder", ".safetensors", "Pure-NumPy ExpressionDecoder maps gene tokens to continuous log-fold shifts."],
+      ["5. Popperian Gates", "vs Delta_0", "Evaluates predictions against zero-residual Delta_0 and 100x PermutedNull."]
+    ];
+
+    function renderPipeline(activeIdx) {
+      const el = document.getElementById('pipelineStages');
+      el.innerHTML = STAGES.map((s, i) =>
+        `<div class="stage ${i===activeIdx?'active':''}" onclick="renderPipeline(${i})"><div class="stage-title">${s[0]}</div><div class="stage-sub">${s[1]}</div></div>`
+      ).join('');
+      document.getElementById('stageDetail').textContent = STAGES[activeIdx][2];
+    }
+
+    function renderChart(mode) {
+      document.getElementById('btnAllGenes').classList.toggle('active', mode === 'all');
+      document.getElementById('btnTop100').classList.toggle('active', mode === 'top100');
+      const rows = [
+        ["OSCC / sciplex", RESULTS["oscc_pemt/sciplex"]],
+        ["OSCC / tahoe", RESULTS["oscc_pemt/tahoe"]],
+        ["Perio / dong", RESULTS["periodontitis_immune/dong"]],
+        ["Perio / parse", RESULTS["periodontitis_immune/parse"]]
+      ];
+      const html = rows.map(([label, r]) => {
+        const cg = mode === 'all' ? r.cellgemma_pearson_mean : r.cellgemma_top100_deg_pearson;
+        const d0 = mode === 'all' ? r.delta_0_pearson_mean : r.delta_0_top100_deg_pearson;
+        const wCg = Math.min(100, Math.max(2, Math.abs(cg) * 350));
+        const wD0 = Math.min(100, Math.max(2, Math.abs(d0) * 350));
+        return `<div class="bar-row">
+          <div class="bar-label"><span>${label}</span><span>CellGemma: ${cg.toFixed(4)} | Delta_0: ${d0.toFixed(4)}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${wCg}%;background:var(--accent);"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${wD0}%;background:var(--null);"></div></div>
+        </div>`;
+      }).join('');
+      document.getElementById('chartContainer').innerHTML = html;
+    }
+
+    let activeCohort = 'oscc';
+    function selectCohort(c) {
+      activeCohort = c;
+      document.getElementById('btnOscc').classList.toggle('active', c === 'oscc');
+      document.getElementById('btnPerio').classList.toggle('active', c === 'perio');
+      const cells = SAMPLES[c];
+      document.getElementById('cellButtons').innerHTML = cells.map((cell, i) =>
+        `<button onclick="showCell(${i})" style="margin-right:6px;">Cell #${cell.cell_idx}${cell.donor ? ' ('+cell.donor+')' : ''}</button>`
+      ).join('');
+      showCell(0);
+    }
+
+    function showCell(idx) {
+      const cell = SAMPLES[activeCohort][idx];
+      const ups = cell.up.map(g => `<span class="pill up">+${g}</span>`).join('');
+      const downs = cell.down.map(g => `<span class="pill down">-${g}</span>`).join('');
+      document.getElementById('geneOutput').innerHTML =
+        `<div style="font-size:13px;margin-bottom:8px;">Emitted ${cell.n_up} upregulated and ${cell.n_down} downregulated gene tokens (top 10 shown):</div>` +
+        `<div>${ups}</div><div style="margin-top:4px;">${downs}</div>`;
+    }
+
     function setMode(tech) {
       document.getElementById('plainView').classList.toggle('hidden', tech);
       document.getElementById('techView').classList.toggle('hidden', !tech);
       document.getElementById('modeBtn').textContent = tech ? 'Switch to Plain-English' : 'Switch to Technical Mode';
     }
     function toggleMode() {
-      const isTech = document.getElementById('techView').classList.contains('hidden');
-      setMode(isTech);
+      setMode(document.getElementById('techView').classList.contains('hidden'));
     }
+
+    renderPipeline(0);
+    renderChart('all');
+    selectCohort('oscc');
     if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode(true);
   </script>
 </body>

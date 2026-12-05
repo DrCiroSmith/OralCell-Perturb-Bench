@@ -1,28 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-label="CellGemma E4B vs Delta_0 Pearson Delta">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-label="CellGemma E4B vs Delta_0 Pearson Delta">
 <!-- Provenance: dataset_sha256=7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427 -->
 
-<rect width="960" height="340" rx="12" fill="#0B1120"/>
-<text x="40" y="42" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Figure 1. CellGemma E4B vs Delta_0 Mean Pearson r</text>
-<text x="40" y="64" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94A3B8">All 4 decoder pairs evaluated against unpaired cohort deltas (p = 0.0099 vs PermutedResidualNull)</text>
-<text x="40" y="118" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">OSCC / sciplex</text>
-<rect x="340.0" y="100" width="93.9" height="14" rx="3" fill="#2DD4BF"/>
-<text x="700" y="112" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.0522</text>
-<rect x="340.0" y="118" width="64.9" height="14" rx="3" fill="#64748B"/>
-<text x="700" y="130" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: 0.0361</text>
-<text x="40" y="174" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">OSCC / tahoe</text>
-<rect x="340.0" y="156" width="47.3" height="14" rx="3" fill="#2DD4BF"/>
-<text x="700" y="168" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.0263</text>
-<rect x="195.7" y="174" width="144.3" height="14" rx="3" fill="#64748B"/>
-<text x="700" y="186" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: -0.0802</text>
-<text x="40" y="230" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">Perio / dong</text>
-<rect x="340.0" y="212" width="21.1" height="14" rx="3" fill="#2DD4BF"/>
-<text x="700" y="224" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.0117</text>
-<rect x="340.0" y="230" width="9.1" height="14" rx="3" fill="#64748B"/>
-<text x="700" y="242" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: 0.0051</text>
-<text x="40" y="286" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">Perio / parse</text>
-<rect x="340.0" y="268" width="241.7" height="14" rx="3" fill="#2DD4BF"/>
-<text x="700" y="280" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.1343</text>
-<rect x="340.0" y="286" width="336.2" height="14" rx="3" fill="#64748B"/>
-<text x="700" y="298" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: 0.1868</text>
-<line x1="340" y1="88" x2="340" y2="316" stroke="#1E293B" stroke-width="1.5"/>
+<rect width="960" height="380" rx="12" fill="#0B1120"/>
+<text x="40" y="40" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Figure 1. CellGemma E4B vs Delta_0 (Do-Nothing Baseline) Mean Pearson r</text>
+<text x="40" y="62" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94A3B8">All 19,720 genes across 4 matched Stage 2 decoders (PermutedResidualNull p = 0.0099)</text>
+<rect x="40" y="76" width="14" height="10" rx="2" fill="#2DD4BF"/><text x="60" y="85" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#F8FAFC">CellGemma E4B</text>
+<rect x="175" y="76" width="14" height="10" rx="2" fill="#64748B"/><text x="195" y="85" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#94A3B8">Delta_0 (0-Residual Baseline)</text>
+<line x1="340" y1="104" x2="340" y2="334" stroke="#1E293B" stroke-width="1.5"/>
+<text x="332" y="352" font-family="ui-monospace,monospace" font-size="11" fill="#94A3B8">0.00</text>
+<text x="40" y="132" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">OSCC / sciplex</text>
+<rect x="340.0" y="114" width="83.5" height="14" rx="3" fill="#2DD4BF"/>
+<text x="680" y="126" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.0522</text>
+<rect x="340.0" y="132" width="57.7" height="14" rx="3" fill="#64748B"/>
+<text x="680" y="144" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: 0.0361</text>
+<text x="40" y="188" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">OSCC / tahoe</text>
+<rect x="340.0" y="170" width="42.1" height="14" rx="3" fill="#2DD4BF"/>
+<text x="680" y="182" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.0263</text>
+<rect x="211.7" y="188" width="128.3" height="14" rx="3" fill="#64748B"/>
+<text x="680" y="200" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: -0.0802</text>
+<text x="40" y="244" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">Perio / dong</text>
+<rect x="340.0" y="226" width="18.8" height="14" rx="3" fill="#2DD4BF"/>
+<text x="680" y="238" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.0117</text>
+<rect x="340.0" y="244" width="8.1" height="14" rx="3" fill="#64748B"/>
+<text x="680" y="256" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: 0.0051</text>
+<text x="40" y="300" font-family="ui-monospace,monospace" font-size="13" fill="#F8FAFC">Perio / parse</text>
+<rect x="340.0" y="282" width="214.9" height="14" rx="3" fill="#2DD4BF"/>
+<text x="680" y="294" font-family="ui-monospace,monospace" font-size="12" fill="#2DD4BF">CellGemma: 0.1343</text>
+<rect x="340.0" y="300" width="298.8" height="14" rx="3" fill="#64748B"/>
+<text x="680" y="312" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Delta_0: 0.1868</text>
 </svg>

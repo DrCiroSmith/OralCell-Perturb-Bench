@@ -1,0 +1,181 @@
+{
+  "oscc": [
+    {
+      "cell_idx": 0,
+      "up": [
+        "RPS4Y1",
+        "S100A8",
+        "S100A9",
+        "LCN2",
+        "CSTA",
+        "S100A12",
+        "HBB",
+        "EEF1A2",
+        "CFD",
+        "SLC6A8"
+      ],
+      "down": [
+        "RPL10",
+        "APLP2",
+        "ID1",
+        "BCLAF1",
+        "EIF5",
+        "FOSB",
+        "ADM",
+        "EGR1",
+        "AHNAK",
+        "AHNAK2"
+      ],
+      "n_up": 64,
+      "n_down": 64
+    },
+    {
+      "cell_idx": 25,
+      "up": [
+        "RPS4Y1",
+        "EIF1AY",
+        "AQP3",
+        "SERPINE2",
+        "MMP1",
+        "PMP22",
+        "SRPX",
+        "GAS1",
+        "APOD",
+        "AKAP12"
+      ],
+      "down": [
+        "KRT19",
+        "EPCAM",
+        "SLPI",
+        "DSP",
+        "KRT17",
+        "ID1",
+        "TACSTD2",
+        "RAB25",
+        "CA2",
+        "KRT8"
+      ],
+      "n_up": 85,
+      "n_down": 43
+    },
+    {
+      "cell_idx": 49,
+      "up": [
+        "RPS4Y1",
+        "S100A8",
+        "S100A9",
+        "SULF1",
+        "NCAM1",
+        "CNN1",
+        "DES",
+        "PDLIM3",
+        "TPM2",
+        "PLN"
+      ],
+      "down": [
+        "S100A11",
+        "ANXA5",
+        "SLPI",
+        "KRT17",
+        "DSP",
+        "KRT7",
+        "TACSTD2",
+        "CDH1",
+        "EPCAM",
+        "AHNAK2"
+      ],
+      "n_up": 64,
+      "n_down": 64
+    }
+  ],
+  "perio": [
+    {
+      "cell_idx": 0,
+      "donor": "GSM5005048",
+      "up": [
+        "B2M",
+        "HLA-B",
+        "HLA-C",
+        "HLA-A",
+        "CXCL13",
+        "CCL4",
+        "HLA-E",
+        "U2AF1",
+        "ZFP36L2",
+        "NFKBIA"
+      ],
+      "down": [
+        "VCAN",
+        "TPSB2",
+        "CSF3R",
+        "MCEMP1",
+        "FCGR1A",
+        "IER2",
+        "JUND",
+        "IFI30",
+        "FOS",
+        "EGR1"
+      ],
+      "n_up": 64,
+      "n_down": 63
+    },
+    {
+      "cell_idx": 20,
+      "donor": "GSM5005049",
+      "up": [
+        "IGKC",
+        "IFITM2",
+        "HLA-A",
+        "HLA-B",
+        "B2M",
+        "HLA-E",
+        "HLA-C",
+        "ISG15",
+        "IFITM1",
+        "MZB1"
+      ],
+      "down": [
+        "TYMP",
+        "RNF144B",
+        "FCER1G",
+        "YBX1",
+        "AIF1",
+        "ZFP36",
+        "ARPC3",
+        "S100A4"
+      ],
+      "n_up": 13,
+      "n_down": 8
+    },
+    {
+      "cell_idx": 40,
+      "donor": "GSM5005051",
+      "up": [
+        "ISG15",
+        "IFI6",
+        "IFITM3",
+        "LY6E",
+        "IFITM1",
+        "IFITM2",
+        "IRF7",
+        "CXCL11",
+        "OAS1",
+        "OASL"
+      ],
+      "down": [
+        "CD55",
+        "ARRB2",
+        "PLAUR",
+        "NLRP3",
+        "FCER1G",
+        "TIMP1",
+        "CYBB",
+        "AIF1",
+        "ACTB",
+        "YBX1"
+      ],
+      "n_up": 64,
+      "n_down": 64
+    }
+  ]
+}

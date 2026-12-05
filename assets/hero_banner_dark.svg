@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="OralCell-Perturb-Bench Hero Banner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" width="960" height="230" role="img" aria-label="OralCell-Perturb-Bench Hero Banner">
 <!-- Provenance: dataset_sha256=7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427 -->
 
-<rect width="960" height="220" rx="12" fill="#0B1120"/>
-<rect x="20" y="20" width="920" height="180" rx="10" fill="#111827" stroke="#1E293B"/>
-<text x="48" y="68" font-family="Inter,system-ui,sans-serif" font-size="26" font-weight="700" fill="#F8FAFC">OralCell-Perturb-Bench</text>
-<text x="48" y="98" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94A3B8">Zero-shot CellGemma E4B (bfloat16 eager) vs Delta_0 and PermutedResidualNull on Oral Cohorts</text>
-<text x="48" y="138" font-family="ui-monospace,monospace" font-size="13" fill="#2DD4BF">Model: google/cellgemma-e4b | Precision: bfloat16_eager | Total Tokens: 245,869</text>
-<text x="48" y="166" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Cohorts: GSE103322 OSCC p-EMT (50 cells) + GSE164241 Periodontitis (60 healthy vs 60 perio, 6 donors)</text>
+<rect width="960" height="230" rx="12" fill="#0B1120"/>
+<rect x="20" y="20" width="920" height="190" rx="10" fill="#111827" stroke="#1E293B"/>
+<text x="48" y="64" font-family="Inter,system-ui,sans-serif" font-size="26" font-weight="700" fill="#F8FAFC">OralCell-Perturb-Bench</text>
+<text x="48" y="94" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94A3B8">Zero-Shot Out-of-Distribution Clinical Falsification of CellGemma E4B on Oral Cancer (OSCC) &amp; Periodontitis</text>
+<text x="48" y="132" font-family="ui-monospace,monospace" font-size="13" fill="#2DD4BF">Model: google/cellgemma-e4b | Precision: bfloat16_eager | Max Completion: 256 tok | Total: 245,869 tok</text>
+<text x="48" y="160" font-family="ui-monospace,monospace" font-size="12" fill="#94A3B8">Cohorts: GSE103322 OSCC p-EMT (50 cells) + GSE164241 Periodontitis (60 healthy vs 60 perio, 6 donors)</text>
+<text x="48" y="186" font-family="ui-monospace,monospace" font-size="11" fill="#F59E0B">Popperian Finding: Non-random gene tokens (p=0.0099) yet fails to beat Delta_0 on primary patient tissue</text>
 </svg>
