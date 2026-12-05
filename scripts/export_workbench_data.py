@@ -84,6 +84,7 @@ def main() -> int:
     cells_out: dict[str, list[dict[str, Any]]] = {"oscc": [], "perio": []}
     scatter_out: dict[str, list[dict[str, Any]]] = {}
     donor_breakdown: dict[str, list[dict[str, Any]]] = {}
+    amplitude: dict[str, dict[str, float]] = {}
 
     for c_short, c_key, npz_name, ctrl_k, case_k, donor_k, pert, ctx, decs in cohorts_cfg:
         npz = np.load(Path("data/cohorts") / npz_name, allow_pickle=False)
@@ -140,11 +141,22 @@ def main() -> int:
                         "cg_mean": round(float(np.mean(cg_vals)), 4),
                         "cg_sd": round(float(np.std(cg_vals, ddof=1)), 4),
                         "d0_mean": round(float(np.mean(d0_vals)), 4),
+                        "d0_sd": round(float(np.std(d0_vals, ddof=1)), 4),
+                        "cg_values": [round(float(v), 4) for v in cg_vals],
+                        "d0_values": [round(float(v), 4) for v in d0_vals],
                     })
                 donor_breakdown[f"{c_key}/{dec_name}"] = donor_rows
 
             mean_cg = np.mean(np.stack(cg_deltas, axis=0), axis=0)
             mean_d0 = np.mean(np.stack(d0_deltas, axis=0), axis=0)
+            amplitude[f"{c_key}/{dec_name}"] = {
+                "n_genes": len(genes),
+                "true_abs_max": round(float(np.max(np.abs(true_delta))), 4),
+                "cg_abs_max": round(float(np.max(np.abs(mean_cg))), 4),
+                "d0_abs_max": round(float(np.max(np.abs(mean_d0))), 4),
+                "true_abs_p99": round(float(np.percentile(np.abs(true_delta), 99)), 4),
+                "cg_abs_p99": round(float(np.percentile(np.abs(mean_cg), 99)), 4),
+            }
             scatter_out[f"{c_key}/{dec_name}"] = [
                 {
                     "g": genes[gi],
@@ -159,6 +171,7 @@ def main() -> int:
         "cells": cells_out,
         "scatter_top100": scatter_out,
         "donor_breakdown": donor_breakdown,
+        "amplitude": amplitude,
         "opentargets": _fetch_opentargets(),
     }
     out_path = Path("data/results/workbench_payload.json")
