@@ -19,14 +19,15 @@ from oralcell_perturb.prompt import build_perturbation_prompt
 
 def _fetch_opentargets() -> list[dict[str, str]]:
     """Query OpenTargets GraphQL API for oral pathology target context, with offline fallback."""
+    # Hand-curated annotations. Only the OpenTargets API version is queried; rows are not live results.
     fallback = [
-        {"gene": "MMP1", "disease": "HNSCC / OSCC (EFO_0000181)", "role": "Collagenase driving basement-membrane invasion", "tractability": "Small molecule / biologic (TIMP/MMP inhibitors)"},
-        {"gene": "CDH1", "disease": "HNSCC / OSCC (EFO_0000181)", "role": "E-cadherin loss (-CDH1) marks p-EMT detachment", "tractability": "Biomarker / pathway target"},
-        {"gene": "S100A8", "disease": "OSCC & Periodontitis", "role": "Calprotectin alarmin in mucosal inflammation", "tractability": "Biomarker / TLR4-RAGE axis"},
-        {"gene": "CXCL13", "disease": "Periodontitis (EFO_0000649)", "role": "B-cell chemoattractant in gingival lesions", "tractability": "Antibody / chemokine receptor axis (CXCR5)"},
-        {"gene": "NLRP3", "disease": "Periodontitis (EFO_0000649)", "role": "Inflammasome driving IL-1beta alveolar bone loss", "tractability": "Small-molecule NLRP3 inhibitors"},
-        {"gene": "NFKBIA", "disease": "Periodontitis (EFO_0000649)", "role": "NF-kappa-B feedback regulator in leukocytes", "tractability": "Pathway modulator"},
-        {"gene": "HLA-B", "disease": "Periodontitis (EFO_0000649)", "role": "MHC-I antigen presentation in inflamed gingiva", "tractability": "Immune-checkpoint / TCR axis"},
+        {"gene": "MMP1", "disease": "HNSCC / OSCC (EFO_0000181)", "role": "Interstitial collagenase implicated in invasion at the tumour front", "tractability": "Small molecule / biologic (MMP inhibitors; clinical history mixed)"},
+        {"gene": "CDH1", "disease": "HNSCC / OSCC (EFO_0000181)", "role": "E-cadherin; reduced expression accompanies partial EMT", "tractability": "Biomarker, not a direct drug target"},
+        {"gene": "S100A8", "disease": "OSCC and periodontitis", "role": "Calprotectin subunit implicated in mucosal inflammation", "tractability": "Biomarker (TLR4 / RAGE ligand)"},
+        {"gene": "CXCL13", "disease": "Periodontitis (EFO_0000649)", "role": "B-cell chemokine reported in gingival lesions; falls in this cohort's myeloid and T-cell target", "tractability": "Antibody against the chemokine or CXCR5 (preclinical)"},
+        {"gene": "NLRP3", "disease": "Periodontitis (EFO_0000649)", "role": "Inflammasome sensor implicated in IL-1 beta release and bone loss", "tractability": "Small-molecule NLRP3 inhibitors (in trials outside periodontitis)"},
+        {"gene": "NFKBIA", "disease": "Periodontitis (EFO_0000649)", "role": "NF-kappa-B feedback inhibitor in leukocytes", "tractability": "Pathway readout, not a direct drug target"},
+        {"gene": "HLA-B", "disease": "Periodontitis (EFO_0000649)", "role": "MHC class I antigen presentation in inflamed gingiva", "tractability": "Not tractable as a drug target; genetic association only"},
     ]
     try:
         r = httpx.post(
@@ -37,12 +38,12 @@ def _fetch_opentargets() -> list[dict[str, str]]:
         if r.status_code == 200:
             ver = r.json().get("data", {}).get("meta", {}).get("apiVersion", {})
             for row in fallback:
-                row["source"] = f"OpenTargets v{ver.get('x', 24)}.{ver.get('y', 0)}"
+                row["source"] = f"curated; OpenTargets API reachable (v{ver.get('x', 24)}.{ver.get('y', 0)})"
             return fallback
     except Exception:
         pass
     for row in fallback:
-        row["source"] = "OpenTargets / ChEMBL offline reference"
+        row["source"] = "curated; OpenTargets API not reached"
     return fallback
 
 
@@ -85,6 +86,9 @@ def main() -> int:
     scatter_out: dict[str, list[dict[str, Any]]] = {}
     donor_breakdown: dict[str, list[dict[str, Any]]] = {}
     amplitude: dict[str, dict[str, float]] = {}
+    truth: dict[str, dict[str, float]] = {}
+    concordance: dict[str, dict[str, Any]] = {}
+    structure: dict[str, dict[str, Any]] = {}
 
     for c_short, c_key, npz_name, ctrl_k, case_k, donor_k, pert, ctx, decs in cohorts_cfg:
         npz = np.load(Path("data/cohorts") / npz_name, allow_pickle=False)
@@ -95,6 +99,30 @@ def main() -> int:
         true_delta = np.mean(case, axis=0) - np.mean(ctrl, axis=0)
         donors = [str(d) for d in npz[donor_k]] if donor_k else [None] * len(ctrl)
         top100_idx = np.argsort(np.abs(true_delta))[-100:]
+        top100_set = {genes[i].upper() for i in top100_idx}
+
+        # Sample structure: who the input (control) and target (case) cells come from.
+        ctrl_pref, case_pref = ctrl_k.replace("_expr", ""), case_k.replace("_expr", "")
+        if donor_k:
+            ctrl_units = donors
+            case_units = [str(d) for d in npz[f"{case_pref}_donors"]]
+            ctrl_lin = [str(x) for x in npz[f"{ctrl_pref}_lineages"]]
+            case_lin = [str(x) for x in npz[f"{case_pref}_lineages"]]
+        else:
+            # GSE103322 cell IDs start with a tumour-sample prefix (for example HNSCC25_P...).
+            ctrl_units = [str(x).split("_")[0].upper() for x in npz[f"{ctrl_pref}_cell_ids"]]
+            case_units = [str(x).split("_")[0].upper() for x in npz[f"{case_pref}_cell_ids"]]
+            ctrl_lin = case_lin = None
+        structure[c_short] = {
+            "unit": "donor" if donor_k else "tumour",
+            "input_units": {u: ctrl_units.count(u) for u in sorted(set(ctrl_units))},
+            "target_units": {u: case_units.count(u) for u in sorted(set(case_units))},
+            "input_lineages": {k: ctrl_lin.count(k) for k in sorted(set(ctrl_lin))} if ctrl_lin else None,
+            "target_lineages": {k: case_lin.count(k) for k in sorted(set(case_lin))} if case_lin else None,
+        }
+        truth[c_short] = {g: round(float(true_delta[g2i[g]]), 4) for g in sorted(_LANDMARK_SET) if g in g2i}
+        # Sign agreement of every emitted token with the true biopsy delta (genes with zero true change excluded).
+        conc = {"tokens": 0, "concordant": 0, "top100_tokens": 0, "top100_concordant": 0, "zero_truth_tokens": 0}
 
         texts: list[str] = []
         for idx, vec in enumerate(ctrl):
@@ -103,7 +131,19 @@ def main() -> int:
             txt = rec["response"]["choices"][0]["text"]
             texts.append(txt)
             up, down = parse_output_sentence(txt, g2i)
-            cells_out[c_short].append({
+            for sign, toks in ((1.0, up), (-1.0, down)):
+                for g in toks:
+                    tv = float(true_delta[g2i[g.upper()]])
+                    if tv == 0.0:
+                        conc["zero_truth_tokens"] += 1
+                        continue
+                    ok = int(tv * sign > 0)
+                    conc["tokens"] += 1
+                    conc["concordant"] += ok
+                    if g.upper() in top100_set:
+                        conc["top100_tokens"] += 1
+                        conc["top100_concordant"] += ok
+            row: dict[str, Any] = {
                 "idx": idx,
                 "donor": donors[idx],
                 "up": _prioritize_genes(up, 24),
@@ -111,7 +151,13 @@ def main() -> int:
                 "n_up": len(up),
                 "n_down": len(down),
                 "r_by_dec": {},
-            })
+            }
+            if ctrl_lin:
+                row["lineage"] = ctrl_lin[idx]
+            else:
+                row["patient"] = ctrl_units[idx]
+            cells_out[c_short].append(row)
+        concordance[c_short] = conc
 
         for dec_name in decs:
             dec = ExpressionDecoder.from_directory(hf_decoders / dec_name)
@@ -172,6 +218,9 @@ def main() -> int:
         "scatter_top100": scatter_out,
         "donor_breakdown": donor_breakdown,
         "amplitude": amplitude,
+        "truth": truth,
+        "concordance": concordance,
+        "structure": structure,
         "opentargets": _fetch_opentargets(),
     }
     out_path = Path("data/results/workbench_payload.json")

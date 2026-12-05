@@ -19,7 +19,8 @@
   --down: #E11D48; --down-tint: rgba(225,29,72,0.10);
   --warn: #D97706; --warn-tint: rgba(217,119,6,0.11);
   --slate: #64748B;
-  --donor-a: #0D9488; --donor-b: #D97706; --donor-c: #0284C7;
+  --donor-a: #4F46E5; --donor-b: #0284C7; --donor-c: #A16207;
+  --model: #0F172A;
   --shadow: 0 1px 2px rgba(15,23,42,0.05), 0 8px 24px -12px rgba(15,23,42,0.10);
   --sx-bg: #F6F5F1; --sx-panel: #FFFFFF; --sx-surface: #F7F5F0; --sx-line: #E2DFD6; --sx-ink: #0F172A; --sx-ink2: #334155;
   --sx-muted: #64748B; --sx-accent: #0D9488; --sx-accent2: #10B981; --sx-warn: #D97706; --sx-danger: #E11D48;
@@ -39,7 +40,8 @@
   --down: #F43F5E; --down-tint: rgba(244,63,94,0.14);
   --warn: #F59E0B; --warn-tint: rgba(245,158,11,0.13);
   --slate: #94A3B8;
-  --donor-a: #2DD4BF; --donor-b: #F59E0B; --donor-c: #38BDF8;
+  --donor-a: #A5B4FC; --donor-b: #38BDF8; --donor-c: #FACC15;
+  --model: #E8EDF5;
   --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -16px rgba(0,0,0,0.6);
   --sx-bg: #0B111E; --sx-panel: #111A2E; --sx-surface: #131D33; --sx-line: #24324D; --sx-ink: #E8EDF5; --sx-ink2: #C3CCDA;
   --sx-muted: #8C9AB0; --sx-accent: #14B8A6; --sx-accent2: #10B981; --sx-warn: #F59E0B; --sx-danger: #F43F5E;
@@ -48,7 +50,7 @@
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { max-width: 100%; overflow-x: hidden; }
+html, body { max-width: 100%; overflow-x: clip; }
 body { font-family: var(--font-sans); font-size: 14px; line-height: 1.55; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; }
 a { color: var(--accent-strong); }
@@ -79,14 +81,18 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 .eyebrow { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); }
 
 /* Hero */
-.hero-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: end; margin-bottom: 22px; }
+.hero-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: start; margin-bottom: 22px; }
+.hero-head > .verdicts { margin-top: 30px; }
 .hero h1 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 700; margin: 10px 0 12px; max-width: 22ch; }
 .lede { font-size: 15.5px; color: var(--ink-2); max-width: 64ch; }
 .verdicts { display: grid; gap: 10px; }
 .verdict-card { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
 .verdict-card .tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em; }
-.verdict-card.pass .tag { background: var(--up-tint); color: var(--up); }
-.verdict-card.fail .tag { background: var(--down-tint); color: var(--down); }
+.verdict-card.pass .tag { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); }
+.verdict-card.fail .tag { background: var(--ink); color: var(--panel); }
+.specimen { margin-top: 14px; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line-strong); background: var(--panel); font-size: 13px; color: var(--ink-2); max-width: 64ch; }
+.specimen b { color: var(--ink); }
+.specimen svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }
 .verdict-card strong { display: block; font-size: 14px; }
 .verdict-card span.sub { font-size: 13px; color: var(--muted); }
 
@@ -111,7 +117,9 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 .kpi .value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 2px; color: var(--kpi-color, var(--ink)); white-space: nowrap; }
 .kpi .value small { font-size: 14px; color: var(--muted); font-weight: 500; }
 .kpi .sub { font-size: 12.5px; color: var(--muted); min-height: 38px; }
-.kpi svg { display: block; width: 100%; height: 34px; margin-top: 10px; }
+.kpi svg { display: block; width: 100%; height: auto; margin-top: 10px; }
+.kpi svg text { font-family: var(--font-mono); font-size: 10.5px; fill: var(--muted); }
+.kpi svg text.em { fill: var(--ink); font-weight: 600; }
 
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: 30px; }
 .fact { padding: 14px 18px; border-right: 1px solid var(--line); }
@@ -125,21 +133,41 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 
 /* Workbench */
 .wb-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
-.rail { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 12px; }
+.rail { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
+.rail-search { width: 100%; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 12.5px var(--font-mono); padding: 0 10px; margin-bottom: 8px; }
+.rail-search:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.scrub-row { display: grid; grid-template-columns: 34px 1fr 34px; gap: 6px; align-items: center; margin-bottom: 8px; }
+.scrub-now { text-align: center; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; }
+.cell-list { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); padding-bottom: 14px; }
+.cell-list { max-height: 120px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px; scrollbar-width: thin; }
+.cell-row { width: 100%; display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; padding: 5px 9px; border: 0; border-top: 1px solid var(--line); background: var(--panel); cursor: pointer; text-align: left; font-family: var(--font-mono); font-size: 12px; }
+.cell-row:first-child { border-top: 0; }
+.cell-row:hover { background: var(--surface); }
+.cell-row[aria-current="true"] { background: var(--accent-tint); font-weight: 700; }
+.cell-row i { width: 9px; height: 9px; border-radius: 50%; background: var(--model); }
+.cell-row .r { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cell-empty { padding: 8px 10px; font-size: 12px; color: var(--muted); }
+.gloss { padding: 14px; }
+.gloss dl { display: grid; gap: 9px; }
+.gloss .row { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+.gloss dt svg { width: 30px; height: 18px; display: block; }
+.gloss dd { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+.gloss dd b { color: var(--ink); }
 .rail-block { padding: 14px; }
 .rail-label { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
-.cohort-opt { width: 100%; display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+.cohort-opt { width: 100%; display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
 .cohort-opt + .cohort-opt { margin-top: 8px; }
 .cohort-opt[aria-pressed="true"] { border-color: var(--accent-border); background: var(--accent-tint); }
-.cohort-opt svg { width: 40px; height: 40px; }
+.cohort-opt svg { width: 32px; height: 32px; }
 .cohort-opt strong { display: block; font-size: 13px; }
-.cohort-opt span { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
+.cohort-opt span { font-size: 11px; line-height: 1.4; color: var(--muted); font-family: var(--font-mono); display: block; }
 .dec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .dec-opt { text-align: left; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
 .dec-opt strong { font-family: var(--font-mono); font-size: 12.5px; display: block; }
 .dec-opt span { font-size: 11px; color: var(--muted); line-height: 1.3; display: block; }
 .dec-opt[aria-pressed="true"] { border-color: var(--accent-border); background: var(--accent-tint); }
-.dec-opt:disabled { opacity: 0.42; cursor: not-allowed; }
+.dec-opt:disabled { cursor: not-allowed; background: var(--surface); border-style: dashed; color: var(--muted); }
+.dec-opt:disabled strong { color: var(--muted); }
 .seg.full { display: flex; width: 100%; }
 .seg.full button { flex: 1; padding: 0 8px; }
 .scrubber { display: grid; grid-template-columns: 34px 1fr 34px; gap: 6px; }
@@ -161,7 +189,25 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 .panel { overflow: hidden; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 16px 18px 10px; flex-wrap: wrap; }
 .panel-head h3 { font-size: 15px; letter-spacing: -0.015em; }
-.panel-head p { font-size: 12.5px; color: var(--muted); max-width: 70ch; }
+.panel-head p { font-size: 12.5px; color: var(--muted); max-width: 74ch; }
+.panel-head p b, .takeaway { color: var(--ink); font-weight: 600; font-size: 13px; }
+.swipe { display: none; }
+.bar-track { display: inline-block; width: 80px; height: 8px; border-radius: 4px; background: var(--surface-2); vertical-align: middle; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--ink-2); }
+.table-note { padding: 10px 18px 14px; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+.table-note b { color: var(--ink-2); }
+.stage-list { display: none; }
+#benchSvg .gene-lbl, #scatterSvg .gene-lbl { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.redteam .rt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+table.dir .bar-track { width: 240px; }
+.rank { margin: 2px 0 10px; }
+.rank .k { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+.rank svg { width: 100%; height: auto; display: block; }
+.rank-note { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+.rank-note b { color: var(--ink); }
+table.stats { font-size: 12px; font-variant-numeric: tabular-nums; }
+table.stats th, table.stats td { padding: 9px 9px; }
+table.stats tr > :last-child { position: sticky; right: 0; background: var(--panel); box-shadow: -6px 0 8px -6px rgba(15, 23, 42, 0.18); }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--ink-2); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 .legend i.sq { border-radius: 2px; background: transparent !important; border: 2px solid var(--slate); }
@@ -171,7 +217,7 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 .toggle input { accent-color: var(--accent); width: 15px; height: 15px; }
 
 /* Compartment map: always a dark instrument viewport */
-.map-wrap { background: #0A1220; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.map-wrap { background: #0B1220; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .map-svg text { font-family: var(--font-mono); }
 .pill { cursor: pointer; }
 .pill rect { transition: fill 200ms var(--ease), stroke 200ms var(--ease); }
@@ -202,10 +248,14 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 .quad-lbl { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
 .dot { cursor: pointer; }
 .dot:hover { stroke: var(--ink); stroke-width: 1.5; }
+.dot.hit:hover { stroke: var(--ink); stroke-width: 1.2; }
+svg.nar .ax text, svg.nar .lbl-sub, svg.nar .quad-lbl, svg.nar .gene-lbl, svg.nar .tick { font-size: 12.5px; }
+svg.nar .lbl { font-size: 13.5px; }
 
 /* Audit */
 .audit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
 .table-wrap { overflow-x: auto; }
+td .ci, th .ci { display: block; text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; white-space: nowrap; }
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { padding: 10px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
 thead th { border-top: 0; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--surface); white-space: nowrap; }
@@ -216,8 +266,9 @@ td.pos { color: var(--up); font-weight: 600; } td.neg { color: var(--down); font
 .cell-cohort { display: block; font-weight: 600; }
 .cell-dec { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent-strong); }
 .verdict { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
-.verdict.pass { background: var(--up-tint); color: var(--up); }
-.verdict.fail { background: var(--down-tint); color: var(--down); }
+.verdict.pass { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); }
+.verdict.fail { background: var(--ink); color: var(--panel); }
+td.neg { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .gene-link { border: 0; background: none; font-family: var(--font-mono); font-weight: 700; color: var(--accent-strong); cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 3px; }
 .source-note { padding: 10px 18px 14px; font-size: 12px; color: var(--muted); }
 .redteam { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 4px 18px 18px; }
@@ -225,13 +276,14 @@ td.pos { color: var(--up); font-weight: 600; } td.neg { color: var(--down); font
 .rt .n { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--down); }
 .rt h4 { font-size: 13.5px; margin: 2px 0 6px; }
 .rt p { font-size: 12.5px; color: var(--ink-2); }
-.equation { margin: 4px 18px 12px; padding: 16px; border-radius: 10px; background: #0A1220; color: #E2E8F0; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.9; overflow-x: auto; }
+.equation { margin: 4px 18px 12px; padding: 16px; border-radius: 10px; background: #0B1220; color: #E2E8F0; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.9; overflow-x: auto; }
 .equation .c { color: #5EEAD4; } .equation .w { color: #FBBF24; } .equation .m { color: #94A3B8; }
 .calib p, .calib li { font-size: 12.5px; color: var(--ink-2); }
 .calib ol { padding: 0 18px 0 36px; display: grid; gap: 6px; }
 .status-banner { margin: 0 18px 12px; padding: 9px 12px; border-radius: 8px; background: var(--warn-tint); color: var(--warn); font-size: 12.5px; font-weight: 600; }
 .prov { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-top: 18px; }
 .prov div { background: var(--panel); padding: 12px 14px; min-width: 0; }
+.prov .span2 { grid-column: span 2; }
 .prov dt { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .prov dd { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
 footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); }
@@ -253,11 +305,14 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
   main { padding: 20px 16px 32px; }
   .hero-head { grid-template-columns: 1fr; gap: 18px; }
   .wb-grid { grid-template-columns: 1fr; }
-  .rail { position: static; }
+  .rail { position: static; max-height: none; overflow: visible; }
   .audit-grid { grid-template-columns: 1fr; }
   .inspector { grid-template-columns: 1fr; gap: 12px; }
   .prov { grid-template-columns: 1fr 1fr; }
   .figure-scroll svg.wide { min-width: 680px; }
+  .map-wrap svg.wide { min-width: 1000px; }
+  .figure-scroll.pan { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .swipe { display: inline-flex; align-items: center; gap: 6px; margin: 0 18px 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
   .schematic-scroll svg { min-width: 760px; }
 }
 @media (max-width: 620px) {
@@ -272,6 +327,17 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
   .verdict-card { grid-template-columns: 1fr; gap: 8px; }
   .verdict-card .tag { justify-self: start; }
   .prov { grid-template-columns: 1fr; }
+  .prov .span2 { grid-column: auto; }
+  .schematic-scroll, .stage-detail { display: none; }
+  .stage-list { display: grid; gap: 12px; }
+  .stage-item { display: grid; grid-template-columns: 116px 1fr; gap: 4px 12px; align-items: start; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .stage-item > svg { grid-row: span 3; }
+  .stage-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .stage-item svg { width: 100%; max-width: 116px; height: auto; display: block; }
+  .stage-item h3 { font-size: 13.5px; }
+  .stage-item p { font-size: 12.5px; color: var(--ink-2); }
+  .stage-item .step { font-family: var(--font-mono); font-size: 11px; color: var(--accent-strong); font-weight: 600; }
+  svg.narrowable { min-width: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -305,57 +371,61 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
 <section class="hero" aria-labelledby="heroTitle">
   <div class="hero-head">
     <div>
-      <span class="eyebrow">Zero-shot clinical falsification benchmark</span>
-      <h1 id="heroTitle">Can a single-cell foundation model predict how oral cancer and gum-disease cells shift?</h1>
-      <p class="lede">I put <code>{{MODEL_ID}}</code> in front of real human oral biopsies, untuned: {{D_N_OSCC}} malignant cells from oral squamous cell carcinoma (<code>GSE103322</code>) and {{D_N_PERIO}} gingival leukocytes from a severe periodontitis study (<code>GSE164241</code>). Every number below is read from cached results; nothing on this page calls a model.</p>
+      <span class="eyebrow">Zero-shot test of an AI cell model on oral biopsies</span>
+      <h1 id="heroTitle">Can a single-cell AI model predict how oral cancer and gum-disease cells change?</h1>
+      <p class="lede">I tested <code>{{MODEL_ID}}</code> (CellGemma), with no fine-tuning, on two oral diseases. <b>Oral squamous cell carcinoma:</b> {{D_N_OSCC}} cancer cells in partial epithelial-to-mesenchymal transition (p-EMT), the invasive-front cells linked to deeper invasion and lymph node spread (oral cavity tumours in a head and neck SCC cohort, <code>GSE103322</code>). <b>Severe periodontitis:</b> {{D_N_PERIO}} immune cells (leukocytes) from healthy gingiva of {{D_N_PERIO_DONORS}} donors, compared against periodontitis gingiva with alveolar bone loss from {{D_N_PERIO_TARGET_DONORS}} other donors (<code>GSE164241</code>).</p>
+      <p class="specimen"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span><b>Required input:</b> single-cell RNA sequencing of a tissue biopsy. Not a photo, saliva test, or radiograph. <b>Research use only; not a diagnostic.</b> Every number here is read from cached results; nothing on this page calls a model.</span></p>
     </div>
     <div class="verdicts">
-      <div class="verdict-card pass"><span class="tag">STAGE 1 PASSES</span><div><strong>The gene tokens carry real oral biology.</strong><span class="sub">They beat {{D_PERM_BEATEN}} of {{D_N_PERM}} gene-shuffle permutations (p = {{D_PERM_P}}) in {{D_N_SETUPS_PASS_PERM}} of 4 setups.</span></div></div>
-      <div class="verdict-card fail"><span class="tag">STAGE 2 FAILS</span><div><strong>Decoded magnitudes do not reach the biopsy.</strong><span class="sub">Per-cell r stays {{D_R_MIN}} to {{D_R_MAX}}; Delta_0 wins on parse ({{D_PARSE_D0}} vs {{D_PARSE_CG}}); amplitudes are compressed up to {{D_AMP_RATIO}}.</span></div></div>
+      <div class="verdict-card pass"><span class="tag">TEST 1 PASSES</span><div><strong>Better than random, but the match is weak.</strong><span class="sub">Putting the predicted change on CellGemma's chosen genes beat {{D_PERM_BEATEN}} of {{D_N_PERM}} random placements (p = {{D_PERM_P}}) in {{D_N_SETUPS_PASS_PERM}} of 4 setups (on parse its change still beat random placements, though CellGemma lost to the baseline there). Yet its UP / DOWN calls match the biopsy direction for only {{D_CONC_OSCC}} (OSCC) and {{D_CONC_PERIO}} (periodontitis) of genes, close to a coin flip.</span></div></div>
+      <div class="verdict-card fail"><span class="tag">TEST 2 FAILS</span><div><strong>Predicted effect sizes do not match the biopsy.</strong><span class="sub">Mean per-cell r stays {{D_R_MIN}} to {{D_R_MAX}} across setups (0 = no match, 1 = perfect; single cells span {{D_CELL_R_MIN}} to {{D_CELL_R_MAX}}). The baseline beats CellGemma on parse ({{D_PARSE_D0}} vs {{D_PARSE_CG}}; model ahead on {{D_PARSE_WINS}} of {{D_N_PERIO}} cells). Predicted changes are {{D_AMP_PEAK_MIN}} to {{D_AMP_PEAK_MAX}} smaller than the biopsy.</span></div></div>
     </div>
   </div>
 
-  <figure class="card schematic-card" aria-label="Five-stage physical workflow">
+  <figure class="card schematic-card" aria-label="Five-step workflow from biopsy to check">
     <div class="figure-scroll schematic-scroll">
-      <svg viewBox="0 0 1200 280" role="img" aria-label="Tissue, capture, encode, decode, falsify">
+      <svg viewBox="0 0 1200 280" role="img" aria-label="Biopsy, sequence, predict, size, check">
+<g id="schemRoot">
 {{SCHEMATIC_SVG}}
+</g>
       </svg>
     </div>
     <div class="stage-detail" id="stageDetail" aria-live="polite"></div>
+    <div class="stage-list" id="stageList"></div>
   </figure>
 
   <div class="kpi-grid">
-    <article class="card kpi" style="--kpi-color: var(--up)">
-      <div class="label">Stage 1 gene-ranking signal <span class="chip">perm null</span></div>
+    <article class="card kpi" style="--kpi-color: var(--ink)">
+      <div class="label">Test 1: gene placement vs random</div>
       <div class="value">p = {{D_PERM_P}}</div>
-      <div class="sub">{{D_PERM_BEATEN}}/{{D_N_PERM}} scrambled-gene nulls beaten in every setup. Observed ranks first of {{D_N_PERM}} + 1.</div>
-      <svg id="kpiPerm" viewBox="0 0 240 34" aria-hidden="true"></svg>
-    </article>
-    <article class="card kpi" style="--kpi-color: var(--down)">
-      <div class="label">Stage 2 zero-shot vs Delta_0 <span class="chip">parse</span></div>
-      <div class="value">{{D_PARSE_CG}} <small>vs</small> {{D_PARSE_D0}}</div>
-      <div class="sub">Delta_0 wins on parse. CellGemma leads elsewhere by only {{D_WIN_MARGIN_MIN}} to {{D_WIN_MARGIN_MAX}}.</div>
-      <svg id="kpiD0" viewBox="0 0 240 34" aria-hidden="true"></svg>
-    </article>
-    <article class="card kpi" style="--kpi-color: var(--warn)">
-      <div class="label">Amplitude compression <span class="chip">OSCC tahoe</span></div>
-      <div class="value">{{D_AMP_RATIO}}</div>
-      <div class="sub">Peak |log-delta| {{D_AMP_TRUE}} in the biopsy vs {{D_AMP_CG}} decoded. Range {{D_AMP_PEAK_MIN}} to {{D_AMP_PEAK_MAX}} across setups.</div>
-      <svg id="kpiAmp" viewBox="0 0 240 34" aria-hidden="true"></svg>
+      <div class="sub">Beat {{D_PERM_BEATEN}} of {{D_N_PERM}} shuffled copies of its own change in all 4 setups (on parse, only by hurting r less). Direction is checked separately.</div>
+      <svg id="kpiPerm" viewBox="0 0 240 58" role="img" aria-label="Observed score ranks first of 101"></svg>
     </article>
     <article class="card kpi" style="--kpi-color: var(--ink)">
-      <div class="label">Evaluated human cohort <span class="chip">{{D_GPU_WATTS}} W GPU</span></div>
-      <div class="value">{{D_N_CELLS}} <small>cells</small></div>
-      <div class="sub">{{D_TOKENS}} cached tokens; {{D_N_OSCC}} OSCC + {{D_N_PERIO}} perio cells from {{D_N_PERIO_DONORS}} healthy donors.</div>
-      <svg id="kpiCohort" viewBox="0 0 240 34" aria-hidden="true"></svg>
+      <div class="label">Test 2: CellGemma vs baseline, parse</div>
+      <div class="value">{{D_PARSE_CG}} <small>vs</small> {{D_PARSE_D0}}</div>
+      <div class="sub">Baseline wins; CellGemma is ahead on {{D_PARSE_WINS}} of {{D_N_PERIO}} cells. Elsewhere it leads by only {{D_WIN_MARGIN_MIN}} to {{D_WIN_MARGIN_MAX}}.</div>
+      <svg id="kpiD0" viewBox="0 0 240 58" role="img" aria-label="CellGemma and baseline Pearson r on parse"></svg>
+    </article>
+    <article class="card kpi" style="--kpi-color: var(--warn)">
+      <div class="label">Effect size shrinkage, OSCC tahoe</div>
+      <div class="value">{{D_AMP_RATIO}}</div>
+      <div class="sub">Largest gene change: {{D_AMP_TRUE}} in the biopsy vs {{D_AMP_CG}} predicted. Range {{D_AMP_PEAK_MIN}} to {{D_AMP_PEAK_MAX}} across setups.</div>
+      <svg id="kpiAmp" viewBox="0 0 240 58" role="img" aria-label="Biopsy versus predicted peak change"></svg>
+    </article>
+    <article class="card kpi" style="--kpi-color: var(--ink)">
+      <div class="label">UP / DOWN calls in the right direction</div>
+      <div class="value">{{D_CONC_OSCC}} <small>|</small> {{D_CONC_PERIO}}</div>
+      <div class="sub">OSCC {{D_CONC_OSCC_N}}; periodontitis {{D_CONC_PERIO_N}} emitted genes agree with the biopsy.</div>
+      <svg id="kpiCohort" viewBox="0 0 240 58" role="img" aria-label="Share of tokens in the right direction versus a coin flip"></svg>
     </article>
   </div>
 
   <dl class="card facts">
-    <div class="fact"><dt>Who uses this</dt><dd>Translational oral oncology and periodontal drug-discovery teams triaging in silico perturbations before wet-lab work.</dd></div>
-    <div class="fact"><dt>Required input</dt><dd>Sequenced single-cell RNA from a biopsy or gingival sample ({{D_N_GENES}} genes per cell). Not a chairside camera or saliva strip.</dd></div>
-    <div class="fact"><dt>Pearson r and Delta_0</dt><dd>r scores the predicted versus true gene shift (0 means no linear match). Delta_0 emits no tokens and keeps only the decoder's average training shift.</dd></div>
-    <div class="fact"><dt>Perm p and decoders</dt><dd>Perm p shuffles gene names {{D_N_PERM}} times. sciplex and tahoe learned in vitro cancer drug screens; dong and parse learned in vitro PBMC cytokine stimulation.</dd></div>
+    <div class="fact"><dt>Who uses this</dt><dd>Translational labs deciding whether single-cell AI models are ready to guide oral experiments.</dd></div>
+    <div class="fact"><dt>What to do today</dt><dd>Treat CellGemma's gene list as an unvalidated hypothesis list (direction is often wrong). Do not use its predicted effect sizes.</dd></div>
+    <div class="fact"><dt>Reading r and the baseline</dt><dd>Pearson r: 0 = no match, 1 = perfect. The baseline (Delta_0) predicts the decoder's average change and uses no model input. It is not zero change; the model must beat it.</dd></div>
+    <div class="fact"><dt>What the decoders learned</dt><dd>sciplex, tahoe: cancer cell lines treated with drugs in a dish (paired with OSCC). dong, parse: blood immune cells stimulated with cytokines (paired with periodontitis).</dd></div>
   </dl>
 </section>
 
@@ -365,46 +435,61 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
       <span class="eyebrow">View 1</span>
       <h2 id="wbTitle">Interactive Biopsy Workbench</h2>
     </div>
-    <p>Pick a cohort, a Stage 2 decoder, and any of the {{D_N_CELLS}} patient cells. All three panels re-render from that cell's cached CellGemma output.</p>
+    <p>Pick a disease, a decoder, and any of the {{D_N_CELLS}} patient cells. The cell map, the score chart, and the gene scatter all update from that cell's cached CellGemma output.</p>
   </div>
   <div class="wb-grid">
     <aside class="rail" aria-label="Controls">
       <div class="card rail-block">
-        <div class="rail-label">Cohort</div>
+        <div class="rail-label">Disease</div>
         <button type="button" class="cohort-opt" data-cohort="oscc" aria-pressed="true">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--surface)"/><path d="M4 8h32v9c-4 0-5 6-9 6s-5-5-9-5-5 6-9 6-4-3-5-3z" fill="var(--sx-epi)"/><path d="M4 21c1 0 2 3 5 3s5-6 9-6 5 5 9 5 5-6 9-6" fill="none" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="2.5 2"/><ellipse cx="17" cy="29" rx="5" ry="3.5" fill="var(--down)" opacity="0.85"/><ellipse cx="27" cy="32" rx="3" ry="2.5" fill="var(--down)" opacity="0.85"/></svg>
-          <div><strong>GSE103322: OSCC invasive p-EMT</strong><span>{{D_N_OSCC}} malignant cells | sciplex, tahoe</span></div>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--surface)"/><path d="M4 8h32v9c-4 0-5 6-9 6s-5-5-9-5-5 6-9 6-4-3-5-3z" fill="var(--sx-epi)"/><path d="M4 21c1 0 2 3 5 3s5-6 9-6 5 5 9 5 5-6 9-6" fill="none" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="2.5 2"/><ellipse cx="17" cy="29" rx="5" ry="3.5" fill="var(--sx-epi2)" stroke="var(--ink-2)"/><ellipse cx="27" cy="32" rx="3" ry="2.5" fill="var(--sx-epi2)" stroke="var(--ink-2)"/></svg>
+          <div><strong>Oral cancer: invasive front</strong><span>{{D_N_OSCC}} p-EMT cancer cells, oral cavity tumours from a head and neck SCC cohort | Puram et al. 2017, GSE103322</span></div>
         </button>
         <button type="button" class="cohort-opt" data-cohort="perio" aria-pressed="false">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--surface)"/><path d="M24 4h12v32h-7c-1-10-3-22-5-32z" fill="var(--sx-tooth)" stroke="var(--sx-toothline)"/><path d="M4 9c6 0 12 3 15 9l3 8c-4 0-6-4-7-7H4z" fill="var(--sx-epi)"/><circle cx="9" cy="25" r="2.2" fill="var(--up)"/><circle cx="14" cy="30" r="2.2" fill="var(--accent)"/><circle cx="8" cy="33" r="2.2" fill="var(--slate)"/><circle cx="18" cy="35" r="2.2" fill="var(--up)"/></svg>
-          <div><strong>GSE164241: Periodontitis PTPRC+</strong><span>{{D_N_PERIO}} leukocytes | dong, parse</span></div>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="var(--surface)"/><path d="M24 4h12v32h-7c-1-10-3-22-5-32z" fill="var(--sx-tooth)" stroke="var(--sx-toothline)"/><path d="M4 9c6 0 12 3 15 9l3 8c-4 0-6-4-7-7H4z" fill="var(--sx-epi)"/><circle cx="9" cy="25" r="2.2" fill="var(--donor-a)"/><circle cx="14" cy="30" r="2.2" fill="var(--donor-b)"/><circle cx="8" cy="33" r="2.2" fill="var(--donor-c)"/><circle cx="18" cy="35" r="2.2" fill="var(--donor-a)"/></svg>
+          <div><strong>Periodontitis: gum immune cells</strong><span>{{D_N_PERIO}} leukocytes, {{D_N_PERIO_DONORS}} healthy donors | GSE164241</span></div>
         </button>
       </div>
       <div class="card rail-block">
-        <div class="rail-label">Stage 2 decoder <span id="decNote">2 paired</span></div>
+        <div class="rail-label">Decoder: what it learned <span id="decNote">2 paired</span></div>
         <div class="dec-grid" id="decGrid">
-          <button type="button" class="dec-opt" data-dec="sciplex"><strong>sciplex</strong><span>sci-Plex epithelial drug screen</span></button>
-          <button type="button" class="dec-opt" data-dec="tahoe"><strong>tahoe</strong><span>Tahoe epithelial cancer drug atlas</span></button>
-          <button type="button" class="dec-opt" data-dec="dong"><strong>dong</strong><span>Dong PBMC cytokine panel</span></button>
-          <button type="button" class="dec-opt" data-dec="parse"><strong>parse</strong><span>Parse PBMC cytokine atlas</span></button>
+          <button type="button" class="dec-opt" data-dec="sciplex"><strong>sciplex</strong><span>Cancer cell lines + drugs</span></button>
+          <button type="button" class="dec-opt" data-dec="tahoe"><strong>tahoe</strong><span>Tumour cell-line drug atlas</span></button>
+          <button type="button" class="dec-opt" data-dec="dong"><strong>dong</strong><span>Blood immune cells + cytokines</span></button>
+          <button type="button" class="dec-opt" data-dec="parse"><strong>parse</strong><span>Blood immune cells + cytokines</span></button>
         </div>
       </div>
       <div class="card rail-block">
-        <div class="rail-label">Gene scope</div>
-        <div class="seg full" role="group" aria-label="Gene scope">
-          <button type="button" data-scope="all" aria-pressed="true">All {{D_N_GENES}} genes</button>
-          <button type="button" data-scope="top100" aria-pressed="false">Top-100 DEGs</button>
+        <div class="rail-label">Genes scored</div>
+        <div class="seg full" role="group" aria-label="Genes scored">
+          <button type="button" data-scope="all" aria-pressed="true">All {{D_N_GENES}}</button>
+          <button type="button" data-scope="top100" aria-pressed="false">Top-100 changed</button>
         </div>
       </div>
       <div class="card rail-block">
         <div class="rail-label">Patient cell <span id="cellCount"></span></div>
-        <div class="scrubber">
+        <div class="scrub-row">
           <button type="button" class="icon-btn" id="prevCell" aria-label="Previous cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <select id="cellSelect" aria-label="Select cell"></select>
+          <span class="scrub-now" id="scrubNow"></span>
           <button type="button" class="icon-btn" id="nextCell" aria-label="Next cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
+        <div class="rank"><span class="k">Gap to baseline, every cell (ink = selected)</span><svg id="rankSvg" viewBox="0 0 240 40" role="img" aria-label="CellGemma minus baseline r for every cell, sorted"></svg><div class="rank-note" id="rankNote"></div></div>
+        <input type="search" class="rail-search" id="cellSearch" placeholder="Search cell, donor, tumour, or gene" aria-label="Search cells by id, donor, tumour sample, or emitted gene" autocomplete="off">
+        <div class="cell-list" id="cellList" role="listbox" aria-label="Cells"></div>
       </div>
       <div class="card cell-card" id="cellCard" aria-live="polite"></div>
+      <div class="card gloss">
+        <div class="rail-label">Visual glossary and legend</div>
+        <dl>
+          <div class="row"><dt><svg viewBox="0 0 30 18"><rect x="1" y="3" width="28" height="12" rx="6" fill="var(--up)"/></svg></dt><dd><b>UP call:</b> CellGemma expects the gene to rise. <b>Red pill:</b> expects it to fall.</dd></div>
+          <div class="row"><dt><svg viewBox="0 0 30 18"><circle cx="15" cy="9" r="5" fill="var(--model)"/></svg></dt><dd><b>Filled dot:</b> CellGemma score for one cell (periodontitis dots take their donor's colour).</dd></div>
+          <div class="row"><dt><svg viewBox="0 0 30 18"><rect x="10" y="4" width="10" height="10" rx="1.5" fill="none" stroke="var(--slate)" stroke-width="2"/></svg></dt><dd><b>Open square:</b> baseline (Delta_0), the decoder's average change with no model input.</dd></div>
+          <div class="row"><dt><svg viewBox="0 0 30 18"><line x1="15" y1="1" x2="15" y2="17" stroke="var(--ink-2)" stroke-width="1.4" stroke-dasharray="3 2"/></svg></dt><dd><b>Dashed zero line:</b> no match (r = 0) or no change.</dd></div>
+          <div class="row"><dt><svg viewBox="0 0 30 18"><line x1="3" y1="9" x2="27" y2="9" stroke="var(--ink)" stroke-width="2"/><line x1="3" y1="4" x2="3" y2="14" stroke="var(--ink)" stroke-width="2"/><line x1="27" y1="4" x2="27" y2="14" stroke="var(--ink)" stroke-width="2"/></svg></dt><dd><b>Bracket:</b> cell-level 95% interval. Cells from one donor are not independent.</dd></div>
+          <div class="row"><dt><svg viewBox="0 0 30 18"><rect x="1" y="2" width="28" height="14" rx="2" fill="var(--surface-2)"/></svg></dt><dd><b>Shaded quadrants:</b> predicted and true change point the same way.</dd></div>
+          <div class="row"><dt><svg viewBox="0 0 30 18"><rect x="1" y="6" width="28" height="6" rx="2" fill="var(--warn)"/></svg></dt><dd><b>Amber:</b> the real biopsy change, used only for amplitude.</dd></div>
+        </dl>
+      </div>
     </aside>
 
     <div class="stage">
@@ -412,34 +497,35 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
         <div class="panel-head">
           <div>
             <h3>Virtual oral cell: where this cell's predicted genes act</h3>
-            <p id="mapCaption">Pills light up with the selected cell's cached Stage 1 tokens. Click any gene or compartment title.</p>
+            <p id="mapCaption"></p>
           </div>
-          <div class="legend"><span><i style="background:#10B981"></i>+UP token</span><span><i style="background:#E11D48"></i>-DOWN token</span><span><i style="background:#334155"></i>not emitted</span></div>
+          <div class="legend"><span><i style="background:#10B981"></i>UP call</span><span><i style="background:#E11D48"></i>DOWN call</span><span><i style="background:#334155"></i>not called</span><span>ring: right direction vs biopsy</span><span>+n / -n: landmark genes called the right / wrong way</span></div>
         </div>
-        <div class="map-wrap figure-scroll"><svg id="mapSvg" class="map-svg wide" viewBox="0 0 920 430" role="img" aria-label="Oral cell compartment map"></svg></div>
+        <span class="swipe">Swipe sideways to pan the cell map</span>
+        <div class="map-wrap figure-scroll pan"><svg id="mapSvg" class="map-svg wide" viewBox="0 0 920 430" role="img" aria-label="Oral cell compartment map"></svg></div>
         <div class="inspector" id="inspector" aria-live="polite"></div>
       </article>
 
       <article class="card panel">
         <div class="panel-head">
           <div>
-            <h3 id="benchTitle">Per-cell Pearson r: CellGemma E4B vs Delta_0</h3>
+            <h3 id="benchTitle">Does CellGemma beat the baseline cell by cell?</h3>
             <p id="benchCaption"></p>
           </div>
           <div class="legend" id="benchLegend"></div>
         </div>
-        <div class="figure-scroll"><svg id="benchSvg" class="wide" viewBox="0 0 920 250" role="img" aria-label="Per-cell benchmark beeswarm"></svg></div>
+        <div class="figure-scroll"><svg id="benchSvg" class="wide narrowable" viewBox="0 0 920 220" role="img" aria-label="Per-cell Pearson r beeswarm, CellGemma versus baseline"></svg></div>
       </article>
 
       <article class="card panel">
         <div class="panel-head">
           <div>
-            <h3>Top-100 disease DEGs: true biopsy vs Stage 2 decoded log-delta</h3>
+            <h3>The 100 most-changed genes: real biopsy vs predicted change</h3>
             <p id="scatterCaption"></p>
           </div>
-          <label class="toggle"><input type="checkbox" id="d0Toggle"> Overlay Delta_0</label>
+          <label class="toggle"><input type="checkbox" id="d0Toggle"> Show baseline (no model input)</label>
         </div>
-        <div class="figure-scroll"><svg id="scatterSvg" class="wide" viewBox="0 0 920 380" role="img" aria-label="Top-100 DEG scatter"></svg></div>
+        <div class="figure-scroll"><svg id="scatterSvg" class="wide narrowable" viewBox="0 0 920 360" role="img" aria-label="Top-100 changed genes, true versus predicted"></svg></div>
       </article>
     </div>
   </div>
@@ -451,16 +537,33 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
       <span class="eyebrow">View 2</span>
       <h2 id="auditTitle">Statistical &amp; Red-Team Audit</h2>
     </div>
-    <p>The full matrix, donor-level structure, amplitude gap, translational targets, and the strongest objections I can raise against my own result.</p>
+    <p>The full matrix, the direction check, donor structure, the effect-size gap, target notes, and the strongest objections I can raise against my own result.</p>
   </div>
 
   <article class="card panel">
-    <div class="panel-head"><div><h3>Statistical matrix, all 4 setups</h3><p>Mean per-cell Pearson r over {{D_N_GENES}} genes with 95% bootstrap CI over cells. Spearman and top-100 columns show CellGemma / Delta_0.</p></div></div>
+    <div class="panel-head"><div><h3>Statistical matrix, all 4 setups</h3><p><b>CellGemma leads the baseline in {{D_N_SETUPS_BEAT_D0}} of 4 setups, by at most {{D_WIN_MARGIN_MAX}}; on parse it loses and wins only {{D_PARSE_WINS}} of {{D_N_PERIO}} cells.</b> Mean per-cell Pearson r over {{D_N_GENES}} genes. Intervals are cell-level bootstraps.</p></div></div>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>Setup</th><th>Cells</th><th>CG r</th><th>CG 95% CI</th><th>D0 r</th><th>CG minus D0</th><th>Spearman</th><th>Top-100 r</th><th>Dir. conc.</th><th>MAE</th><th>Donor range</th><th>Perm p</th><th>Verdict</th></tr></thead>
+      <table class="stats">
+        <thead><tr><th>Setup</th><th>CellGemma r<span class="ci">cell-level 95% CI</span></th><th>Baseline r<span class="ci">cell-level 95% CI</span></th><th>Difference</th><th>Cells won</th><th>Spearman<span class="ci">baseline below</span></th><th>Top-100 r<span class="ci">baseline below</span></th><th>Dir. conc.</th><th>MAE</th><th>Donor range</th><th>Perm p</th><th>Verdict</th></tr></thead>
         <tbody>
 {{STATS_ROWS}}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-note">
+      <span><b>r:</b> Pearson correlation, predicted vs true change (0 = no match, 1 = perfect). <b>Spearman / Top-100 r:</b> CellGemma / baseline; Top-100 uses only the 100 most-changed genes. <b>Cells won:</b> cells where CellGemma's r beats the baseline's.</span>
+      <span><b>Dir. conc.:</b> share of all genes with a non-zero true change whose full predicted change (baseline plus tokens) has the matching sign; a prediction of exactly zero counts as a miss, so 0.5 is not its chance level. It differs from the token-level 53% / 51% figure, which counts only genes CellGemma emitted. <b>MAE:</b> mean absolute error of the predicted change.</span><span><b>Perm p:</b> one test per setup on the cell-averaged prediction: the gain in r that CellGemma's own change adds on top of the baseline, compared with the same values shuffled onto random expressed genes {{D_N_PERM}} times, (k + 1) / (n + 1). On parse the gain is negative, so p there only means CellGemma hurts r less than shuffled values do.</span>
+      <span><b>Baseline interval:</b> computed at build time from the same per-cell values (1,000 resamples, fixed seed). <b>Donor range:</b> lowest and highest donor mean r; the OSCC results file reports no per-tumour r, although each cell's sample prefix is shown in the cell list. On dong, CellGemma is ahead in {{D_DONG_DONOR_WINS}} of 3 donors.</span>
+    </div>
+  </article>
+
+  <article class="card panel" style="margin-top:18px">
+    <div class="panel-head"><div><h3>Direction check: do the UP / DOWN calls point the right way?</h3><p><b>Across all emitted genes, {{D_CONC_OSCC}} (OSCC) and {{D_CONC_PERIO}} (periodontitis) agree with the biopsy sign, close to a coin flip. On the 100 most-changed genes the split is {{D_CONC_OSCC_TOP}} (OSCC) and {{D_CONC_PERIO_TOP}} (periodontitis), the second below 50% (a token count; the same gene repeats across cells, so this is not an independent N).</b> Below: the landmark oral genes CellGemma calls most often. OSCC truth is non-p-EMT minus p-EMT cancer cells (the prompt asked to reverse p-EMT); periodontitis truth is periodontitis minus healthy leukocytes.</p></div></div>
+    <div class="table-wrap">
+      <table class="dir">
+        <thead><tr><th>Disease</th><th>Gene</th><th>True change</th><th>Cells UP</th><th>Cells DOWN</th><th>Right direction</th><th>Share right</th></tr></thead>
+        <tbody>
+{{MARKER_ROWS}}
         </tbody>
       </table>
     </div>
@@ -469,22 +572,24 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
   <div class="audit-grid">
     <article class="card panel">
       <div class="panel-head">
-        <div><h3>True per-donor breakdown, periodontitis</h3><p>Each dot is one of 20 cells per healthy donor. Bars show donor mean plus or minus 1 SD for CellGemma and the Delta_0 comparator.</p></div>
-        <div class="legend"><span><i style="background:var(--accent)"></i>CellGemma</span><span><i class="sq"></i>Delta_0</span></div>
+        <div><h3>Periodontitis, donor by donor</h3><p id="donorCaption"></p></div>
+        <div class="legend" id="donorLegend"></div>
       </div>
-      <div class="figure-scroll"><svg id="donorSvg" class="wide" viewBox="0 0 680 330" role="img" aria-label="Per-donor breakdown"></svg></div>
+      <span class="swipe">Swipe sideways to pan</span>
+      <div class="figure-scroll pan"><svg id="donorSvg" class="wide" viewBox="0 0 680 330" role="img" aria-label="Per-donor breakdown"></svg></div>
     </article>
     <article class="card panel">
       <div class="panel-head">
-        <div><h3>Amplitude gap: biopsy vs decoded</h3><p>Peak absolute log-delta across all {{D_N_GENES}} genes, log scale. The ratio is the compression factor.</p></div>
-        <div class="legend"><span><i style="background:var(--warn)"></i>Biopsy</span><span><i style="background:var(--accent)"></i>CellGemma decoded</span></div>
+        <div><h3>Effect-size gap: biopsy vs predicted</h3><p><b>Predicted changes are {{D_AMP_PEAK_MIN}} to {{D_AMP_PEAK_MAX}} smaller than the biopsy at their peak.</b> Largest absolute log-change over all {{D_N_GENES}} genes, log scale. p99 = the 99th-percentile gene, which ignores single outliers.</p></div>
+        <div class="legend"><span><i style="background:var(--warn)"></i>Biopsy</span><span><i style="background:var(--model)"></i>CellGemma predicted</span></div>
       </div>
-      <div class="figure-scroll"><svg id="ampSvg" class="wide" viewBox="0 0 680 330" role="img" aria-label="Amplitude compression"></svg></div>
+      <span class="swipe">Swipe sideways to pan</span>
+      <div class="figure-scroll pan"><svg id="ampSvg" class="wide" viewBox="0 0 680 330" role="img" aria-label="Amplitude compression"></svg></div>
     </article>
   </div>
 
   <article class="card panel" style="margin-top:18px">
-    <div class="panel-head"><div><h3>Translational target table</h3><p>Curated oral-pathology annotations for genes CellGemma surfaces. Click a gene to inspect it in the workbench.</p></div></div>
+    <div class="panel-head"><div><h3>Target notes for genes CellGemma surfaces</h3><p>Hand-curated oral-pathology notes, not a live database query. Click a gene to inspect it in the workbench.</p></div></div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Gene</th><th>Disease context</th><th>Role in oral pathology</th><th>Tractability</th></tr></thead>
@@ -493,17 +598,18 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
         </tbody>
       </table>
     </div>
-    <p class="source-note">Annotations are curated in <code>scripts/export_workbench_data.py</code>; the export only checked that the OpenTargets API was reachable ({{OT_SOURCE}}). Treat tractability as a pointer, not a live query result.</p>
+    <p class="source-note">Source: {{OT_SOURCE}}. Only the API version was queried, so treat tractability as a pointer to check, not a result.</p>
   </article>
 
   <div class="audit-grid">
     <article class="card panel">
-      <div class="panel-head"><div><h3>Hostile peer review: 4 objections</h3><p>Written to break my own result before anyone else does.</p></div></div>
+      <div class="panel-head"><div><h3>Hostile peer review: 5 objections</h3><p>Written to break my own result before anyone else does.</p></div></div>
       <div class="redteam">
-        <div class="rt"><span class="n">01</span><h4>Donor pseudoreplication</h4><p>The {{D_N_PERIO}} periodontitis input cells come from {{D_N_PERIO_DONORS}} healthy donors ({{D_PERIO_DONORS}}), 20 each. Cell-level bootstrap CIs understate donor variance, which is why the donor plot exists.</p></div>
-        <div class="rt"><span class="n">02</span><h4>In vitro to in vivo domain shift</h4><p>All four decoders learned 24-hour dish perturbations. Peak compression spans {{D_AMP_PEAK_MIN}} to {{D_AMP_PEAK_MAX}} ({{D_AMP_P99_MIN}} to {{D_AMP_P99_MAX}} at the 99th percentile), so magnitudes cannot match chronic disease.</p></div>
-        <div class="rt"><span class="n">03</span><h4>Compositional confounding</h4><p>The periodontitis target compares unpaired healthy and diseased leukocyte pools, mixing cell-type proportion shifts with cell-intrinsic change.</p></div>
-        <div class="rt"><span class="n">04</span><h4>Dilution and token horizon</h4><p>Correlation runs over all {{D_N_GENES}} genes, most near zero, and max_completion_tokens = {{MAX_TOK}} caps Stage 1 at roughly 128 signed tokens per cell.</p></div>
+        <div class="rt"><span class="n">01</span><h4>Donor and tumour pseudoreplication</h4><p>Periodontitis input: {{D_N_PERIO}} cells from {{D_N_PERIO_DONORS}} healthy donors ({{D_PERIO_DONORS}}); target: {{D_N_PERIO_TARGET_DONORS}} different periodontitis donors ({{D_PERIO_TARGET_DONORS}}), so N = {{D_N_PEOPLE}} people. OSCC input: {{D_N_OSCC}} cells carrying {{D_OSCC_N_UNITS}} sample-name prefixes as labelled in GSE103322 (formats are mixed, e.g. HN25 and HNSCC25, so the true tumour count may be lower), {{D_OSCC_TOP_N}} from {{D_OSCC_TOP_UNIT}} alone. Cell-level intervals understate this variance.</p></div>
+        <div class="rt"><span class="n">02</span><h4>OSCC truth mixes tumours with p-EMT</h4><p>{{D_OSCC_TG_TOP_UNIT}} supplies {{D_OSCC_TG_TOP_N}} of {{D_N_OSCC_TARGET}} target cells, while {{D_OSCC_TOP_UNIT}} supplies {{D_OSCC_TOP_N}} input cells but only {{D_OSCC_TOP_UNIT_TG_N}} target cells. The OSCC "truth" therefore carries tumour-to-tumour differences as well as the p-EMT contrast.</p></div>
+        <div class="rt"><span class="n">03</span><h4>Wrong-direction calls and domain shift</h4><p>Only {{D_CONC_OSCC}} / {{D_CONC_PERIO}} of UP / DOWN calls match the biopsy sign. The permutation test is sign-aware but only asks whether the model beats shuffled copies of its own values, so it can pass while about half of all calls point the wrong way. The decoders learned short dish experiments; peak shrinkage spans {{D_AMP_PEAK_MIN}} to {{D_AMP_PEAK_MAX}} ({{D_AMP_P99_MIN}} to {{D_AMP_P99_MAX}} at p99).</p></div>
+        <div class="rt"><span class="n">04</span><h4>Compositional confounding</h4><p>The periodontitis target compares unpaired healthy and diseased leukocyte pools. T cells are {{D_PERIO_IN_T}} of {{D_N_PERIO}} input cells but {{D_PERIO_TG_T}} of {{D_N_PERIO}} target cells, so cell-type mix shifts are folded into the "truth". No B or plasma cells are present.</p></div>
+        <div class="rt"><span class="n">05</span><h4>Dilution and token horizon</h4><p>Correlation runs over all {{D_N_GENES}} genes, most near zero, and max_completion_tokens = {{MAX_TOK}} caps Stage 1 at roughly 128 signed tokens per cell.</p></div>
       </div>
     </article>
     <article class="card panel calib">
@@ -529,13 +635,14 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
     <div><dt>Tokens</dt><dd>{{D_TOKENS}} total ({{PROMPT_TOK}} prompt, {{COMPLETION_TOK}} completion)</dd></div>
     <div><dt>Calls</dt><dd>{{D_CACHE_HITS}} cache hits, {{D_LIVE_CALLS}} live HTTP calls, {{D_GPU_WATTS}} W local GPU</dd></div>
     <div><dt>Run ID</dt><dd>{{RUN_ID}}</dd></div>
-    <div style="grid-column: 1 / -1"><dt>Dataset SHA-256</dt><dd>{{SHA}}</dd></div>
+    <div class="span2"><dt>Build</dt><dd>scripts/build_docs_and_site.py from data/results/live_cellgemma_benchmark.json and workbench_payload.json</dd></div>
+    <div class="span2"><dt>Dataset SHA-256</dt><dd>{{SHA}}</dd></div>
   </dl>
 </section>
 </main>
 
 <footer>
-  <span>Built by scripts/build_docs_and_site.py from data/results/*.json. No model call at build or view time.</span>
+  <span>Source: cached benchmark results, run {{RUN_ID}}. No model call at build or view time. Research use only; not a diagnostic.</span>
   <span>Dr. Roi Castrellon, DDS</span>
 </footer>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
@@ -575,14 +682,24 @@ const META = {{META_JSON}};
   const COHORTS = {
     oscc: { key: "oscc_pemt", name: "GSE103322 OSCC", decs: ["sciplex", "tahoe"], prefix: "OSCC",
       goal: "Prompt goal: reverse partial EMT toward the non-p-EMT epithelial state.",
-      xLabel: "True biopsy log-delta (non-p-EMT minus p-EMT malignant cells)" },
+      xLabel: "True biopsy log-delta, non-p-EMT minus p-EMT (right = higher in non-invasive cells)" },
     perio: { key: "periodontitis_immune", name: "GSE164241 Periodontitis", decs: ["dong", "parse"], prefix: "PERIO",
       goal: "Prompt goal: shift healthy gingival PTPRC+ leukocytes toward the periodontitis state.",
       xLabel: "True biopsy log-delta (periodontitis minus healthy leukocytes)" }
   };
   const DONORS = DERIVED.perio_donors;
   const DONOR_VAR = ["--donor-a", "--donor-b", "--donor-c"];
-  const donorColor = (d) => d ? "var(" + DONOR_VAR[DONORS.indexOf(d)] + ")" : "var(--accent)";
+  const donorColor = (d) => d ? "var(" + DONOR_VAR[DONORS.indexOf(d)] + ")" : "var(--model)";
+  const TRUTH = PAYLOAD.truth;
+  // Does this cell's call for gene g point the same way as the true biopsy change? null if not called or no truth.
+  function callRight(cohort, c, g) {
+    const t = TRUTH[cohort][g];
+    if (t === undefined || t === 0) return null;
+    if (c.up.includes(g)) return t > 0;
+    if (c.down.includes(g)) return t < 0;
+    return null;
+  }
+  let NARROW = innerWidth < 620;
 
   const COMPARTMENTS = [
     { id: "secreted", title: "SECRETED CHEMOKINES", x: 24, y: 26, w: 250, genes: ["CXCL13", "CCL4", "IL1B"], anchor: [262, 118], from: [150, 58] },
@@ -595,7 +712,7 @@ const META = {{META_JSON}};
     { id: "ecm", title: "ECM REMODELLING / INVASIVE FRONT", x: 252, y: 380, w: 470, genes: ["MMP1", "PLAU", "SERPINE2", "SULF1"], anchor: [510, 368], from: [470, 384] }
   ];
   const GENE_INFO = {
-    "CXCL13": "B-cell chemoattractant (CXCR5 ligand) that organises lymphoid aggregates in chronically inflamed gingiva.",
+    "CXCL13": "B-cell chemoattractant (CXCR5 ligand) reported in chronically inflamed gingiva. In this cohort's myeloid and T-cell target it falls slightly rather than rises.",
     "CCL4": "MIP-1 beta, a CCR5 ligand that recruits T cells, NK cells, and monocytes into inflamed tissue.",
     "IL1B": "Interleukin-1 beta, a master pro-inflammatory cytokine tied to periodontal connective-tissue and bone destruction.",
     "HLA-A": "Classical MHC class I heavy chain presenting peptides to CD8+ T cells.",
@@ -610,8 +727,8 @@ const META = {{META_JSON}};
     "IFITM1": "Interferon-induced transmembrane protein; part of the interferon response signature.",
     "IFITM2": "Interferon-induced transmembrane protein; part of the interferon response signature.",
     "IFITM3": "Interferon-induced transmembrane protein; part of the interferon response signature.",
-    "MZB1": "ER chaperone of antibody-secreting cells; marks plasma-cell expansion in periodontitis lesions.",
-    "IGKC": "Immunoglobulin kappa constant region, an abundant plasma-cell antibody transcript.",
+    "MZB1": "ER chaperone of antibody-secreting cells, a plasma-cell marker. This cohort contains only myeloid and T cells, so calls on it are off-lineage.",
+    "IGKC": "Immunoglobulin kappa constant region, a plasma-cell transcript. No B or plasma cells are in this cohort; ambient RNA is the likely source.",
     "CDH1": "E-cadherin, the adherens-junction core; its loss marks epithelial detachment during partial EMT.",
     "EPCAM": "Epithelial cell adhesion molecule, an epithelial identity marker that falls during EMT-like transitions.",
     "DSP": "Desmoplakin anchors desmosomes to keratin filaments; loss weakens cell-cell cohesion.",
@@ -631,7 +748,7 @@ const META = {{META_JSON}};
     "SERPINB5": "Maspin, an epithelial serpin with reported tumour-suppressive activity.",
     "SOD2": "Mitochondrial superoxide dismutase, induced by inflammatory cytokines as an oxidative-stress defence.",
     "PTGS2": "COX-2, the inducible prostaglandin synthase; PGE2 drives periodontal bone resorption and tumour inflammation.",
-    "NLRP3": "Inflammasome sensor that activates caspase-1 and IL-1 beta maturation.",
+    "NLRP3": "Inflammasome sensor that activates caspase-1 and IL-1 beta maturation; implicated in periodontal bone loss.",
     "MMP1": "Interstitial collagenase that cleaves fibrillar collagen at the OSCC invasive front.",
     "PLAU": "Urokinase plasminogen activator, driving plasmin-mediated matrix breakdown at the leading edge.",
     "SERPINE2": "Protease nexin-1, a serine protease inhibitor of the plasminogen-activation system linked to invasive behaviour.",
@@ -647,29 +764,27 @@ const META = {{META_JSON}};
     { name: "Squamous keratin program", genes: ["KRT5", "KRT14", "KRT17", "KRT19", "S100A2", "SERPINB5", "SLPI"] },
     { name: "Calprotectin alarmin", genes: ["S100A8", "S100A9", "SOD2", "PTGS2"] },
     { name: "MHC antigen presentation", genes: ["HLA-A", "HLA-B", "HLA-C", "HLA-E", "B2M", "HLA-DRA", "CD74"] },
-    { name: "B-cell / plasma program", genes: ["CXCL13", "MZB1", "IGKC"] },
+    { name: "B-cell / plasma program (lineage absent here)", genes: ["CXCL13", "MZB1", "IGKC"] },
     { name: "Interferon response", genes: ["ISG15", "IFITM1", "IFITM2", "IFITM3", "IRF7"] },
     { name: "NF-kB / inflammasome", genes: ["NFKBIA", "IL1B", "CCL4", "NLRP3", "TLR4", "FCER1G"] }
   ];
 
   /* ---------------- State ---------------- */
   const qs = new URLSearchParams(location.search);
-  function bestCell(cohort) {
-    let best = 0, score = -1;
-    PAYLOAD.cells[cohort].forEach((c, i) => {
-      const s = c.up.concat(c.down).filter((g) => GENE_INFO[g]).length;
-      if (s > score) { score = s; best = i; }
-    });
-    return best;
+  // Open on the median cell by CellGemma r for the default decoder, so the first view is typical, not cherry-picked.
+  function medianCell(cohort, dec) {
+    const idx = PAYLOAD.cells[cohort].map((c, i) => i).sort((a, b) => PAYLOAD.cells[cohort][a].r_by_dec[dec].cg - PAYLOAD.cells[cohort][b].r_by_dec[dec].cg || a - b);
+    return idx[Math.floor((idx.length - 1) / 2)];
   }
   const state = {
     view: qs.get("view") === "audit" ? "audit" : "workbench",
     cohort: qs.get("cohort") === "perio" ? "perio" : "oscc",
     dec: { oscc: "tahoe", perio: "parse" },
     scope: "all",
-    cell: { oscc: bestCell("oscc"), perio: bestCell("perio") },
+    cell: { oscc: medianCell("oscc", "tahoe"), perio: medianCell("perio", "parse") },
     showD0: false,
     gene: null,
+    query: "",
     stage: 4
   };
   const cur = () => PAYLOAD.cells[state.cohort][state.cell[state.cohort]];
@@ -718,12 +833,18 @@ const META = {{META_JSON}};
 
   /* ---------------- Hero: schematic detail and KPI sparks ---------------- */
   const STAGES = [
-    { t: "Tissue: the clinical specimen", what: "A surgical OSCC resection with an invasive front breaching the basement membrane, or inflamed gingiva from a periodontal pocket.", data: "GSE103322 (Puram et al. 2017, HNSCC/OSCC) supplies " + DERIVED.n_oscc + " p-EMT malignant cells. GSE164241 supplies " + DERIVED.n_perio + " PTPRC+ leukocytes from " + DONORS.length + " healthy donors." },
-    { t: "Capture: droplet scRNA-seq", what: "Tissue is dissociated; each cell lands in a droplet with a barcoded bead, so every mRNA is tagged with its cell of origin.", data: "Each cell becomes a vector over " + DERIVED.n_genes + " genes. Top expressed genes form the CellGemma prompt (up to 1,000 genes)." },
-    { t: "Encode: CellGemma E4B, Stage 1", what: "The foundation model reads the ranked gene list plus a perturbation goal and writes signed gene tokens: genes it expects to rise (+UP) or fall (-DOWN).", data: META.exact_model_id + ", " + META.precision + ", max " + META.max_completion_tokens + " completion tokens, " + DERIVED.tokens + " tokens in total, all served from cache." },
-    { t: "Decode: Stage 2 .safetensors decoder", what: "A small MLP trained on one in vitro perturbation atlas turns the token list into a full log-expression delta for every gene.", data: "sciplex and tahoe (epithelial drug screens) pair with OSCC; dong and parse (PBMC cytokine panels) pair with periodontitis." },
-    { t: "Falsify: the Popperian gate", what: "Two controls try to refute the model: Delta_0 (no tokens, decoder mean shift only) and " + DERIVED.n_perm + " gene-name shuffles.", data: "Stage 1 survives the shuffle test (p = " + DERIVED.perm_p + "). Stage 2 does not clear Delta_0 on parse (" + DERIVED.parse_cg + " vs " + DERIVED.parse_d0 + ")." }
+    { t: "Biopsy: the clinical specimen", what: "A surgical oral cancer resection whose invasive front breaks through the basement membrane, or inflamed gingiva from a periodontal pocket.", data: "GSE103322 (Puram et al. 2017) supplies " + DERIVED.n_oscc + " p-EMT cancer cells. GSE164241 supplies " + DERIVED.n_perio + " leukocytes from " + DONORS.length + " healthy donors, compared with " + DERIVED.perio_target_donors.length + " periodontitis donors." },
+    { t: "Sequence: single-cell RNA sequencing", what: "The tissue is broken into single cells and each cell's messenger RNA is read, so every gene count is tied to its cell of origin.", data: "Each cell becomes a list of " + DERIVED.n_genes + " gene counts. Its most expressed genes form the CellGemma prompt (up to 1,000 genes)." },
+    { t: "Predict: CellGemma lists genes (Stage 1)", what: "The AI model reads the cell's gene list plus a goal and writes the genes it expects to rise (UP) or fall (DOWN).", data: META.exact_model_id + ", " + META.precision + ", up to " + META.max_completion_tokens + " output tokens, " + DERIVED.tokens + " tokens in total, all replayed from cache." },
+    { t: "Size: a decoder estimates the change (Stage 2)", what: "A small neural network trained on lab-grown cells turns the UP / DOWN list into a predicted change for every gene.", data: "sciplex and tahoe learned from cancer cell lines treated with drugs (paired with OSCC); dong and parse learned from blood immune cells stimulated with cytokines (paired with periodontitis)." },
+    { t: "Check: does the model beat simple controls?", what: "Two controls try to refute the model: the baseline (decoder's average change, no model input) and " + DERIVED.n_perm + " random gene placements.", data: "Placement beats random (p = " + DERIVED.perm_p + "), but the baseline wins on parse (" + DERIVED.parse_d0 + " vs " + DERIVED.parse_cg + ") and UP / DOWN calls match the biopsy for only " + DERIVED.conc_oscc + " / " + DERIVED.conc_perio + " of genes." }
   ];
+  const STAGE_BOX = [24, 258, 492, 726, 960];
+  function renderStageList() {
+    $("#stageList").innerHTML = STAGES.map((s, i) =>
+      '<div class="stage-item"><svg viewBox="' + (STAGE_BOX[i] - 6) + ' 6 228 268" aria-hidden="true"><use href="#schemRoot"/></svg>' +
+      '<div><span class="step">STEP ' + (i + 1) + ' OF 5</span><h3>' + s.t + '</h3><p>' + s.what + '</p></div></div>').join("");
+  }
   function renderStage(i) {
     state.stage = i;
     $$(".stage-col").forEach((g) => g.classList.toggle("active", Number(g.dataset.stage) === i));
@@ -737,29 +858,48 @@ const META = {{META_JSON}};
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); renderStage(Number(g.dataset.stage)); } });
   });
 
+  // Labelled micro-charts: every mark carries its own text label.
+  function kpiBars(svg, rows, maxV) {
+    clear(svg);
+    const x0 = 72, w = 100;
+    rows.forEach((r, i) => {
+      const y = 6 + i * 20;
+      el("text", { x: 0, y: y + 9 }, svg, r.label);
+      el("rect", { x: x0, y: y, width: w, height: 11, rx: 2, fill: "var(--surface-2)" }, svg);
+      el("rect", { x: x0, y: y, width: Math.max(2, w * r.v / maxV).toFixed(1), height: 11, rx: 2, fill: r.fill }, svg);
+      el("text", { x: 240, y: y + 9, "text-anchor": "end", class: "em" }, svg, r.txt);
+    });
+  }
   function renderKpis() {
     const perm = $("#kpiPerm"); clear(perm);
     const n = DERIVED.n_perm + 1;
+    el("text", { x: 0, y: 12 }, perm, DERIVED.n_perm + " random placements");
     for (let i = 0; i < n; i++) {
       const obs = i === n - 1;
-      el("rect", { x: (i * 236 / n).toFixed(2), y: obs ? 4 : 14, width: obs ? 3.2 : 1.4, height: obs ? 26 : 12, rx: 0.7,
-        fill: obs ? "var(--up)" : "var(--faint)" }, perm);
+      el("rect", { x: (i * 236 / n).toFixed(2), y: obs ? 16 : 24, width: obs ? 3 : 1.3, height: obs ? 22 : 12, rx: 0.6, fill: obs ? "var(--ink)" : "var(--faint)" }, perm);
     }
-    const d0 = $("#kpiD0"); clear(d0);
-    const r = RESULTS["periodontitis_immune/parse"], sc = 236 / 0.2;
-    el("rect", { x: 0, y: 5, width: (r.cellgemma_pearson_mean * sc).toFixed(1), height: 9, rx: 2, fill: "var(--accent)" }, d0);
-    el("rect", { x: 0, y: 20, width: (r.delta_0_pearson_mean * sc).toFixed(1), height: 9, rx: 2, fill: "var(--slate)" }, d0);
-    const amp = $("#kpiAmp"); clear(amp);
+    el("text", { x: 240, y: 53, "text-anchor": "end", class: "em" }, perm, "observed score: rank 1 of " + n);
+    const r = RESULTS["periodontitis_immune/parse"];
+    kpiBars($("#kpiD0"), [
+      { label: "CellGemma", v: r.cellgemma_pearson_mean, txt: "r " + f4(r.cellgemma_pearson_mean), fill: "var(--model)" },
+      { label: "Baseline", v: r.delta_0_pearson_mean, txt: "r " + f4(r.delta_0_pearson_mean), fill: "var(--slate)" }
+    ], Math.max(r.cellgemma_pearson_mean, r.delta_0_pearson_mean));
     const A = PAYLOAD.amplitude["oscc_pemt/tahoe"];
-    el("rect", { x: 0, y: 5, width: 236, height: 9, rx: 2, fill: "var(--warn)" }, amp);
-    el("rect", { x: 0, y: 20, width: Math.max(2, 236 * A.cg_abs_max / A.true_abs_max).toFixed(1), height: 9, rx: 2, fill: "var(--accent)" }, amp);
+    kpiBars($("#kpiAmp"), [
+      { label: "Biopsy", v: A.true_abs_max, txt: A.true_abs_max.toFixed(2), fill: "var(--warn)" },
+      { label: "Predicted", v: A.cg_abs_max, txt: A.cg_abs_max.toFixed(3), fill: "var(--model)" }
+    ], A.true_abs_max);
     const co = $("#kpiCohort"); clear(co);
-    let k = 0;
-    ["oscc", "perio"].forEach((c) => PAYLOAD.cells[c].forEach((cell) => {
-      const col = k % 22, row = Math.floor(k / 22);
-      el("circle", { cx: 5 + col * 10.8, cy: 4 + row * 6.5, r: 2.4, fill: c === "oscc" ? "var(--down)" : donorColor(cell.donor) }, co);
-      k++;
-    }));
+    const C = PAYLOAD.concordance;
+    [["OSCC", C.oscc], ["Perio", C.perio]].forEach(([lab, c], i) => {
+      const y = 6 + i * 20, x0 = 78, w = 120, share = c.concordant / c.tokens;
+      el("text", { x: 0, y: y + 9 }, co, lab);
+      el("rect", { x: x0, y: y, width: w, height: 11, rx: 2, fill: "var(--surface-2)" }, co);
+      el("rect", { x: x0, y: y, width: (w * share).toFixed(1), height: 11, rx: 2, fill: "var(--model)" }, co);
+      el("line", { x1: x0 + w / 2, y1: y - 2, x2: x0 + w / 2, y2: y + 13, stroke: "var(--warn)", "stroke-width": 1.5, "stroke-dasharray": "2 2" }, co);
+      el("text", { x: x0 + w + 6, y: y + 9, class: "em" }, co, Math.round(100 * share) + "%");
+    });
+    el("text", { x: 138, y: 53, "text-anchor": "middle" }, co, "dashed line: coin flip, 50%");
   }
 
   /* ---------------- Rail ---------------- */
@@ -769,51 +909,100 @@ const META = {{META_JSON}};
     $$(".dec-opt").forEach((b) => {
       const ok = C.decs.includes(b.dataset.dec);
       b.disabled = !ok;
-      b.title = ok ? "" : "Not evaluated on this cohort";
+      b.title = ok ? "" : "Not paired with this disease";
       b.setAttribute("aria-pressed", String(b.dataset.dec === state.dec[state.cohort]));
     });
     $$("[data-scope]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scope === state.scope)));
-    const sel = $("#cellSelect");
     const cells = PAYLOAD.cells[state.cohort];
-    if (sel.dataset.cohort !== state.cohort) {
-      sel.innerHTML = cells.map((c, i) => '<option value="' + i + '">' + cellLabel(state.cohort, i) + (c.donor ? " | " + c.donor : "") + "</option>").join("");
-      sel.dataset.cohort = state.cohort;
-    }
-    sel.value = String(state.cell[state.cohort]);
     $("#cellCount").textContent = (state.cell[state.cohort] + 1) + " / " + cells.length;
+    $("#scrubNow").textContent = cellLabel(state.cohort, state.cell[state.cohort]);
+    renderCellList();
     renderCellCard();
   }
+  function cellUnit(c) { return c.donor || c.patient || ""; }
+  function renderCellList() {
+    const cells = PAYLOAD.cells[state.cohort], dec = state.dec[state.cohort];
+    const q = state.query.trim().toUpperCase();
+    const hits = cells.map((c, i) => i).filter((i) => {
+      if (!q) return true;
+      const c = cells[i];
+      return cellLabel(state.cohort, i).includes(q) || cellUnit(c).toUpperCase().includes(q) ||
+        c.up.some((g) => g === q) || c.down.some((g) => g === q) || String(i + 1) === q;
+    });
+    const list = $("#cellList");
+    list.innerHTML = hits.length ? hits.map((i) => {
+      const c = cells[i], on = i === state.cell[state.cohort];
+      return '<button type="button" class="cell-row" role="option" data-i="' + i + '" aria-current="' + on + '" aria-selected="' + on + '">' +
+        '<i style="background:' + donorColor(c.donor) + '"></i><span>' + cellLabel(state.cohort, i) + (cellUnit(c) ? " | " + cellUnit(c) : "") + '</span>' +
+        '<span class="r">r ' + fmt(c.r_by_dec[dec].cg, 3) + '</span></button>';
+    }).join("") : '<div class="cell-empty">No cell matches "' + state.query.replace(/[<>&"]/g, "") + '". Try a donor, tumour prefix, or gene such as KRT14.</div>';
+    $$(".cell-row", list).forEach((b) => b.addEventListener("click", () => selectCell(Number(b.dataset.i))));
+    const on = $('.cell-row[aria-current="true"]', list);
+    if (on) list.scrollTop = on.offsetTop - list.clientHeight / 2 + on.clientHeight / 2;
+  }
+  // Direction-aware, size-normalised program summary: share of each curated set the cell calls,
+  // and how many of those calls match the true biopsy sign.
   function dominantSignature(c) {
     let best = null;
     SIGNATURES.forEach((s) => {
-      const up = s.genes.filter((g) => c.up.includes(g)).length;
-      const dn = s.genes.filter((g) => c.down.includes(g)).length;
-      if (!best || up + dn > best.n) best = { name: s.name, n: up + dn, up: up, dn: dn };
+      const called = s.genes.filter((g) => c.up.includes(g) || c.down.includes(g));
+      if (!called.length) return;
+      const right = called.filter((g) => callRight(state.cohort, c, g) === true).length;
+      const wrong = called.filter((g) => callRight(state.cohort, c, g) === false).length;
+      const frac = called.length / s.genes.length;
+      if (!best || frac > best.frac || (frac === best.frac && called.length > best.n)) best = { name: s.name, n: called.length, size: s.genes.length, frac: frac, right: right, wrong: wrong };
     });
     return best;
   }
   function renderCellCard() {
     const c = cur(), rr = c.r_by_dec[state.dec[state.cohort]];
     const sig = dominantSignature(c);
-    const sigTxt = sig.n ? "<b>" + sig.name + "</b>" + sig.up + " up, " + sig.dn + " down among its landmark genes" : "<b>No landmark program</b>Tokens fall outside the curated oral gene sets";
+    const sigTxt = sig ? "<b>" + sig.name + "</b>Calls " + sig.n + " of its " + sig.size + " genes; " + sig.right + " point the biopsy's way, " + sig.wrong + " the opposite way."
+      : "<b>No curated program</b>This cell's calls fall outside the curated oral gene sets.";
+    const unit = c.donor ? "donor " + c.donor + (c.lineage ? ", " + c.lineage.replace("_", " ") : "") : (c.patient ? "tumour " + c.patient : "");
+    const win = rr.cg > rr.d0;
     $("#cellCard").innerHTML =
-      '<div class="cell-id"><strong>' + cellLabel(state.cohort, state.cell[state.cohort]) + '</strong><span>' + (c.donor ? "donor " + c.donor : "donor not tracked") + '</span></div>' +
+      '<div class="cell-id"><strong>' + cellLabel(state.cohort, state.cell[state.cohort]) + '</strong><span>' + unit + '</span></div>' +
       '<dl class="cell-metrics">' +
       '<div><dt>CellGemma r (' + state.dec[state.cohort] + ')</dt><dd>' + fmt(rr.cg) + '</dd></div>' +
-      '<div><dt>Delta_0 r</dt><dd>' + fmt(rr.d0) + '</dd></div>' +
-      '<div><dt>+UP tokens</dt><dd class="up">' + c.n_up + '</dd></div>' +
-      '<div><dt>-DOWN tokens</dt><dd class="down">' + c.n_down + '</dd></div>' +
-      '</dl><div class="sig">' + sigTxt + '<div class="goal">' + COHORTS[state.cohort].goal + '</div></div>';
+      '<div><dt>Baseline r</dt><dd>' + fmt(rr.d0) + '</dd></div>' +
+      '<div><dt>UP calls</dt><dd class="up">' + c.n_up + '</dd></div>' +
+      '<div><dt>DOWN calls</dt><dd class="down">' + c.n_down + '</dd></div>' +
+      '</dl><div class="sig"><b style="display:inline">' + (win ? "CellGemma beats the baseline on this cell." : "The baseline beats CellGemma on this cell.") + '</b>' +
+      '<div style="margin-top:6px">' + sigTxt + '</div><div class="goal">' + COHORTS[state.cohort].goal + ' The page opens on the median cell by CellGemma r.</div></div>';
+    renderRank();
   }
-  $$(".cohort-opt").forEach((b) => b.addEventListener("click", () => { state.cohort = b.dataset.cohort; state.gene = null; renderWorkbench(); }));
+  // Sorted strip of CellGemma minus baseline r for every cell; bars above the line are cells CellGemma wins.
+  function renderRank() {
+    const svg = $("#rankSvg"); if (!svg) return; clear(svg);
+    const dec = state.dec[state.cohort], cells = PAYLOAD.cells[state.cohort], sel = state.cell[state.cohort];
+    const gaps = cells.map((c, i) => ({ i: i, g: c.r_by_dec[dec].cg - c.r_by_dec[dec].d0 })).sort((a, b) => a.g - b.g);
+    // Shared scale; the zero line sits where the positive and negative extents leave it.
+    const pMax = Math.max(0, ...gaps.map((d) => d.g)), nMax = Math.max(0, ...gaps.map((d) => -d.g)), span = (pMax + nMax) || 1;
+    const H = 40, mid = 2 + (H - 4) * pMax / span, bw = 236 / gaps.length;
+    el("line", { x1: 0, y1: mid, x2: 240, y2: mid, stroke: "var(--ink-2)", "stroke-width": 1, "stroke-dasharray": "3 2" }, svg);
+    gaps.forEach((d, k) => {
+      const len = Math.max(1, Math.abs(d.g) / span * (H - 4)), isSel = d.i === sel;
+      const r = el("rect", { x: (2 + k * bw).toFixed(2), y: d.g >= 0 ? mid - len : mid, width: Math.max(1, bw - 0.8).toFixed(2), height: len.toFixed(1),
+        fill: isSel ? "var(--ink)" : d.g >= 0 ? "var(--model)" : "var(--slate)", opacity: isSel ? 1 : 0.45, class: "dot" }, svg);
+      r.addEventListener("click", () => selectCell(d.i));
+      r.addEventListener("mousemove", (e) => showTip(e, cellLabel(state.cohort, d.i) + "<br>gap to baseline " + fmt(d.g, 3)));
+      r.addEventListener("mouseleave", hideTip);
+    });
+    const rank = gaps.length - gaps.findIndex((d) => d.i === sel);
+    $("#rankNote").innerHTML = "<b>rank " + rank + " of " + gaps.length + "</b><span>above line: CellGemma wins</span>";
+  }
+  $$(".cohort-opt").forEach((b) => b.addEventListener("click", () => { state.cohort = b.dataset.cohort; state.gene = null; state.query = ""; $("#cellSearch").value = ""; renderWorkbench(); }));
   $$(".dec-opt").forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { state.dec[state.cohort] = b.dataset.dec; renderWorkbench(); } }));
   $$("[data-scope]").forEach((b) => b.addEventListener("click", () => { state.scope = b.dataset.scope; renderWorkbench(); }));
   function selectCell(i) {
     const n = PAYLOAD.cells[state.cohort].length;
     state.cell[state.cohort] = (i + n) % n;
+    state.gene = null;
     renderWorkbench();
   }
-  $("#cellSelect").addEventListener("change", (e) => selectCell(Number(e.target.value)));
+  $("#cellSearch").addEventListener("input", (e) => { state.query = e.target.value; renderCellList(); });
+  $("#cellSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = $(".cell-row", $("#cellList")); if (f) selectCell(Number(f.dataset.i)); } });
   $("#prevCell").addEventListener("click", () => selectCell(state.cell[state.cohort] - 1));
   $("#nextCell").addEventListener("click", () => selectCell(state.cell[state.cohort] + 1));
   $("#d0Toggle").addEventListener("change", (e) => { state.showD0 = e.target.checked; renderScatter(); });
@@ -876,18 +1065,28 @@ const META = {{META_JSON}};
       cp.genes.forEach((g) => {
         const st = geneState(c, g);
         const w = g.length * 6.6 + 14;
-        if (x + w > cp.x + cp.w) { x = cp.x; y += 23; }
-        const pg = el("g", { class: "pill" + (state.gene === g ? " sel" : ""), tabindex: 0, role: "button", "aria-label": g + " " + st }, svg);
+        if (x + w > cp.x + cp.w) { x = cp.x; y += 25; }
+        const right = callRight(state.cohort, c, g);
+        const pg = el("g", { class: "pill" + (state.gene === g ? " sel" : ""), tabindex: 0, role: "button", "aria-label": g + " " + st + (right === null ? "" : right ? ", right direction" : ", wrong direction") }, svg);
+        if (right !== null) el("rect", { x: x - 2.5, y: y - 2.5, width: w + 5, height: 23, rx: 11.5, fill: "none", stroke: right ? "#F8FAFC" : "#64748B", "stroke-width": 1.2, "stroke-dasharray": right ? "none" : "2 2" }, pg);
         el("rect", { x: x, y: y, width: w, height: 18, rx: 9, fill: st === "up" ? MAP.up : st === "down" ? MAP.down : MAP.none, stroke: st === "none" ? MAP.noneStroke : "none" }, pg);
         el("text", { x: x + w / 2, y: y + 12.6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: st === "none" ? MAP.noneText : (st === "up" ? "#022C22" : "#FFF1F2") }, pg, g);
         pg.addEventListener("click", () => { state.gene = g; renderMap(); renderInspector(); renderScatter(); });
         pg.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.gene = g; renderMap(); renderInspector(); renderScatter(); } });
-        x += w + 6;
+        x += w + 7;
       });
     });
-    const lit = Object.keys(GENE_INFO).filter((g) => geneState(c, g) !== "none").length;
-    $("#mapCaption").textContent = cellLabel(state.cohort, state.cell[state.cohort]) + ": " + lit + " of " + Object.keys(GENE_INFO).length +
-      " landmark oral genes appear among this cell's " + (c.n_up + c.n_down) + " signed tokens. Click any gene or compartment title.";
+    const lit = Object.keys(GENE_INFO).filter((g) => geneState(c, g) !== "none");
+    const nRight = lit.filter((g) => callRight(state.cohort, c, g) === true).length;
+    const nWrong = lit.filter((g) => callRight(state.cohort, c, g) === false).length;
+    $("#mapCaption").innerHTML = "<b>" + cellLabel(state.cohort, state.cell[state.cohort]) + ": " + nRight + " of " + lit.length +
+      " called landmark genes point the same way as the biopsy, " + nWrong + " the opposite way.</b> Solid white ring: right direction; dashed grey ring: wrong direction. Click a gene or compartment title.";
+  }
+  function defaultGene(c) {
+    const lit = Object.keys(GENE_INFO).filter((g) => geneState(c, g) !== "none");
+    const cohortCells = PAYLOAD.cells[state.cohort];
+    lit.sort((a, b) => cohortCells.filter((x) => x.up.includes(b) || x.down.includes(b)).length - cohortCells.filter((x) => x.up.includes(a) || x.down.includes(a)).length || (a < b ? -1 : 1));
+    return lit[0] || null;
   }
   function cohortRecurrence(g) {
     const cells = PAYLOAD.cells[state.cohort];
@@ -904,13 +1103,17 @@ const META = {{META_JSON}};
       return;
     }
     const st = geneState(cur(), g), rec = cohortRecurrence(g), ot = OT[g];
-    const comp = GENE_COMP[g];
+    const comp = GENE_COMP[g], tv = TRUTH[state.cohort][g], right = callRight(state.cohort, cur(), g);
+    const truthTxt = tv === undefined ? "" : "True biopsy change " + fmt(tv, 3) + (tv === 0 ? " (not expressed)" : tv > 0 ? " (rises)" : " (falls)") +
+      (right === null ? "." : right ? ": this call points the right way." : ": this call points the wrong way.");
     $("#inspector").innerHTML =
-      '<div><span class="k">Gene</span><div class="gname">' + g + '</div><span class="state-chip ' + st + '">' + (st === "up" ? "+UP in this cell" : st === "down" ? "-DOWN in this cell" : "not emitted") + '</span>' +
+      '<div><span class="k">Gene</span><div class="gname">' + g + '</div><span class="state-chip ' + st + '">' + (st === "up" ? "UP call in this cell" : st === "down" ? "DOWN call in this cell" : "not called") + '</span>' +
       '<div class="comp">' + (comp ? comp.title.toLowerCase() : "outside the map") + '</div></div>' +
       '<div><span class="k">Oral pathology mechanism</span><p>' + (GENE_INFO[g] || "No curated note.") + '</p>' +
-      '<p style="margin-top:6px;color:var(--muted)">Across ' + COHORTS[state.cohort].name + ': +UP in ' + rec.up + ' / ' + rec.n + ' cells, -DOWN in ' + rec.dn + ' / ' + rec.n + '.</p></div>' +
-      '<div><span class="k">Translational tractability</span><p>' + (ot ? "<b>" + ot.tractability + "</b><br>" + ot.disease + ". " + ot.role + "." : "No entry in this repository's curated target table.") + '</p></div>';
+      '<p style="margin-top:6px;color:var(--ink-2)"><b>' + truthTxt + '</b></p>' +
+      '<p style="margin-top:4px;color:var(--muted)">Across ' + COHORTS[state.cohort].name + ': UP in ' + rec.up + ' / ' + rec.n + ' cells, DOWN in ' + rec.dn + ' / ' + rec.n + '.</p></div>' +
+      '<div><span class="k">Target note (curated)</span><p>' + (ot ? "<b>" + ot.tractability + "</b><br>" + ot.disease + ". " + ot.role + "." : "No entry in this repository's curated target table.") + '</p>' +
+      '<p style="margin-top:6px"><a href="https://platform.opentargets.org/search?q=' + encodeURIComponent(g) + '" target="_blank" rel="noopener">Look up ' + g + ' on Open Targets</a></p></div>';
   }
   function showCompartment(cp) {
     const c = cur();
@@ -922,19 +1125,24 @@ const META = {{META_JSON}};
   }
 
   /* ---------------- Panel 2: beeswarm benchmark ---------------- */
+  // Deterministic swarm: each mark takes the nearest free vertical slot inside its band.
+  // If the band is full it takes the slot with the most clearance, never a random one.
   function beeswarm(vals, xs, cy, rad, half) {
-    const order = vals.map((v, i) => i).sort((a, b) => xs(vals[a]) - xs(vals[b]));
-    const placed = [], out = new Array(vals.length);
+    const order = vals.map((v, i) => i).sort((a, b) => xs(vals[a]) - xs(vals[b]) || a - b);
+    const placed = [], out = new Array(vals.length), need = 2 * rad + 0.6, step = rad * 0.9;
+    const offs = [0];
+    for (let k = 1; k * step <= half; k++) offs.push(k * step, -k * step);
     order.forEach((i) => {
       const x = xs(vals[i]);
-      let y = cy;
-      for (let k = 0; k < 60; k++) {
-        const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (rad * 0.95);
-        y = cy + off;
-        if (Math.abs(off) > half) { y = cy + (Math.random() - 0.5) * 2 * half; break; }
-        if (!placed.some((p) => Math.hypot(p[0] - x, p[1] - y) < 2 * rad + 0.4)) break;
+      const near = placed.filter((p) => Math.abs(p[0] - x) < need);
+      let bestY = cy, bestGap = -1;
+      for (const o of offs) {
+        const y = cy + o;
+        const gap = near.length ? Math.min(...near.map((p) => Math.hypot(p[0] - x, p[1] - y))) : Infinity;
+        if (gap >= need) { bestY = y; bestGap = gap; break; }
+        if (gap > bestGap) { bestGap = gap; bestY = y; }
       }
-      placed.push([x, y]); out[i] = [x, y];
+      placed.push([x, bestY]); out[i] = [x, bestY];
     });
     return out;
   }
@@ -943,135 +1151,173 @@ const META = {{META_JSON}};
     const key = resKey(), R = RESULTS[key], dec = state.dec[state.cohort];
     const cells = PAYLOAD.cells[state.cohort];
     const cg = cells.map((c) => c.r_by_dec[dec].cg), d0 = cells.map((c) => c.r_by_dec[dec].d0);
-    const ext = Math.max(0.30, ...cg.map(Math.abs), ...d0.map(Math.abs));
-    const dom = Math.ceil(ext * 20) / 20;
-    const L = 210, Rt = 900, xs = (v) => L + (v + dom) / (2 * dom) * (Rt - L);
-    const rows = [{ name: "CellGemma E4B", vals: cg, y: 74, mean: R.cellgemma_pearson_mean, ci: R.cellgemma_pearson_ci95, top: R.cellgemma_top100_deg_pearson, fill: true },
-                  { name: "Delta_0 control", vals: d0, y: 158, mean: R.delta_0_pearson_mean, ci: null, top: R.delta_0_top100_deg_pearson, fill: false }];
-    const axY = 206;
-    const tk = ticks(-dom, dom, 6);
+    const lo = Math.min(0, ...cg, ...d0), hi = Math.max(0, ...cg, ...d0);
+    const dLo = Math.floor(lo * 20) / 20 - (lo < 0 ? 0.05 : 0.02), dHi = Math.ceil(hi * 20) / 20 + 0.02;
+    const N = NARROW;
+    const Lw = N ? { W: 400, H: 350, L: 20, R: 384, rows: [104, 236], half: 40, rad: 3.2, axY: 290, nt: 4 }
+                 : { W: 920, H: 220, L: 214, R: 900, rows: [58, 152], half: 30, rad: 3.0, axY: 194, nt: 7 };
+    svg.setAttribute("viewBox", "0 0 " + Lw.W + " " + Lw.H);
+    svg.classList.toggle("nar", N);
+    const xs = (v) => Lw.L + (v - dLo) / (dHi - dLo) * (Lw.R - Lw.L);
+    const rows = [{ name: "CellGemma E4B", vals: cg, y: Lw.rows[0], mean: R.cellgemma_pearson_mean, ci: R.cellgemma_pearson_ci95, top: R.cellgemma_top100_deg_pearson, fill: true },
+                  { name: "Baseline, no model input", vals: d0, y: Lw.rows[1], mean: R.delta_0_pearson_mean, ci: DERIVED.d0_ci[key], top: R.delta_0_top100_deg_pearson, fill: false }];
+    const top = N ? 58 : 18;
+    const tk = ticks(dLo, dHi, Lw.nt);
     const gG = el("g", { class: "grid" }, svg);
-    tk.vals.forEach((v) => el("line", { x1: xs(v), y1: 30, x2: xs(v), y2: axY }, gG));
+    tk.vals.forEach((v) => el("line", { x1: xs(v), y1: top, x2: xs(v), y2: Lw.axY }, gG));
     const ax = el("g", { class: "ax" }, svg);
-    el("line", { x1: L, y1: axY, x2: Rt, y2: axY }, ax);
-    tk.vals.forEach((v) => { el("line", { x1: xs(v), y1: axY, x2: xs(v), y2: axY + 5 }, ax); el("text", { x: xs(v), y: axY + 19, "text-anchor": "middle" }, ax, v === 0 ? "0.00" : (v > 0 ? "+" : "") + v.toFixed(2)); });
-    el("text", { x: (L + Rt) / 2, y: 242, "text-anchor": "middle", class: "lbl-sub" }, svg, "Per-cell Pearson r, predicted vs true " + DERIVED.n_genes + "-gene log-delta (" + dec + " decoder)");
-    el("line", { x1: xs(0), y1: 30, x2: xs(0), y2: axY, class: "zero" }, svg);
+    el("line", { x1: Lw.L, y1: Lw.axY, x2: Lw.R, y2: Lw.axY }, ax);
+    const dpl = tk.step < 0.1 ? 2 : 1;
+    tk.vals.forEach((v) => { el("line", { x1: xs(v), y1: Lw.axY, x2: xs(v), y2: Lw.axY + 5 }, ax); el("text", { x: xs(v), y: Lw.axY + 18, "text-anchor": "middle" }, ax, v === 0 ? "0" : (v > 0 ? "+" : "") + v.toFixed(dpl)); });
+    if (N) el("text", { x: (Lw.L + Lw.R) / 2, y: Lw.H - 6, "text-anchor": "middle", class: "lbl-sub" }, svg, "Per-cell Pearson r (0 = no match, 1 = perfect)");
+    else el("text", { x: 16, y: Lw.axY + 18, class: "lbl-sub" }, svg, "Per-cell r (0 = no match)");
+    el("line", { x1: xs(0), y1: top, x2: xs(0), y2: Lw.axY, class: "zero" }, svg);
     const dim = state.scope === "top100";
-    const pos = rows.map((row) => beeswarm(row.vals, xs, row.y, 4.2, 30));
+    // Shrink the mark radius (deterministically) until no two marks in a band overlap.
+    const clash = (pts, r) => pts.some((a, i) => pts.some((b, j) => j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 2 * r - 0.3));
+    let pos;
+    for (let r = Lw.rad; r >= 1.8; r -= 0.2) {
+      pos = rows.map((row) => beeswarm(row.vals, xs, row.y, r, Lw.half));
+      Lw.rad = r;
+      if (!pos.some((p) => clash(p, r))) break;
+    }
     const ci = state.cell[state.cohort];
     el("line", { x1: pos[0][ci][0], y1: pos[0][ci][1], x2: pos[1][ci][0], y2: pos[1][ci][1], stroke: "var(--ink-2)", "stroke-dasharray": "2 3", "stroke-width": 1.2 }, svg);
     rows.forEach((row, ri) => {
-      el("text", { x: 16, y: row.y - 6, class: "lbl" }, svg, row.name);
-      const sub = dim ? "top-100 r " + fmt(row.top) : (row.ci ? "r " + fmt(row.mean) + " [" + f4(row.ci[0]) + ", " + f4(row.ci[1]) + "]" : "r " + fmt(row.mean) + " (mean)");
-      el("text", { x: 16, y: row.y + 12, class: "lbl-sub" }, svg, sub);
+      const sub = dim ? "top-100 r " + fmt(row.top) : "mean r " + fmt(row.mean) + " [" + f4(row.ci[0]) + ", " + f4(row.ci[1]) + "]";
+      if (N) {
+        el("text", { x: Lw.L, y: row.y - Lw.half - 24, class: "lbl" }, svg, row.name);
+        el("text", { x: Lw.L, y: row.y - Lw.half - 8, class: "lbl-sub" }, svg, sub);
+      } else {
+        el("text", { x: 16, y: row.y - 4, class: "lbl" }, svg, row.name);
+        el("text", { x: 16, y: row.y + 13, class: "lbl-sub" }, svg, sub);
+      }
       const g = el("g", { opacity: dim ? 0.22 : 1 }, svg);
       row.vals.forEach((v, i) => {
         const p = pos[ri][i], col = donorColor(cells[i].donor);
-        const dotEl = row.fill
-          ? el("circle", { cx: p[0], cy: p[1], r: 4.2, fill: col, "fill-opacity": 0.85, class: "dot" }, g)
-          : el("rect", { x: p[0] - 3.6, y: p[1] - 3.6, width: 7.2, height: 7.2, rx: 1.2, fill: "var(--panel)", stroke: col, "stroke-width": 1.6, class: "dot" }, g);
-        dotEl.addEventListener("click", () => selectCell(i));
-        dotEl.addEventListener("mousemove", (e) => showTip(e, cellLabel(state.cohort, i) + (cells[i].donor ? " | " + cells[i].donor : "") + "<br>CellGemma r " + fmt(cg[i]) + "<br>Delta_0 r " + fmt(d0[i])));
-        dotEl.addEventListener("mouseleave", hideTip);
+        const hit = el("circle", { cx: p[0], cy: p[1], r: Lw.rad + 2.2, fill: "transparent", class: "dot hit" }, g);
+        const mark = row.fill
+          ? el("circle", { cx: p[0], cy: p[1], r: Lw.rad, fill: col, "fill-opacity": 0.9, "pointer-events": "none" }, g)
+          : el("rect", { x: p[0] - Lw.rad + 0.4, y: p[1] - Lw.rad + 0.4, width: 2 * Lw.rad - 0.8, height: 2 * Lw.rad - 0.8, rx: 1, fill: "var(--panel)", stroke: "var(--slate)", "stroke-width": 1.4, "pointer-events": "none" }, g);
+        void mark;
+        hit.addEventListener("click", () => selectCell(i));
+        hit.addEventListener("mousemove", (e) => showTip(e, cellLabel(state.cohort, i) + (cellUnit(cells[i]) ? " | " + cellUnit(cells[i]) : "") + "<br>CellGemma r " + fmt(cg[i]) + "<br>Baseline r " + fmt(d0[i])));
+        hit.addEventListener("mouseleave", hideTip);
       });
-      // summary marker
       if (!dim) {
-        if (row.ci) {
-          el("line", { x1: xs(row.ci[0]), y1: row.y - 26, x2: xs(row.ci[1]), y2: row.y - 26, stroke: "var(--ink)", "stroke-width": 2.2 }, svg);
-          [row.ci[0], row.ci[1]].forEach((v) => el("line", { x1: xs(v), y1: row.y - 31, x2: xs(v), y2: row.y - 21, stroke: "var(--ink)", "stroke-width": 2 }, svg));
-        }
-        el("path", { d: "M" + xs(row.mean) + " " + (row.y - 33) + " l5 7 l-10 0 Z", fill: "var(--ink)" }, svg);
+        const by = row.y - Lw.half - 2;
+        el("line", { x1: xs(row.ci[0]), y1: by, x2: xs(row.ci[1]), y2: by, stroke: "var(--ink)", "stroke-width": 2 }, svg);
+        [row.ci[0], row.ci[1]].forEach((v) => el("line", { x1: xs(v), y1: by - 4, x2: xs(v), y2: by + 4, stroke: "var(--ink)", "stroke-width": 1.8 }, svg));
+        el("path", { d: "M" + xs(row.mean) + " " + (by + 1) + " l4 -7 l-8 0 Z", fill: "var(--ink)" }, svg);
       } else {
-        el("path", { d: "M" + xs(row.top) + " " + (row.y - 9) + " l9 9 l-9 9 l-9 -9 Z", fill: row.fill ? "var(--accent)" : "var(--slate)", stroke: "var(--panel)", "stroke-width": 2 }, svg);
+        el("path", { d: "M" + xs(row.top) + " " + (row.y - 9) + " l9 9 l-9 9 l-9 -9 Z", fill: row.fill ? "var(--model)" : "var(--slate)", stroke: "var(--panel)", "stroke-width": 2 }, svg);
       }
       const p = pos[ri][ci];
-      el("circle", { cx: p[0], cy: p[1], r: 8, fill: "none", stroke: "var(--ink)", "stroke-width": 2 }, svg);
+      el("circle", { cx: p[0], cy: p[1], r: Lw.rad + 4, fill: "none", stroke: "var(--ink)", "stroke-width": 1.8 }, svg);
     });
-    // legend and caption
+    // Leader-line callout for the selected cell, placed beside the CellGemma ring on the side with room.
+    const sp = pos[0][ci], right = sp[0] < (Lw.L + Lw.R) / 2;
+    const lx = sp[0] + (right ? 14 : -14), ly = rows[0].y + Lw.half + (N ? 7 : 12);
+    const lead = el("line", { x1: sp[0], y1: sp[1] + Lw.rad + 4, x2: lx, y2: ly - 10, class: "leader" }, svg);
+    const callout = el("text", { x: lx, y: ly, "text-anchor": right ? "start" : "end", class: "gene-lbl" }, svg, cellLabel(state.cohort, ci) + " " + fmt(cg[ci], 3) + " vs " + fmt(d0[ci], 3));
+    // Keep the callout off the zero line: flip sides if it straddles x = 0, then nudge clear if needed.
+    const z0 = xs(0), crosses = (b) => b.x < z0 + 3 && b.x + b.width > z0 - 3;
+    if (crosses(callout.getBBox())) {
+      const fx = sp[0] + (right ? -14 : 14);
+      callout.setAttribute("x", fx); callout.setAttribute("text-anchor", right ? "end" : "start"); lead.setAttribute("x2", fx);
+      if (crosses(callout.getBBox())) { const nx = right ? z0 - 6 : z0 + 6; callout.setAttribute("x", nx); lead.setAttribute("x2", nx); }
+    }
+    // Never let the callout leave the chart.
+    const fb = callout.getBBox();
+    if (fb.x < 2) { callout.setAttribute("text-anchor", "start"); callout.setAttribute("x", 2); lead.setAttribute("x2", Math.max(2, Math.min(sp[0], 2 + fb.width))); }
+    else if (fb.x + fb.width > Lw.W - 2) { callout.setAttribute("text-anchor", "end"); callout.setAttribute("x", Lw.W - 2); lead.setAttribute("x2", Math.min(Lw.W - 2, Math.max(sp[0], Lw.W - 2 - fb.width))); }
     const leg = state.cohort === "perio"
       ? DONORS.map((d, i) => '<span><i style="background:var(' + DONOR_VAR[i] + ')"></i>' + d + "</span>").join("")
-      : '<span><i style="background:var(--accent)"></i>OSCC cell</span>';
-    $("#benchLegend").innerHTML = leg + '<span><i class="sq"></i>Delta_0 (square)</span>';
-    $("#benchCaption").textContent = dim
-      ? "Top-100 DEG r is computed once per setup from the cohort-mean prediction, so the per-cell dots are dimmed. Diamonds: CellGemma " + fmt(R.cellgemma_top100_deg_pearson) + ", Delta_0 " + fmt(R.delta_0_top100_deg_pearson) + "."
-      : "Each mark is one of " + cells.length + " cells; the dotted line pairs the selected cell's two scores. Bracket: 95% bootstrap CI; triangle: mean. Click a dot to select that cell.";
+      : '<span><i style="background:var(--model)"></i>CellGemma, one cell</span>';
+    $("#benchLegend").innerHTML = leg + '<span><i class="sq"></i>Baseline</span>';
+    const wins = cg.filter((v, i) => v > d0[i]).length;
+    const gaps = cg.map((v, i) => v - d0[i]).sort((a, b) => a - b);
+    const med = gaps.length % 2 ? gaps[(gaps.length - 1) / 2] : (gaps[gaps.length / 2 - 1] + gaps[gaps.length / 2]) / 2;
+    $("#benchCaption").innerHTML = dim
+      ? "<b>On the 100 most-changed genes, CellGemma scores " + fmt(R.cellgemma_top100_deg_pearson) + " and the baseline " + fmt(R.delta_0_top100_deg_pearson) + ".</b> This score uses the average prediction across cells, so per-cell dots are dimmed."
+      : "<b>CellGemma beats the baseline on " + wins + " of " + cells.length + " cells (" + dec + " decoder); median per-cell gap " + fmt(med, 3) + ".</b> Each mark is one cell; brackets are cell-level 95% intervals; the dashed line joins the selected cell's two scores. Click any mark to select that cell.";
   }
 
   /* ---------------- Panel 3: Top-100 DEG scatter ---------------- */
-  const LABEL_GENES = { oscc: ["S100A2", "KRT17", "KRT14", "SLPI", "KRT19", "CDH1"], perio: ["S100A8", "SOD2", "HLA-DRA", "CD74", "FCER1G"] };
   function boxOverlap(a, b, pad) { return !(a.x + a.w + pad <= b.x || b.x + b.w + pad <= a.x || a.y + a.h + pad <= b.y || b.y + b.h + pad <= a.y); }
   function renderScatter() {
     const svg = $("#scatterSvg"); clear(svg);
     const key = resKey(), R = RESULTS[key], pts = PAYLOAD.scatter_top100[key];
-    const W = 920, H = 380, padL = 74, padR = 24, padT = 48, padB = 56;
+    const N = NARROW;
+    const W = N ? 400 : 920, H = N ? 420 : 360, padL = N ? 66 : 72, padR = N ? 12 : 24, padT = 48, padB = 50;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.classList.toggle("nar", N);
     const px0 = padL, px1 = W - padR, py0 = padT, py1 = H - padB;
     const xsV = pts.map((p) => p.true), ysV = pts.map((p) => p.cg).concat(state.showD0 ? pts.map((p) => p.d0) : []);
     const xr = [Math.min(0, ...xsV), Math.max(0, ...xsV)], yr = [Math.min(0, ...ysV), Math.max(0, ...ysV)];
-    const xp = (xr[1] - xr[0]) * 0.08 || 0.1, yp = (yr[1] - yr[0]) * 0.12 || 0.01;
+    const xp = (xr[1] - xr[0]) * 0.08 || 0.1, yp = (yr[1] - yr[0]) * 0.14 || 0.01;
     const xd = [xr[0] - xp, xr[1] + xp], yd = [yr[0] - yp, yr[1] + yp];
     const X = (v) => px0 + (v - xd[0]) / (xd[1] - xd[0]) * (px1 - px0);
     const Y = (v) => py1 - (v - yd[0]) / (yd[1] - yd[0]) * (py1 - py0);
     const x0 = X(0), y0 = Y(0);
-    // quadrant shading
-    const quads = [
-      { x: x0, y: py0, w: px1 - x0, h: y0 - py0, conc: true },
-      { x: px0, y: y0, w: x0 - px0, h: py1 - y0, conc: true },
-      { x: px0, y: py0, w: x0 - px0, h: y0 - py0, conc: false },
-      { x: x0, y: y0, w: px1 - x0, h: py1 - y0, conc: false }
-    ];
-    quads.forEach((q) => { if (q.w > 0 && q.h > 0) el("rect", { x: q.x, y: q.y, width: q.w, height: q.h, fill: q.conc ? "var(--up-tint)" : "var(--down-tint)", opacity: 0.55 }, svg); });
-    const tx = ticks(xd[0], xd[1], 8), ty = ticks(yd[0], yd[1], 5);
+    // Shade the two quadrants where predicted and true change share a sign.
+    [{ x: x0, y: py0, w: px1 - x0, h: y0 - py0 }, { x: px0, y: y0, w: x0 - px0, h: py1 - y0 }].forEach((q) => {
+      if (q.w > 0 && q.h > 0) el("rect", { x: q.x, y: q.y, width: q.w, height: q.h, fill: "var(--surface-2)", opacity: 0.85 }, svg);
+    });
+    const tx = ticks(xd[0], xd[1], N ? 5 : 8), ty = ticks(yd[0], yd[1], 5);
     const gG = el("g", { class: "grid" }, svg);
     tx.vals.forEach((v) => el("line", { x1: X(v), y1: py0, x2: X(v), y2: py1 }, gG));
     ty.vals.forEach((v) => el("line", { x1: px0, y1: Y(v), x2: px1, y2: Y(v) }, gG));
     const ax = el("g", { class: "ax" }, svg);
     el("line", { x1: px0, y1: py1, x2: px1, y2: py1 }, ax);
     el("line", { x1: px0, y1: py0, x2: px0, y2: py1 }, ax);
-    const dx = Math.max(0, -Math.floor(Math.log10(tx.step))), dy = Math.max(0, -Math.floor(Math.log10(ty.step)) + (ty.step * Math.pow(10, Math.max(0, -Math.floor(Math.log10(ty.step)))) % 1 ? 1 : 0));
-    tx.vals.forEach((v) => { el("line", { x1: X(v), y1: py1, x2: X(v), y2: py1 + 5 }, ax); el("text", { x: X(v), y: py1 + 19, "text-anchor": "middle" }, ax, v === 0 ? "0" : (v > 0 ? "+" : "") + v.toFixed(dx)); });
-    ty.vals.forEach((v) => { el("line", { x1: px0 - 5, y1: Y(v), x2: px0, y2: Y(v) }, ax); el("text", { x: px0 - 9, y: Y(v) + 4, "text-anchor": "end" }, ax, v === 0 ? "0" : (v > 0 ? "+" : "") + v.toFixed(Math.min(3, dy))); });
+    const decs = (s) => Math.max(0, Math.ceil(-Math.log10(s) - 1e-9) + (Math.abs(s * Math.pow(10, Math.ceil(-Math.log10(s) - 1e-9)) - Math.round(s * Math.pow(10, Math.ceil(-Math.log10(s) - 1e-9)))) > 1e-6 ? 1 : 0));
+    const dx = decs(tx.step), dy = Math.min(3, decs(ty.step));
+    tx.vals.forEach((v) => { el("line", { x1: X(v), y1: py1, x2: X(v), y2: py1 + 5 }, ax); el("text", { x: X(v), y: py1 + 18, "text-anchor": "middle" }, ax, v === 0 ? "0" : (v > 0 ? "+" : "") + v.toFixed(dx)); });
+    ty.vals.forEach((v) => { el("line", { x1: px0 - 5, y1: Y(v), x2: px0, y2: Y(v) }, ax); el("text", { x: px0 - 8, y: Y(v) + 4, "text-anchor": "end" }, ax, v === 0 ? "0" : (v > 0 ? "+" : "") + v.toFixed(dy)); });
     el("line", { x1: x0, y1: py0, x2: x0, y2: py1, class: "zero" }, svg);
     el("line", { x1: px0, y1: y0, x2: px1, y2: y0, class: "zero" }, svg);
-    el("text", { x: (px0 + px1) / 2, y: H - 10, "text-anchor": "middle", class: "lbl-sub" }, svg, COHORTS[state.cohort].xLabel);
-    el("text", { x: 16, y: (py0 + py1) / 2, "text-anchor": "middle", class: "lbl-sub", transform: "rotate(-90 16 " + ((py0 + py1) / 2) + ")" }, svg, "Stage 2 decoded log-delta");
-    // OLS fit of decoded on true
+    el("text", { x: (px0 + px1) / 2, y: H - 8, "text-anchor": "middle", class: "lbl-sub" }, svg, N ? "True biopsy log-change" : COHORTS[state.cohort].xLabel);
+    el("text", { x: 12, y: (py0 + py1) / 2, "text-anchor": "middle", class: "lbl-sub", transform: "rotate(-90 12 " + ((py0 + py1) / 2) + ")" }, svg, "Predicted log-change");
     const n = pts.length, mx = xsV.reduce((a, b) => a + b, 0) / n, my = pts.reduce((a, p) => a + p.cg, 0) / n;
     let sxy = 0, sxx = 0; pts.forEach((p) => { sxy += (p.true - mx) * (p.cg - my); sxx += (p.true - mx) * (p.true - mx); });
     const slope = sxx ? sxy / sxx : 0, icpt = my - slope * mx;
-    el("line", { x1: X(xd[0]), y1: Y(icpt + slope * xd[0]), x2: X(xd[1]), y2: Y(icpt + slope * xd[1]), stroke: "var(--accent)", "stroke-width": 1.6, "stroke-dasharray": "6 4" }, svg);
-    // header readout inside plot margin
+    el("line", { x1: X(xd[0]), y1: Y(icpt + slope * xd[0]), x2: X(xd[1]), y2: Y(icpt + slope * xd[1]), stroke: "var(--ink-2)", "stroke-width": 1.4, "stroke-dasharray": "6 4" }, svg);
     const conc = pts.filter((p) => (p.true > 0 && p.cg > 0) || (p.true < 0 && p.cg < 0)).length;
-    el("text", { x: px0, y: 22, class: "lbl-sub" }, svg, "benchmark top-100 r: CellGemma " + fmt(R.cellgemma_top100_deg_pearson) + " | Delta_0 " + fmt(R.delta_0_top100_deg_pearson) + " | OLS slope " + slope.toFixed(4) + " | sign agreement " + conc + "/" + n);
-    // quadrant labels (corners), registered as obstacles
+    el("text", { x: px0, y: 22, class: "lbl-sub" }, svg, N ? "same sign " + conc + " / " + n + " | slope " + slope.toFixed(4)
+      : "top-100 r: CellGemma " + fmt(R.cellgemma_top100_deg_pearson) + " | baseline " + fmt(R.delta_0_top100_deg_pearson) + " | least-squares slope " + slope.toFixed(4) + " | same sign " + conc + " / " + n);
     const obstacles = [];
     const qCount = (fx, fy) => pts.filter((p) => fx(p.true) && fy(p.cg)).length;
     const qlabels = [
-      { t: "+/+ concordant up (" + qCount((v) => v > 0, (v) => v > 0) + ")", x: px1 - 8, y: py0 + 16, a: "end", c: "var(--up)" },
-      { t: "-/- concordant down (" + qCount((v) => v < 0, (v) => v < 0) + ")", x: px0 + 8, y: py1 - 9, a: "start", c: "var(--up)" },
-      { t: "discordant (" + qCount((v) => v < 0, (v) => v > 0) + ")", x: px0 + 8, y: py0 + 16, a: "start", c: "var(--down)" },
-      { t: "discordant (" + qCount((v) => v > 0, (v) => v < 0) + ")", x: px1 - 8, y: py1 - 9, a: "end", c: "var(--down)" }
+      { t: (N ? "" : "both up, agree ") + "(" + qCount((v) => v > 0, (v) => v > 0) + ")", x: px1 - 8, y: py0 + 16, a: "end", c: "var(--ink)" },
+      { t: (N ? "" : "both down, agree ") + "(" + qCount((v) => v < 0, (v) => v < 0) + ")", x: px0 + 8, y: py1 - 10, a: "start", c: "var(--ink)" },
+      { t: (N ? "" : "disagree ") + "(" + qCount((v) => v < 0, (v) => v > 0) + ")", x: px0 + 8, y: py0 + 16, a: "start", c: "var(--muted)" },
+      { t: (N ? "" : "disagree ") + "(" + qCount((v) => v > 0, (v) => v < 0) + ")", x: px1 - 8, y: py1 - 10, a: "end", c: "var(--muted)" }
     ];
     qlabels.forEach((q) => {
       const t = el("text", { x: q.x, y: q.y, "text-anchor": q.a, class: "quad-lbl", fill: q.c }, svg, q.t);
-      const b = t.getBBox(); obstacles.push({ x: b.x, y: b.y, w: b.width, h: b.height });
+      const b = t.getBBox(); obstacles.push({ x: b.x - 4, y: b.y - 4, w: b.width + 8, h: b.height + 8 });
     });
-    // points
     const gp = el("g", {}, svg);
-    if (state.showD0) pts.forEach((p) => el("rect", { x: X(p.true) - 3.2, y: Y(p.d0) - 3.2, width: 6.4, height: 6.4, rx: 1, fill: "none", stroke: "var(--slate)", "stroke-width": 1.3 }, gp));
-    const labelSet = new Set(LABEL_GENES[state.cohort].filter((g) => pts.some((p) => p.g === g)));
+    if (state.showD0) pts.forEach((p) => el("rect", { x: X(p.true) - 3, y: Y(p.d0) - 3, width: 6, height: 6, rx: 1, fill: "none", stroke: "var(--slate)", "stroke-width": 1.2 }, gp));
+    // Auto-label the genes farthest from the origin in scaled units, plus the selected gene.
+    const sx = (xd[1] - xd[0]) || 1, sy = (yd[1] - yd[0]) || 1;
+    const labelSet = new Set(pts.slice().sort((a, b) => Math.hypot(b.true / sx, b.cg / sy) - Math.hypot(a.true / sx, a.cg / sy)).slice(0, N ? 5 : 8).map((p) => p.g));
     if (state.gene && pts.some((p) => p.g === state.gene)) labelSet.add(state.gene);
-    pts.slice().sort((a, b) => Math.abs(b.true) - Math.abs(a.true)).slice(0, 2).forEach((p) => labelSet.add(p.g));
     pts.forEach((p) => {
-      const isL = labelSet.has(p.g), sel = p.g === state.gene;
-      const cc = el("circle", { cx: X(p.true), cy: Y(p.cg), r: isL ? 5 : 3.6, fill: (p.true > 0) === (p.cg > 0) ? "var(--up)" : "var(--down)", "fill-opacity": isL ? 1 : 0.7, stroke: sel ? "var(--ink)" : "var(--panel)", "stroke-width": sel ? 2 : 1, class: "dot" }, gp);
-      cc.addEventListener("mousemove", (e) => showTip(e, "<b>" + p.g + "</b><br>true " + fmt(p.true) + "<br>CellGemma " + fmt(p.cg) + "<br>Delta_0 " + fmt(p.d0) + "<br>" + ((p.true > 0) === (p.cg > 0) ? "sign concordant" : "sign discordant")));
+      const isL = labelSet.has(p.g), sel = p.g === state.gene, same = (p.true > 0) === (p.cg > 0);
+      const cc = el("circle", { cx: X(p.true), cy: Y(p.cg), r: isL ? 4.6 : 3.2,
+        fill: same ? "var(--model)" : "var(--panel)", "fill-opacity": same ? (isL ? 1 : 0.55) : 1,
+        stroke: sel ? "var(--warn)" : "var(--model)", "stroke-width": sel ? 2.4 : (same ? 0 : 1.3), class: "dot" }, gp);
+      cc.addEventListener("mousemove", (e) => showTip(e, "<b>" + p.g + "</b><br>true " + fmt(p.true) + "<br>CellGemma " + fmt(p.cg) + "<br>baseline " + fmt(p.d0) + "<br>" + (same ? "same sign" : "opposite sign")));
       cc.addEventListener("mouseleave", hideTip);
       cc.addEventListener("click", () => { state.gene = p.g; renderMap(); renderInspector(); renderScatter(); });
     });
-    // labels with collision avoidance and leader lines
-    const placed = obstacles.slice();
-    const cands = [[12, -12], [12, 16], [-12, -12], [-12, 16], [22, -26], [-22, -26], [22, 30], [-22, 30], [34, 2], [-34, 2], [0, -30], [0, 34]];
+    // Labels avoid every dot as well as each other and the quadrant labels.
+    const placed = obstacles.concat(pts.map((p) => ({ x: X(p.true) - 4.5, y: Y(p.cg) - 4.5, w: 9, h: 9 })));
+    const cands = [];
+    [[10, 12], [22, 26], [36, 40], [52, 56], [70, 74]].forEach(([dx, dy]) =>
+      [[dx, -dy + 4], [dx, dy], [-dx, -dy + 4], [-dx, dy], [dx + 6, 4], [-dx - 6, 4], [0, -dy - 2], [0, dy + 8]].forEach((c) => cands.push(c)));
     const gl = el("g", {}, svg);
     Array.from(labelSet).forEach((g) => {
       const p = pts.find((q) => q.g === g); if (!p) return;
@@ -1081,7 +1327,7 @@ const META = {{META_JSON}};
         const t = el("text", { x: cx + ox, y: cy + oy, "text-anchor": ox > 0 ? "start" : ox < 0 ? "end" : "middle", class: "gene-lbl" }, gl, g);
         const b = t.getBBox(), box = { x: b.x, y: b.y, w: b.width, h: b.height };
         const inside = box.x >= px0 + 2 && box.x + box.w <= px1 - 2 && box.y >= py0 + 2 && box.y + box.h <= py1 - 2;
-        const hit = placed.some((o) => boxOverlap(o, box, 2));
+        const hit = placed.some((o) => boxOverlap(o, box, 1));
         if (inside && !hit) { best = { t: t, box: box, ox: ox, oy: oy }; break; }
         gl.removeChild(t);
       }
@@ -1091,12 +1337,14 @@ const META = {{META_JSON}};
       const ly = best.oy < 0 ? best.box.y + best.box.h : best.box.y;
       gl.insertBefore(el("line", { x1: cx, y1: cy, x2: lx, y2: ly, class: "leader" }), best.t);
     });
-    $("#scatterCaption").textContent = "The 100 genes with the largest true shift in " + COHORTS[state.cohort].name + ". X and Y use independent scales: decoded values span " +
-      Math.min(...pts.map((p) => p.cg)).toFixed(3) + " to " + Math.max(...pts.map((p) => p.cg)).toFixed(3) + " while the biopsy spans " + Math.min(...xsV).toFixed(2) + " to " + Math.max(...xsV).toFixed(2) + ". Dashed line: OLS fit.";
+    const ratio = Math.max(...xsV.map(Math.abs)) / Math.max(...pts.map((p) => Math.abs(p.cg)));
+    $("#scatterCaption").innerHTML = "<b>" + conc + " of " + n + " genes move the same way in the prediction and the biopsy, but predicted changes are about " + ratio.toFixed(0) + "x smaller.</b> " +
+      "Axes use separate scales. Filled dot: same sign; open dot: opposite sign; shaded quadrants: agreement; dashed line: least-squares fit. Click a dot to inspect the gene.";
   }
 
   function renderWorkbench() {
     if (state.view !== "workbench") return;
+    if (!state.gene) state.gene = defaultGene(cur());
     renderRail(); renderMap(); renderInspector(); renderBench(); renderScatter();
   }
 
@@ -1144,6 +1392,15 @@ const META = {{META_JSON}};
       });
     });
     el("text", { x: 14, y: (py0 + py1) / 2, "text-anchor": "middle", class: "lbl-sub", transform: "rotate(-90 14 " + ((py0 + py1) / 2) + ")" }, svg, "Per-cell Pearson r");
+    $("#donorLegend").innerHTML = DONORS.map((d, i) => '<span><i style="background:var(' + DONOR_VAR[i] + ')"></i>' + d + "</span>").join("") +
+      '<span><i class="sq"></i>Baseline</span>';
+    const parts = facets.map((f) => {
+      const rows = PAYLOAD.donor_breakdown[f];
+      const ahead = rows.filter((d) => d.cg_mean > d.d0_mean).length;
+      return f.split("/")[1] + ": CellGemma ahead in " + ahead + " of " + rows.length + " donors";
+    });
+    $("#donorCaption").innerHTML = "<b>" + parts.join("; ") + ".</b> Left of each pair: CellGemma (dots in donor colour); right: baseline (open squares). Bars: donor mean plus or minus 1 SD over 20 cells. These are the " +
+      DONORS.length + " healthy input donors; the periodontitis target comes from " + DERIVED.perio_target_donors.length + " other donors.";
   }
   function renderAmp() {
     const svg = $("#ampSvg"); clear(svg);
@@ -1156,7 +1413,7 @@ const META = {{META_JSON}};
     const ax = el("g", { class: "ax" }, svg);
     el("line", { x1: L, y1: axY, x2: Rr, y2: axY }, ax);
     [0.01, 0.1, 1, 10].forEach((v) => { el("line", { x1: X(v), y1: axY, x2: X(v), y2: axY + 5 }, ax); el("text", { x: X(v), y: axY + 19, "text-anchor": "middle" }, ax, String(v)); });
-    el("text", { x: (L + Rr) / 2, y: 322, "text-anchor": "middle", class: "lbl-sub" }, svg, "Peak |log-delta| over all genes (log scale)");
+    el("text", { x: (L + Rr) / 2, y: 322, "text-anchor": "middle", class: "lbl-sub" }, svg, "Largest |log-change| over all genes (log scale)");
     el("text", { x: 660, y: 22, "text-anchor": "end", class: "lbl-sub" }, svg, "peak | p99 ratio");
     keys.forEach((k, i) => {
       const A = PAYLOAD.amplitude[k], y = 46 + i * 60;
@@ -1164,7 +1421,7 @@ const META = {{META_JSON}};
       el("text", { x: 16, y: y + 8, class: "lbl" }, svg, (coh === "oscc_pemt" ? "OSCC" : "Perio") + " / " + dec);
       el("text", { x: 16, y: y + 25, class: "lbl-sub" }, svg, A.true_abs_max.toFixed(2) + " vs " + A.cg_abs_max.toFixed(3));
       el("rect", { x: L, y: y, width: X(A.true_abs_max) - L, height: 11, rx: 2, fill: "var(--warn)" }, svg);
-      el("rect", { x: L, y: y + 15, width: Math.max(2, X(A.cg_abs_max) - L), height: 11, rx: 2, fill: "var(--accent)" }, svg);
+      el("rect", { x: L, y: y + 15, width: Math.max(2, X(A.cg_abs_max) - L), height: 11, rx: 2, fill: "var(--model)" }, svg);
       el("text", { x: 660, y: y + 13, "text-anchor": "end", class: "lbl", fill: "var(--warn)" }, svg, DERIVED.peak_ratio[k].toFixed(1) + "x");
       el("text", { x: 660, y: y + 29, "text-anchor": "end", class: "lbl-sub" }, svg, DERIVED.p99_ratio[k].toFixed(1) + "x at p99");
     });
@@ -1178,7 +1435,14 @@ const META = {{META_JSON}};
     const g = b.dataset.gene;
     const inOscc = PAYLOAD.cells.oscc.some((c) => c.up.includes(g) || c.down.includes(g));
     const inPerio = PAYLOAD.cells.perio.some((c) => c.up.includes(g) || c.down.includes(g));
-    if (inPerio && !inOscc) state.cohort = "perio"; else if (inOscc && !inPerio) state.cohort = "oscc";
+    if (b.dataset.cohort) state.cohort = b.dataset.cohort;
+    else if (inPerio && !inOscc) state.cohort = "perio"; else if (inOscc && !inPerio) state.cohort = "oscc";
+    // Jump to a cell that actually calls this gene, so the inspector shows a real call.
+    const cells = PAYLOAD.cells[state.cohort];
+    if (!(cells[state.cell[state.cohort]].up.includes(g) || cells[state.cell[state.cohort]].down.includes(g))) {
+      const j = cells.findIndex((c) => c.up.includes(g) || c.down.includes(g));
+      if (j >= 0) state.cell[state.cohort] = j;
+    }
     state.gene = g;
     setView("workbench");
     $("#inspector").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1187,11 +1451,15 @@ const META = {{META_JSON}};
   /* ---------------- Boot ---------------- */
   if (qs.get("cell")) { const v = parseInt(qs.get("cell"), 10) - 1; if (v >= 0 && v < PAYLOAD.cells[state.cohort].length) state.cell[state.cohort] = v; }
   renderStage(state.stage);
+  renderStageList();
   renderKpis();
   setView(state.view);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.view === "workbench") renderScatter(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.view === "workbench") { renderBench(); renderScatter(); } });
   let rt = null;
-  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (state.view === "workbench") renderScatter(); }, 150); });
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { NARROW = innerWidth < 620; if (state.view === "workbench") { renderBench(); renderScatter(); } }, 150);
+  });
 })();
 </script>
 </body>

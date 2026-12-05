@@ -9,6 +9,7 @@ computes derived values and injects them.
 from __future__ import annotations
 
 import json
+import random
 import re
 from pathlib import Path
 from typing import Any
@@ -59,16 +60,38 @@ CSS_PALETTE = {
 # Derived, data-driven values
 # --------------------------------------------------------------------------------------
 
-LANDMARK_MARKERS = {
-    "oscc": [("MMP1", "up"), ("SERPINE2", "up"), ("CDH1", "down"), ("EPCAM", "down"),
-             ("DSP", "down"), ("KRT17", "down"), ("KRT19", "down")],
-    "perio": [("CXCL13", "up"), ("MZB1", "up"), ("HLA-A", "up"), ("HLA-B", "up"),
-              ("HLA-C", "up"), ("S100A8", "up"), ("S100A9", "up"), ("NFKBIA", "up")],
-}
+N_MARKERS = 8  # most frequently emitted landmark genes shown per cohort
 
 
 def _fmt_ratio(x: float) -> str:
     return f"{x:.1f}x" if x < 100 else f"{x:.0f}x"
+
+
+def _pct(a: int, b: int) -> str:
+    return f"{100.0 * a / b:.0f}%"
+
+
+def _bootstrap_ci(vals: list[float], n_boot: int = 1000, seed: int = 0) -> tuple[float, float]:
+    """Cell-level percentile bootstrap of the mean (deterministic seed, computed at build time)."""
+    rng = random.Random(seed)
+    n = len(vals)
+    means = sorted(sum(vals[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_boot))
+    return means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
+
+
+def _marker_rows(cells: list[dict[str, Any]], truth: dict[str, float]) -> list[dict[str, Any]]:
+    """Landmark genes ranked by how often CellGemma emits them, scored against the true biopsy sign."""
+    rows = []
+    for g, tv in truth.items():
+        n_up = sum(1 for c in cells if g in c["up"])
+        n_dn = sum(1 for c in cells if g in c["down"])
+        if n_up + n_dn == 0:
+            continue
+        conc = n_up if tv > 0 else n_dn if tv < 0 else 0
+        rows.append({"gene": g, "true": tv, "up": n_up, "down": n_dn, "emitted": n_up + n_dn,
+                     "concordant": conc, "of": len(cells)})
+    rows.sort(key=lambda r: (-r["emitted"], r["gene"]))
+    return rows[:N_MARKERS]
 
 
 def compute_derived(data: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
@@ -91,13 +114,25 @@ def compute_derived(data: dict[str, Any], payload: dict[str, Any]) -> dict[str, 
     headline_amp_key = "oscc_pemt/tahoe"
 
     cells = payload["cells"]
-    recurrence: dict[str, list[dict[str, Any]]] = {}
-    for cohort, markers in LANDMARK_MARKERS.items():
-        rows = []
-        for gene, direction in markers:
-            n = sum(1 for c in cells[cohort] if gene in c[direction])
-            rows.append({"gene": gene, "dir": direction, "n": n, "of": len(cells[cohort])})
-        recurrence[cohort] = rows
+    recurrence = {cohort: _marker_rows(cells[cohort], payload["truth"][cohort]) for cohort in ("oscc", "perio")}
+    conc = payload["concordance"]
+    cohort_of = {"oscc_pemt": "oscc", "periodontitis_immune": "perio"}
+    cell_wins: dict[str, int] = {}
+    d0_ci: dict[str, list[float]] = {}
+    for k, *_ in SETUPS:
+        coh, dec = k.split("/")
+        rr = [c["r_by_dec"][dec] for c in cells[cohort_of[coh]]]
+        cell_wins[k] = sum(1 for r in rr if r["cg"] > r["d0"])
+        d0_ci[k] = [round(v, 4) for v in _bootstrap_ci([r["d0"] for r in rr])]
+    st = payload["structure"]
+    oscc_in = st["oscc"]["input_units"]
+    oscc_top_unit, oscc_top_n = max(oscc_in.items(), key=lambda kv: kv[1])
+    oscc_tg = st["oscc"]["target_units"]
+    oscc_tg_top_unit, oscc_tg_top_n = max(oscc_tg.items(), key=lambda kv: kv[1])
+    all_cell_r = [r["cg"] for coh in ("oscc", "perio") for c in cells[coh] for r in c["r_by_dec"].values()]
+    dong_rows = payload["donor_breakdown"]["periodontitis_immune/dong"]
+    dong_donor_wins = sum(1 for row in dong_rows
+                          if sum(row["cg_values"]) / len(row["cg_values"]) > sum(row["d0_values"]) / len(row["d0_values"]))
 
     cg_means = [res[k]["cellgemma_pearson_mean"] for k, *_ in SETUPS]
     n_genes = {amp[k]["n_genes"] for k in amp}
@@ -140,6 +175,32 @@ def compute_derived(data: dict[str, Any], payload: dict[str, Any]) -> dict[str, 
         "live_calls": data["api_stats"]["live_http_calls_made"],
         "gpu_watts": data["laptop_gpu_watts"],
         "recurrence": recurrence,
+        "cell_wins": cell_wins,
+        "parse_wins": cell_wins["periodontitis_immune/parse"],
+        "d0_ci": d0_ci,
+        "conc_oscc": _pct(conc["oscc"]["concordant"], conc["oscc"]["tokens"]),
+        "conc_perio": _pct(conc["perio"]["concordant"], conc["perio"]["tokens"]),
+        "conc_oscc_top": _pct(conc["oscc"]["top100_concordant"], conc["oscc"]["top100_tokens"]),
+        "conc_perio_top": _pct(conc["perio"]["top100_concordant"], conc["perio"]["top100_tokens"]),
+        "conc_oscc_n": f"{conc['oscc']['concordant']:,} of {conc['oscc']['tokens']:,}",
+        "conc_perio_n": f"{conc['perio']['concordant']:,} of {conc['perio']['tokens']:,}",
+        "perio_target_donors": sorted(st["perio"]["target_units"]),
+        "perio_in_t": st["perio"]["input_lineages"]["t_cell"],
+        "perio_in_my": st["perio"]["input_lineages"]["myeloid"],
+        "perio_tg_t": st["perio"]["target_lineages"]["t_cell"],
+        "perio_tg_my": st["perio"]["target_lineages"]["myeloid"],
+        "oscc_n_units": len(oscc_in),
+        "oscc_n_target_units": len(st["oscc"]["target_units"]),
+        "oscc_top_unit": oscc_top_unit,
+        "oscc_top_n": oscc_top_n,
+        "oscc_tg_top_unit": oscc_tg_top_unit,
+        "oscc_tg_top_n": oscc_tg_top_n,
+        "oscc_top_unit_tg_n": oscc_tg.get(oscc_top_unit, 0),
+        "n_oscc_target": sum(oscc_tg.values()),
+        "cell_r_min": f"{min(all_cell_r):.4f}",
+        "cell_r_max": f"{max(all_cell_r):.4f}",
+        "dong_donor_wins": dong_donor_wins,
+        "dir_conc_max": f"{max(res[k]['directional_concordance'] for k, *_ in SETUPS):.3f}",
     }
 
 
@@ -160,11 +221,11 @@ def schematic_svg(p: dict[str, str], d: dict[str, Any], *, x0: float = 0, y0: fl
     """Five-stage physical workflow. Geometry lives in a 1200 x 280 box translated by (x0, y0)."""
     out: list[str] = [f'<g transform="translate({x0},{y0})">']
     titles = [
-        ("Tissue", "Oral biopsy tissue", "OSCC front | perio pocket"),
-        ("Capture", "Droplet scRNA-seq", f"{d['n_genes']} genes per cell"),
-        ("Encode", "CellGemma E4B, Stage 1", "signed +UP / -DOWN tokens"),
-        ("Decode", "Stage 2 decoder", ".safetensors MLP, 4 atlases"),
-        ("Falsify", "Popperian gate", f"Delta_0 + {d['n_perm']}x permutation"),
+        ("Biopsy", "Oral tissue biopsy", "tumour front | periodontal pocket"),
+        ("Sequence", "Single-cell RNA sequencing", f"{d['n_genes']} genes per cell"),
+        ("Predict", "CellGemma lists genes", "expected UP or DOWN"),
+        ("Size", "Decoder estimates change", "4 decoders, lab-grown cells"),
+        ("Check", "Beats simple controls?", f"baseline + {d['n_perm']} shuffles"),
     ]
     for i, (short, cap1, cap2) in enumerate(titles):
         ox = 24 + i * 234
@@ -212,17 +273,17 @@ def _art_tissue(ox: float, p: dict[str, str], d: dict[str, Any]) -> str:
     s.append(f'<path d="{bm}" fill="none" stroke="{p["warn"]}" stroke-width="1.6" stroke-dasharray="4 3"/>')
     # Invading tumour nests breaching the basement membrane
     for (cx, cy, rx, ry) in [(60, 158, 17, 11), (96, 176, 12, 9), (38, 190, 10, 8), (82, 140, 9, 12)]:
-        s.append(f'<ellipse cx="{ox + cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{p["danger"]}" fill-opacity="0.78"/>')
-        s.append(f'<circle cx="{ox + cx - 3}" cy="{cy - 1}" r="2" fill="{p["panel"]}" fill-opacity="0.8"/>')
-        s.append(f'<circle cx="{ox + cx + 4}" cy="{cy + 2}" r="1.6" fill="{p["panel"]}" fill-opacity="0.8"/>')
+        s.append(f'<ellipse cx="{ox + cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{p["epi2"]}" stroke="{p["ink2"]}" stroke-width="1.2"/>')
+        s.append(f'<circle cx="{ox + cx - 3}" cy="{cy - 1}" r="2" fill="{p["ink2"]}" fill-opacity="0.7"/>')
+        s.append(f'<circle cx="{ox + cx + 4}" cy="{cy + 2}" r="1.6" fill="{p["ink2"]}" fill-opacity="0.7"/>')
     # Periodontal pocket: tooth root and inflamed gingiva (x 146..216)
     s.append(f'<path d="M{ox + 176} 52 L{ox + 216} 52 L{ox + 216} 220 L{ox + 194} 220 C{ox + 190} 180 {ox + 184} 120 {ox + 176} 52 Z" '
              f'fill="{p["tooth"]}" stroke="{p["toothline"]}" stroke-width="1.2"/>')
     s.append(f'<path d="M{ox + 146} 70 C{ox + 160} 70 {ox + 168} 84 {ox + 172} 100 L{ox + 180} 132 '
              f'C{ox + 170} 132 {ox + 166} 116 {ox + 164} 104 L{ox + 146} 104 Z" fill="{p["epi"]}"/>')
-    s.append(f'<path d="M{ox + 172} 100 L{ox + 180} 132" stroke="{p["danger"]}" stroke-width="1.4" stroke-dasharray="2 2"/>')
-    for (cx, cy, col) in [(152, 118, "accent2"), (160, 134, "accent"), (150, 150, "accent2"), (166, 152, "slate"),
-                          (156, 170, "accent"), (170, 176, "accent2"), (152, 192, "slate"), (166, 200, "accent2")]:
+    s.append(f'<path d="M{ox + 172} 100 L{ox + 180} 132" stroke="{p["warn"]}" stroke-width="1.4" stroke-dasharray="2 2"/>')
+    for (cx, cy, col) in [(152, 118, "ink2"), (160, 134, "slate"), (150, 150, "ink2"), (166, 152, "slate"),
+                          (156, 170, "ink2"), (170, 176, "slate"), (152, 192, "ink2"), (166, 200, "slate")]:
         s.append(f'<circle cx="{ox + cx}" cy="{cy}" r="3.4" fill="{p[col]}"/>')
     s.append("</g>")
     return "\n".join(s)
@@ -250,7 +311,17 @@ def _art_droplet(ox: float, p: dict[str, str], d: dict[str, Any]) -> str:
 
 def _art_transformer(ox: float, p: dict[str, str], d: dict[str, Any]) -> str:
     s: list[str] = []
-    pills = [("+MMP1", "accent2"), ("-CDH1", "danger"), ("+CXCL13", "accent2")]
+    # Example tokens: the landmark genes CellGemma most often emits in the biopsy's true direction.
+    cands = sorted((r for rows in d["recurrence"].values() for r in rows if r["concordant"] > 0),
+                   key=lambda r: (-r["concordant"], r["gene"]))
+    pills: list[tuple[str, str]] = []
+    used = 0.0
+    for r in cands:
+        label = ("+" if r["true"] > 0 else "-") + r["gene"]
+        w = len(label) * 6.4 + 22
+        if used + w <= 186 and len(pills) < 3:
+            pills.append((label, "accent2" if r["true"] > 0 else "danger"))
+            used += w
     x = ox + 22
     for label, col in pills:
         w = len(label) * 6.4 + 14
@@ -288,7 +359,8 @@ def _art_decoder(ox: float, p: dict[str, str], d: dict[str, Any]) -> str:
     # True amplitude contrast: decoded vs biopsy peak |log-delta| (OSCC, tahoe), same scale
     bw = 96.0
     dec_w = max(2.0, bw * float(d["amp_cg"]) / float(d["amp_true"]))
-    s.append(_t(ox + 14, 184, f"decoded {float(d['amp_cg']):.2f}", p, size=10.5, fill="ink2", mono=True))
+    s.append(_t(ox + 14, 167, "largest gene change (log units)", p, size=10, fill="muted", mono=True))
+    s.append(_t(ox + 14, 184, f"predicted {float(d['amp_cg']):.2f}", p, size=10.5, fill="ink2", mono=True))
     s.append(f'<rect x="{ox + 106}" y="176" width="{dec_w:.1f}" height="9" rx="2" fill="{p["accent"]}"/>')
     s.append(_t(ox + 14, 204, f"biopsy {float(d['amp_true']):.2f}", p, size=10.5, fill="ink2", mono=True))
     s.append(f'<rect x="{ox + 106}" y="196" width="{bw:.0f}" height="9" rx="2" fill="{p["warn"]}"/>')
@@ -308,11 +380,13 @@ def _art_gate(ox: float, p: dict[str, str], d: dict[str, Any]) -> str:
     scale = 480.0
     cg = float(d["parse_cg"])
     d0 = float(d["parse_d0"])
-    s.append(_t(ox + 14, 154, f"CG {cg:.3f}", p, size=10.5, fill="ink2", mono=True))
-    s.append(f'<rect x="{ox + 86}" y="146" width="{cg * scale:.1f}" height="9" rx="2" fill="{p["accent"]}"/>')
-    s.append(_t(ox + 14, 174, f"D0 {d0:.3f}", p, size=10.5, fill="ink2", mono=True))
+    s.append(_t(ox + 14, 154, "CellGemma", p, size=10.5, fill="ink2", mono=True))
+    s.append(f'<rect x="{ox + 86}" y="146" width="{cg * scale:.1f}" height="9" rx="2" fill="{p["ink"]}"/>')
+    s.append(_t(ox + 92 + cg * scale, 154, f"{cg:.3f}", p, size=10.5, fill="ink2", mono=True))
+    s.append(_t(ox + 14, 174, "Baseline", p, size=10.5, fill="ink2", mono=True))
     s.append(f'<rect x="{ox + 86}" y="166" width="{d0 * scale:.1f}" height="9" rx="2" fill="{p["slate"]}"/>')
-    s.append(_t(ox + 14, 202, "Delta_0 wins on parse", p, size=10.5, weight=600, fill="danger", mono=True))
+    s.append(_t(ox + 92 + d0 * scale, 174, f"{d0:.3f}", p, size=10.5, fill="ink2", mono=True))
+    s.append(_t(ox + 14, 202, "parse: baseline wins", p, size=10.5, weight=600, fill="danger", mono=True))
     return "\n".join(s)
 
 
@@ -339,16 +413,16 @@ def build_hero_svg(data: dict[str, Any], d: dict[str, Any], theme: str) -> str:
     out.append(f'<rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="14" fill="{p["panel"]}" stroke="{p["line"]}"/>')
     out.append(_t(48, 62, "ZERO-SHOT CLINICAL FALSIFICATION BENCHMARK", p, size=12, weight=600, fill="accent", mono=True))
     out.append(_t(48, 98, "OralCell-Perturb-Bench", p, size=32, weight=700))
-    out.append(_t(48, 126, "Can a single-cell foundation model predict how oral cancer and periodontitis cells shift? "
-                  "CellGemma E4B on primary human biopsies.", p, size=14.5, fill="ink2"))
+    out.append(_t(48, 126, "Can a single-cell AI model predict how oral cancer and gum-disease cells change? "
+                  "Research use only, not a diagnostic.", p, size=14.5, fill="ink2"))
     out.append(_t(w - 48, 62, "Dr. Roi Castrellon, DDS", p, size=12.5, weight=600, fill="ink2", anchor="end"))
     out.append(f'<line x1="48" y1="148" x2="{w - 48}" y2="148" stroke="{p["line"]}"/>')
     out.append(schematic_svg(p, d, x0=24, y0=156))
     kpis = [
-        ("Stage 1 gene-ranking signal", f"p = {d['perm_p']}", f"{d['perm_beaten']}/{d['n_perm']} permutations beaten, 4/4 setups", "accent"),
-        ("Stage 2 vs Delta_0 (parse)", f"{d['parse_cg']} vs {d['parse_d0']}", "Delta_0 wins: in vitro domain shift", "danger"),
-        ("Amplitude compression (OSCC tahoe)", d["amp_ratio"], f"peak {d['amp_true']} biopsy vs {d['amp_cg']} decoded", "warn"),
-        ("Evaluated human cohort", f"{d['n_cells']} cells", f"{d['tokens']} cached tokens, {d['gpu_watts']} W local GPU", "ink"),
+        ("Gene placement vs random", f"p = {d['perm_p']}", f"beat {d['perm_beaten']}/{d['n_perm']} shuffles in 4/4 setups", "ink"),
+        ("CellGemma vs baseline (parse)", f"{d['parse_cg']} vs {d['parse_d0']}", f"baseline wins; model ahead on {d['parse_wins']}/{d['n_perio']} cells", "ink"),
+        ("Effect size shrinkage", f"{d['amp_peak_min']} to {d['amp_peak_max']}", f"OSCC tahoe: {d['amp_true']} biopsy vs {d['amp_cg']}", "warn"),
+        ("Token direction vs biopsy", f"{d['conc_oscc']} | {d['conc_perio']}", "OSCC | perio; 50% is a coin flip", "ink"),
     ]
     for i, (lab, val, sub, col) in enumerate(kpis):
         x = 48 + i * 292
@@ -367,14 +441,14 @@ def build_fig1_svg(data: dict[str, Any], d: dict[str, Any], theme: str) -> str:
     w, h = 1080, 430
     out = _svg_open(w, h, data["dataset_sha256"], "Figure 1. CellGemma E4B versus Delta_0 mean Pearson r", p)
     out.append(_t(40, 44, "Figure 1. CellGemma E4B versus Delta_0, mean per-cell Pearson r", p, size=18, weight=700))
-    out.append(_t(40, 68, f"Signed axis over all {d['n_genes']} genes. Whiskers: 95% bootstrap CI over cells. "
-                  f"Permutation null p = {d['perm_p']} in every setup.", p, size=12.5, fill="muted"))
+    out.append(_t(40, 68, f"0 = no match, 1 = perfect, over all {d['n_genes']} genes. Whiskers: cell-level 95% bootstrap CI "
+                  f"(cells are not independent donors). The model leads by at most {d['win_margin_max']}.", p, size=12.5, fill="muted"))
     # legend
     out.append(f'<circle cx="46" cy="92" r="6" fill="{p["accent"]}"/>')
-    out.append(_t(58, 96, "CellGemma E4B (mean, 95% CI)", p, size=12, fill="ink2"))
-    out.append(f'<rect x="268" y="86" width="12" height="12" rx="2" fill="none" stroke="{p["muted"]}" stroke-width="2"/>')
-    out.append(_t(288, 96, "Delta_0 (decoder mean shift, zero cell-specific change)", p, size=12, fill="ink2"))
-    pl, pr = 260, 800
+    out.append(_t(58, 96, "CellGemma E4B (mean, cell-level 95% CI)", p, size=12, fill="ink2"))
+    out.append(f'<rect x="330" y="86" width="12" height="12" rx="2" fill="none" stroke="{p["muted"]}" stroke-width="2"/>')
+    out.append(_t(350, 96, "Baseline Delta_0: the decoder's average training shift, no model input", p, size=12, fill="ink2"))
+    pl, pr = 250, 740
     zero = (pl + pr) / 2
     dom = 0.30
     sx = (pr - pl) / (2 * dom)
@@ -387,7 +461,8 @@ def build_fig1_svg(data: dict[str, Any], d: dict[str, Any], theme: str) -> str:
         out.append(_t(tx, bottom + 20, f"{tick:+.2f}" if tick else "0.00", p, size=11, fill="muted", mono=True, anchor="middle"))
     out.append(_t(zero, bottom + 42, "Pearson r between predicted and true biopsy log-expression delta", p, size=12, fill="muted", anchor="middle"))
     out.append(_t(pr + 30, top - 20, "CellGemma", p, size=11, weight=600, fill="accent", mono=True))
-    out.append(_t(pr + 136, top - 20, "Delta_0", p, size=11, weight=600, fill="muted", mono=True))
+    out.append(_t(pr + 126, top - 20, "Baseline", p, size=11, weight=600, fill="muted", mono=True))
+    out.append(_t(pr + 214, top - 20, "Cells won", p, size=11, weight=600, fill="muted", mono=True))
     for i, (key, cohort, short, dec) in enumerate(SETUPS):
         r = res[key]
         y = top + i * step + 14
@@ -403,9 +478,9 @@ def build_fig1_svg(data: dict[str, Any], d: dict[str, Any], theme: str) -> str:
         out.append(f'<circle cx="{zero + cg * sx:.1f}" cy="{y + 4}" r="6.5" fill="{p["accent"]}"/>')
         out.append(_t(pr + 30, y + 8, f"{cg:.4f}", p, size=12.5, weight=600, fill="accent", mono=True))
         win = r["beats_delta_0_pearson"]
-        out.append(_t(pr + 136, y + 8, f"{d0:.4f}", p, size=12.5, weight=600, fill="muted", mono=True))
-        out.append(_t(pr + 210, y + 8, "CG ahead" if win else "D0 ahead", p, size=11, weight=600,
-                      fill="accent" if win else "danger", mono=True))
+        out.append(_t(pr + 126, y + 8, f"{d0:.4f}", p, size=12.5, weight=600 if win else 700, fill="muted" if win else "ink", mono=True))
+        out.append(_t(pr + 214, y + 8, f"{d['cell_wins'][key]} / {r['n_cells']}", p, size=12.5, weight=600,
+                      fill="ink2" if win else "danger", mono=True))
     out.append("</svg>\n")
     return "\n".join(out)
 
@@ -414,9 +489,9 @@ def build_fig2_svg(data: dict[str, Any], d: dict[str, Any], theme: str) -> str:
     p = PALETTES[theme]
     w, h = 1248, 380
     out = _svg_open(w, h, data["dataset_sha256"], "Figure 2. Biopsy to falsification pipeline", p)
-    out.append(_t(40, 44, "Figure 2. From oral biopsy to Popperian falsification", p, size=18, weight=700))
-    out.append(_t(40, 68, "Stage 1 CellGemma E4B emits signed gene tokens; Stage 2 in vitro decoders turn them into a "
-                  f"{d['n_genes']}-gene log-expression delta; two nulls try to refute it.", p, size=12.5, fill="muted"))
+    out.append(_t(40, 44, "Figure 2. From oral biopsy to a falsification check", p, size=18, weight=700))
+    out.append(_t(40, 68, "Stage 1: CellGemma E4B lists genes it expects to rise or fall. Stage 2: a decoder trained on lab-grown cells turns "
+                  f"the list into a {d['n_genes']}-gene change. Two controls try to refute it.", p, size=12.5, fill="muted"))
     out.append(schematic_svg(p, d, x0=24, y0=84))
     out.append("</svg>\n")
     return "\n".join(out)
@@ -450,42 +525,60 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         "",
         "## The 15-second answer",
         "",
-        f"I asked whether `{data['exact_model_id']}` can predict how real human oral cells shift in disease, with no fine-tuning, "
-        f"on primary oral squamous cell carcinoma (`GSE103322`, p-EMT malignant cells) and severe periodontitis (`GSE164241`, `PTPRC+` gingival leukocytes). "
+        f"I tested whether `{data['exact_model_id']}`, with no fine-tuning, can predict how real human oral cells change in two diseases:",
+        "",
+        "- **Oral squamous cell carcinoma (OSCC, `GSE103322`).** The input is cancer cells in partial epithelial-to-mesenchymal transition "
+        "(p-EMT): the invasive-front cells linked to deeper invasion and lymph node spread.",
+        f"- **Severe periodontitis (`GSE164241`).** The input is {d['n_perio']} immune cells (`PTPRC+` leukocytes) from healthy gingiva of "
+        f"{len(d['perio_donors'])} donors, compared against periodontitis gingiva (alveolar bone loss) from {len(d['perio_target_donors'])} other donors.",
+        "",
         "The answer splits in two:",
         "",
-        f"1. **Stage 1 passes.** The gene tokens CellGemma emits are not random: they beat {d['perm_beaten']} of {d['n_perm']} gene-shuffle permutations "
-        f"(`p = {d['perm_p']}`) in {d['n_setups_pass_perm']} of 4 setups and recover recognisable oral biology.",
-        f"2. **Stage 2 fails as a quantitative predictor.** Decoded per-cell Pearson r stays between `{d['r_min']}` and `{d['r_max']}` (r squared at most `{d['r2_max']}`). "
-        f"On `parse`, the do-nothing `Delta_0` control (`{d['parse_d0']}`) beats CellGemma (`{d['parse_cg']}`); on the other three setups CellGemma leads by only "
-        f"`{d['win_margin_min']}` to `{d['win_margin_max']}`. Decoded amplitudes are compressed up to {d['amp_ratio']} versus the biopsy "
-        f"(peak `{d['amp_true']}` versus `{d['amp_cg']}`, OSCC `tahoe`).",
+        f"1. **Better than random, but weak.** Placing the predicted change on the genes CellGemma chose beat {d['perm_beaten']} of {d['n_perm']} "
+        f"placements on random expressed genes (`p = {d['perm_p']}`) in {d['n_setups_pass_perm']} of 4 setups (on `parse` the model's own change still lowers r, only less than random placements do). This shows that gene placement matters, "
+        f"not that the biology is right: CellGemma's UP and DOWN calls agree with the biopsy direction for only {d['conc_oscc']} (OSCC) and "
+        f"{d['conc_perio']} (periodontitis) of emitted genes, close to a coin flip.",
+        f"2. **Effect sizes fail.** Mean per-cell Pearson r stays between `{d['r_min']}` and `{d['r_max']}` across setups (single cells span `{d['cell_r_min']}` to `{d['cell_r_max']}`). On `parse` the baseline "
+        f"(`{d['parse_d0']}`) beats CellGemma (`{d['parse_cg']}`), which wins on only {d['parse_wins']} of {d['n_perio']} cells; on the other three setups "
+        f"CellGemma leads by only `{d['win_margin_min']}` to `{d['win_margin_max']}`. Predicted changes are {d['amp_peak_min']} to {d['amp_peak_max']} "
+        f"smaller than the biopsy at their peak ({d['amp_ratio']} on OSCC `tahoe`: `{d['amp_true']}` versus `{d['amp_cg']}`).",
         "",
-        "**Who is this for, and what input does it need?** Translational oral oncology and periodontal drug-discovery teams. "
-        f"The input is sequenced single-cell RNA (`scRNA-seq`, {d['n_genes']} genes per cell) from a biopsy or gingival tissue sample. "
-        "It is not a chairside camera, saliva strip, or diagnostic device.",
+        "**Required input.** Single-cell RNA sequencing of a tissue biopsy "
+        f"({d['n_genes']} genes per cell). Not a photo, saliva test, or radiograph. Research use only; not a diagnostic.",
         "",
-        "## Stage 1 biology recovered from cached tokens",
+        "**Who uses this, and what next.** Translational labs deciding whether single-cell AI models are ready to guide oral experiments. "
+        "Today, treat CellGemma's gene list as an unvalidated hypothesis list (its direction is often wrong) and do not use its predicted effect sizes.",
         "",
-        "Counts are cells whose exported signed tokens contain the marker in the stated direction.",
+        "## Does CellGemma's gene list point the right way?",
         "",
-        "| Cohort | Marker | Direction | Cells |",
-        "| :--- | :--- | :---: | ---: |",
+        "The landmark oral genes CellGemma emits most often, scored against the true biopsy change. "
+        "OSCC truth is non-p-EMT minus p-EMT cancer cells (the prompt asked the model to reverse p-EMT); periodontitis truth is "
+        "periodontitis minus healthy leukocytes. A cell counts as right when its token sign matches the sign of the true change.",
+        "",
+        "| Cohort | Gene | True change | Cells UP | Cells DOWN | Cells in the right direction |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: |",
     ]
-    names = {"oscc": "GSE103322 OSCC", "perio": "GSE164241 Periodontitis"}
+    names = {"oscc": "OSCC", "perio": "Periodontitis"}
     for cohort, rows in d["recurrence"].items():
         for row in rows:
-            sign = "+UP" if row["dir"] == "up" else "-DOWN"
-            lines.append(f"| {names[cohort]} | `{row['gene']}` | `{sign}` | {row['n']} / {row['of']} |")
-    lines += [""]
+            lines.append(f"| {names[cohort]} | `{row['gene']}` | `{row['true']:+.3f}` | {row['up']} | {row['down']} | "
+                         f"{row['concordant']} / {row['emitted']} |")
+    lines += [
+        "",
+        f"Across every emitted token (genes with zero true change excluded): OSCC {d['conc_oscc_n']} agree ({d['conc_oscc']}); "
+        f"periodontitis {d['conc_perio_n']} ({d['conc_perio']}).",
+        "",
+    ]
     lines += ["## Pipeline", ""]
     lines += _picture("fig2_stage1_stage2_architecture", "Five-stage pipeline from oral biopsy to falsification gate")
     lines += [
         "",
         "## Live benchmark results",
         "",
-        "| Cohort | Decoder | Cells | CellGemma r (95% CI) | Delta_0 r | Top-100 DEG r (CG / D0) | Donor-level r (mean, range) | Perm p |",
-        "| :--- | :--- | ---: | :---: | ---: | :---: | :---: | ---: |",
+        "Confidence intervals are cell-level bootstraps; cells from one donor are not independent, so they are narrower than donor-level intervals would be.",
+        "",
+        "| Cohort | Decoder | Cells | CellGemma r (cell-level 95% CI) | Baseline r (cell-level 95% CI) | Cells won | Top-100 DEG r (CG / baseline) | Donor-level r (mean, range) | Perm p |",
+        "| :--- | :--- | ---: | :---: | :---: | ---: | :---: | :---: | ---: |",
     ]
     for key, cohort, _short, dec in SETUPS:
         r = res[key]
@@ -493,31 +586,47 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         donor = (f"`{dl['donor_pearson_mean']:.4f}` (`{dl['donor_pearson_min']:.4f}` to `{dl['donor_pearson_max']:.4f}`, N = {dl['n_donors']})"
                  if dl else "not tracked")
         lo, hi = r["cellgemma_pearson_ci95"]
+        dlo, dhi = d["d0_ci"][key]
         lines.append(
             f"| {cohort} | `{dec}` | {r['n_cells']} | `{r['cellgemma_pearson_mean']:.4f}` (`{lo:.4f}` to `{hi:.4f}`) | "
-            f"`{r['delta_0_pearson_mean']:.4f}` | `{r['cellgemma_top100_deg_pearson']:.4f}` / `{r['delta_0_top100_deg_pearson']:.4f}` | "
+            f"`{r['delta_0_pearson_mean']:.4f}` (`{dlo:.4f}` to `{dhi:.4f}`) | {d['cell_wins'][key]} / {r['n_cells']} | "
+            f"`{r['cellgemma_top100_deg_pearson']:.4f}` / `{r['delta_0_top100_deg_pearson']:.4f}` | "
             f"{donor} | `{r['residual_perm_p_value']:.4f}` |"
         )
-    lines += [""]
+    lines += ["", f"On `dong`, CellGemma is ahead in {d['dong_donor_wins']} of 3 donors; cells from one donor are not independent.", ""]
     lines += _picture("fig1_cohort_vs_null", "CellGemma E4B versus Delta_0 with 95% confidence intervals")
     lines += [
         "",
         "## Glossary",
         "",
-        f"- **Pearson r:** agreement between the predicted and the true {d['n_genes']}-gene log-expression delta (1 is perfect, 0 is no linear agreement).",
-        "- **Delta_0:** the do-nothing control. It emits zero gene tokens, so the decoder returns only its average training shift. A model must beat it to justify its compute.",
-        f"- **Perm p:** CellGemma's gene names are shuffled {d['n_perm']} times; `p = (k + 1) / (n + 1)` where `k` counts shuffles that score at least as well.",
-        "- **sciplex, tahoe:** Stage 2 decoders trained on in vitro epithelial cancer drug screens (paired with OSCC).",
-        "- **dong, parse:** Stage 2 decoders trained on in vitro PBMC cytokine stimulation (paired with periodontitis).",
+        f"- **Pearson r:** agreement between the predicted and the true {d['n_genes']}-gene log-expression change (1 is perfect, 0 is no linear agreement).",
+        "- **Baseline (Delta_0):** emits zero gene tokens, so the decoder returns only its average training shift. It is not zero change. A model must beat it to justify its compute.",
+        f"- **Perm p:** one test per setup on the cell-averaged prediction. The statistic is the gain in Pearson r that CellGemma's own change adds on top of the baseline; "
+        f"the same values are shuffled onto random expressed genes {d['n_perm']} times, and `p = (k + 1) / (n + 1)` where `k` counts shuffles that gain at least as much. "
+        f"`p = {d['perm_p']}` means none did. On `parse` the observed gain is negative, so there it only shows the model's change hurts r less than shuffled values. "
+        "It tests Stage 1 and Stage 2 together, not the biology of the tokens alone.",
+        f"- **Dir. conc.:** share of all genes with a non-zero true change whose full predicted change (baseline plus tokens) has the matching sign; every setup is at or below {d['dir_conc_max']}. "
+        "A prediction of exactly zero counts as a miss, so 0.5 is not its chance level. It differs from the token-level direction figure above, which counts only emitted genes.",
+        "- **sciplex, tahoe:** decoders that learned from cancer cell lines treated with drugs in a dish (paired with OSCC).",
+        "- **dong, parse:** decoders that learned from blood immune cells stimulated with cytokines in a dish (paired with periodontitis).",
         "",
         "## Red-team audit and limitations",
         "",
-        f"1. **Donor pseudoreplication.** The {d['n_perio']} periodontitis input cells come from {len(d['perio_donors'])} healthy donors "
-        f"({', '.join(d['perio_donors'])}), 20 cells each. Cell-level bootstrap intervals understate donor-level variance; the studio plots every donor separately.",
-        "2. **Out-of-distribution domain shift.** All four decoders learned 24-hour in vitro perturbations, not chronic in vivo disease states. "
+        f"1. **Donor and tumour pseudoreplication.** The {d['n_perio']} periodontitis input cells come from {len(d['perio_donors'])} healthy donors "
+        f"({', '.join(d['perio_donors'])}), 20 cells each, and the target from {len(d['perio_target_donors'])} different periodontitis donors "
+        f"({', '.join(d['perio_target_donors'])}): N = {len(d['perio_donors']) + len(d['perio_target_donors'])} people. The {d['n_oscc']} OSCC input cells carry "
+        f"{d['oscc_n_units']} sample-name prefixes as labelled in GSE103322 (formats are mixed, such as HN25 and HNSCC25, so the true tumour count may be lower), "
+        f"and {d['oscc_top_unit']} alone supplies {d['oscc_top_n']}. On the target side {d['oscc_tg_top_unit']} supplies {d['oscc_tg_top_n']} of {d['n_oscc_target']} cells "
+        f"while {d['oscc_top_unit']} supplies only {d['oscc_top_unit_tg_n']}, so the OSCC truth also carries tumour-to-tumour differences. Cell-level intervals understate this variance; "
+        "the studio plots every periodontitis donor separately.",
+        f"2. **Wrong-direction tokens.** Only {d['conc_oscc']} (OSCC) and {d['conc_perio']} (periodontitis) of emitted UP / DOWN calls match the biopsy sign. "
+        f"On the 100 most-changed genes the split is {d['conc_oscc_top']} (OSCC) and {d['conc_perio_top']} (periodontitis), the second below 50% (a token count; the same gene repeats across cells, so this is not an independent N). "
+        "The permutation test is sign-aware, but it only asks whether the model beats shuffled copies of its own values, so it can pass while about half of all calls point the wrong way.",
+        "3. **Out-of-distribution domain shift.** All four decoders learned short in vitro perturbations, not chronic in vivo disease states. "
         f"Peak amplitude compression spans {d['amp_peak_min']} to {d['amp_peak_max']} across setups ({d['amp_p99_min']} to {d['amp_p99_max']} at the 99th percentile).",
-        "3. **Compositional confounding.** The periodontitis target delta compares unpaired healthy and diseased leukocyte pools, so it mixes cell-type proportion shifts with cell-intrinsic change.",
-        f"4. **Correlation dilution and token horizon.** Correlations run over all {d['n_genes']} genes, and `max_completion_tokens = {data['max_completion_tokens']}` caps Stage 1 at roughly 128 signed tokens per cell.",
+        "4. **Compositional confounding.** The periodontitis target compares unpaired healthy and diseased leukocyte pools. T cells make up "
+        f"{d['perio_in_t']} of {d['n_perio']} input cells but {d['perio_tg_t']} of {d['n_perio']} target cells, so the target mixes cell-type proportion shifts with cell-intrinsic change.",
+        f"5. **Correlation dilution and token horizon.** Correlations run over all {d['n_genes']} genes, and `max_completion_tokens = {data['max_completion_tokens']}` caps Stage 1 at roughly 128 signed tokens per cell.",
         "",
         "## Reproduce",
         "",
@@ -548,26 +657,45 @@ def _stats_rows(data: dict[str, Any], d: dict[str, Any]) -> str:
         lo, hi = r["cellgemma_pearson_ci95"]
         margin = r["cellgemma_pearson_mean"] - r["delta_0_pearson_mean"]
         dl = r.get("donor_level")
-        donor = f"{dl['donor_pearson_min']:.4f} to {dl['donor_pearson_max']:.4f}" if dl else "not tracked"
+        donor = f"{dl['donor_pearson_min']:.4f}<span class=\"ci\">to {dl['donor_pearson_max']:.4f}</span>" if dl else "not tracked"
         win = r["beats_delta_0_pearson"]
+        dlo, dhi = d["d0_ci"][key]
         rows.append(
             "<tr>"
             f'<th scope="row"><span class="cell-cohort">{short}</span><span class="cell-dec">{dec}</span></th>'
-            f'<td class="num">{r["n_cells"]}</td>'
-            f'<td class="num strong">{r["cellgemma_pearson_mean"]:.4f}</td>'
-            f'<td class="num muted">{lo:.4f} to {hi:.4f}</td>'
-            f'<td class="num">{r["delta_0_pearson_mean"]:.4f}</td>'
-            f'<td class="num {"pos" if win else "neg"}">{margin:+.4f}</td>'
-            f'<td class="num">{r["cellgemma_spearman_mean"]:.4f} / {r["delta_0_spearman_mean"]:.4f}</td>'
-            f'<td class="num">{r["cellgemma_top100_deg_pearson"]:.4f} / {r["delta_0_top100_deg_pearson"]:.4f}</td>'
+            f'<td class="num strong">{r["cellgemma_pearson_mean"]:.4f}<span class="ci">{lo:.4f} to {hi:.4f}</span></td>'
+            f'<td class="num">{r["delta_0_pearson_mean"]:.4f}<span class="ci">{dlo:.4f} to {dhi:.4f}</span></td>'
+            f'<td class="num {"" if win else "neg"}">{margin:+.4f}</td>'
+            f'<td class="num {"" if win else "neg"}">{d["cell_wins"][key]} / {r["n_cells"]}</td>'
+            f'<td class="num">{r["cellgemma_spearman_mean"]:.4f}<span class="ci">{r["delta_0_spearman_mean"]:.4f}</span></td>'
+            f'<td class="num">{r["cellgemma_top100_deg_pearson"]:.4f}<span class="ci">{r["delta_0_top100_deg_pearson"]:.4f}</span></td>'
             f'<td class="num">{r["directional_concordance"]:.3f}</td>'
             f'<td class="num">{r["mae"]:.4f}</td>'
             f'<td class="num">{donor}</td>'
             f'<td class="num">{r["residual_perm_p_value"]:.4f}</td>'
-            f'<td><span class="verdict {"pass" if win else "fail"}">{"CellGemma ahead" if win else "Delta_0 ahead"}</span></td>'
+            f'<td><span class="verdict {"pass" if win else "fail"}">{"CellGemma ahead" if win else "Baseline ahead"}</span></td>'
             "</tr>"
         )
     return "\n".join(rows)
+
+
+def _marker_rows_html(d: dict[str, Any]) -> str:
+    names = {"oscc": "OSCC", "perio": "Perio"}
+    out = []
+    for cohort, rows in d["recurrence"].items():
+        for row in rows:
+            share = row["concordant"] / row["emitted"]
+            out.append(
+                "<tr>"
+                f'<th scope="row"><span class="cell-cohort">{names[cohort]}</span></th>'
+                f'<td><button class="gene-link" data-gene="{row["gene"]}" data-cohort="{cohort}">{row["gene"]}</button></td>'
+                f'<td class="num">{row["true"]:+.3f}</td>'
+                f'<td class="num">{row["up"]}</td><td class="num">{row["down"]}</td>'
+                f'<td class="num {"" if share >= 0.5 else "neg"}">{row["concordant"]} / {row["emitted"]}</td>'
+                f'<td><span class="bar-track"><span class="bar-fill" style="width:{share * 100:.0f}%"></span></span></td>'
+                "</tr>"
+            )
+    return "\n".join(out)
 
 
 def _ot_rows(payload: dict[str, Any]) -> str:
@@ -585,7 +713,7 @@ def _json_for_script(obj: Any) -> str:
 def build_html(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any]) -> str:
     tpl = TEMPLATE_PATH.read_text(encoding="utf-8")
     res = data["results"]
-    ot_source = payload["opentargets"][0].get("source", "OpenTargets")
+    ot_source = payload["opentargets"][0].get("source", "curated")
     repl = {
         "SCHEMATIC_SVG": schematic_svg(CSS_PALETTE, d, interactive=True),
         "STATS_ROWS": _stats_rows(data, d),
@@ -611,6 +739,10 @@ def build_html(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any])
             repl.setdefault(f"D_{k.upper()}", str(v))
     repl["D_PERIO_DONORS"] = ", ".join(d["perio_donors"])
     repl["D_N_PERIO_DONORS"] = str(len(d["perio_donors"]))
+    repl["D_PERIO_TARGET_DONORS"] = ", ".join(d["perio_target_donors"])
+    repl["D_N_PERIO_TARGET_DONORS"] = str(len(d["perio_target_donors"]))
+    repl["D_N_PEOPLE"] = str(len(d["perio_donors"]) + len(d["perio_target_donors"]))
+    repl["MARKER_ROWS"] = _marker_rows_html(d)
 
     def sub(m: re.Match[str]) -> str:
         key = m.group(1)

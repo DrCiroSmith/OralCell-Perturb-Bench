@@ -5,7 +5,7 @@
 <rect x="12" y="12" width="1224" height="536" rx="14" fill="#111A2E" stroke="#24324D"/>
 <text x="48.0" y="62.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#14B8A6" text-anchor="start">ZERO-SHOT CLINICAL FALSIFICATION BENCHMARK</text>
 <text x="48.0" y="98.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="32" font-weight="700" fill="#E8EDF5" text-anchor="start">OralCell-Perturb-Bench</text>
-<text x="48.0" y="126.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14.5" font-weight="500" fill="#C3CCDA" text-anchor="start">Can a single-cell foundation model predict how oral cancer and periodontitis cells shift? CellGemma E4B on primary human biopsies.</text>
+<text x="48.0" y="126.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14.5" font-weight="500" fill="#C3CCDA" text-anchor="start">Can a single-cell AI model predict how oral cancer and gum-disease cells change? Research use only, not a diagnostic.</text>
 <text x="1200.0" y="62.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="end">Dr. Roi Castrellon, DDS</text>
 <line x1="48" y1="148" x2="1200" y2="148" stroke="#24324D"/>
 <g transform="translate(24,156)">
@@ -13,7 +13,7 @@
 <rect class="stage-hit" x="18" y="6" width="228" height="268" rx="14" fill="transparent"/>
 <circle cx="35" cy="30" r="11" fill="#14B8A6"/>
 <text x="35.0" y="34.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#04201D" text-anchor="middle">1</text>
-<text x="54.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Tissue</text>
+<text x="54.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Biopsy</text>
 <rect class="stage-panel" x="24" y="52" width="216" height="168" rx="10" fill="#16213A" stroke="#24324D"/>
 <clipPath id="clip-tissue-24"><rect x="24" y="52" width="216" height="168" rx="10"/></clipPath>
 <g clip-path="url(#clip-tissue-24)">
@@ -57,39 +57,39 @@
 <circle cx="146" cy="103" r="2.1" fill="#54424F"/>
 <circle cx="161" cy="103" r="2.1" fill="#54424F"/>
 <path d="M166 106 C152 106 150 134 138 134 C126 134 124 110 112 110 C100 110 96 140 84 140 C72 140 68 112 56 112 C44 112 40 130 24 130" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="4 3"/>
-<ellipse cx="84" cy="158" rx="17" ry="11" fill="#F43F5E" fill-opacity="0.78"/>
-<circle cx="81" cy="157" r="2" fill="#111A2E" fill-opacity="0.8"/>
-<circle cx="88" cy="160" r="1.6" fill="#111A2E" fill-opacity="0.8"/>
-<ellipse cx="120" cy="176" rx="12" ry="9" fill="#F43F5E" fill-opacity="0.78"/>
-<circle cx="117" cy="175" r="2" fill="#111A2E" fill-opacity="0.8"/>
-<circle cx="124" cy="178" r="1.6" fill="#111A2E" fill-opacity="0.8"/>
-<ellipse cx="62" cy="190" rx="10" ry="8" fill="#F43F5E" fill-opacity="0.78"/>
-<circle cx="59" cy="189" r="2" fill="#111A2E" fill-opacity="0.8"/>
-<circle cx="66" cy="192" r="1.6" fill="#111A2E" fill-opacity="0.8"/>
-<ellipse cx="106" cy="140" rx="9" ry="12" fill="#F43F5E" fill-opacity="0.78"/>
-<circle cx="103" cy="139" r="2" fill="#111A2E" fill-opacity="0.8"/>
-<circle cx="110" cy="142" r="1.6" fill="#111A2E" fill-opacity="0.8"/>
+<ellipse cx="84" cy="158" rx="17" ry="11" fill="#54424F" stroke="#C3CCDA" stroke-width="1.2"/>
+<circle cx="81" cy="157" r="2" fill="#C3CCDA" fill-opacity="0.7"/>
+<circle cx="88" cy="160" r="1.6" fill="#C3CCDA" fill-opacity="0.7"/>
+<ellipse cx="120" cy="176" rx="12" ry="9" fill="#54424F" stroke="#C3CCDA" stroke-width="1.2"/>
+<circle cx="117" cy="175" r="2" fill="#C3CCDA" fill-opacity="0.7"/>
+<circle cx="124" cy="178" r="1.6" fill="#C3CCDA" fill-opacity="0.7"/>
+<ellipse cx="62" cy="190" rx="10" ry="8" fill="#54424F" stroke="#C3CCDA" stroke-width="1.2"/>
+<circle cx="59" cy="189" r="2" fill="#C3CCDA" fill-opacity="0.7"/>
+<circle cx="66" cy="192" r="1.6" fill="#C3CCDA" fill-opacity="0.7"/>
+<ellipse cx="106" cy="140" rx="9" ry="12" fill="#54424F" stroke="#C3CCDA" stroke-width="1.2"/>
+<circle cx="103" cy="139" r="2" fill="#C3CCDA" fill-opacity="0.7"/>
+<circle cx="110" cy="142" r="1.6" fill="#C3CCDA" fill-opacity="0.7"/>
 <path d="M200 52 L240 52 L240 220 L218 220 C214 180 208 120 200 52 Z" fill="#2A3245" stroke="#5B6680" stroke-width="1.2"/>
 <path d="M170 70 C184 70 192 84 196 100 L204 132 C194 132 190 116 188 104 L170 104 Z" fill="#3B3040"/>
-<path d="M196 100 L204 132" stroke="#F43F5E" stroke-width="1.4" stroke-dasharray="2 2"/>
-<circle cx="176" cy="118" r="3.4" fill="#10B981"/>
-<circle cx="184" cy="134" r="3.4" fill="#14B8A6"/>
-<circle cx="174" cy="150" r="3.4" fill="#10B981"/>
+<path d="M196 100 L204 132" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="2 2"/>
+<circle cx="176" cy="118" r="3.4" fill="#C3CCDA"/>
+<circle cx="184" cy="134" r="3.4" fill="#64748B"/>
+<circle cx="174" cy="150" r="3.4" fill="#C3CCDA"/>
 <circle cx="190" cy="152" r="3.4" fill="#64748B"/>
-<circle cx="180" cy="170" r="3.4" fill="#14B8A6"/>
-<circle cx="194" cy="176" r="3.4" fill="#10B981"/>
-<circle cx="176" cy="192" r="3.4" fill="#64748B"/>
-<circle cx="190" cy="200" r="3.4" fill="#10B981"/>
+<circle cx="180" cy="170" r="3.4" fill="#C3CCDA"/>
+<circle cx="194" cy="176" r="3.4" fill="#64748B"/>
+<circle cx="176" cy="192" r="3.4" fill="#C3CCDA"/>
+<circle cx="190" cy="200" r="3.4" fill="#64748B"/>
 </g>
-<text x="26.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Oral biopsy tissue</text>
-<text x="26.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">OSCC front | perio pocket</text>
+<text x="26.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Oral tissue biopsy</text>
+<text x="26.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">tumour front | periodontal pocket</text>
 </g>
 <path d="M243 136 L253 136 M249 131 L254 136 L249 141" stroke="#8C9AB0" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <g>
 <rect class="stage-hit" x="252" y="6" width="228" height="268" rx="14" fill="transparent"/>
 <circle cx="269" cy="30" r="11" fill="#14B8A6"/>
 <text x="269.0" y="34.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#04201D" text-anchor="middle">2</text>
-<text x="288.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Capture</text>
+<text x="288.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Sequence</text>
 <rect class="stage-panel" x="258" y="52" width="216" height="168" rx="10" fill="#16213A" stroke="#24324D"/>
 <line x1="266" y1="70" x2="466" y2="70" stroke="#8C9AB0" stroke-width="1.2"/>
 <line x1="266" y1="116" x2="466" y2="116" stroke="#8C9AB0" stroke-width="1.2"/>
@@ -228,7 +228,7 @@
 <rect x="428" y="198" width="10" height="9" rx="1.5" fill="#14B8A6" fill-opacity="0.25"/>
 <rect x="440" y="198" width="10" height="9" rx="1.5" fill="#14B8A6" fill-opacity="0.40"/>
 <rect x="452" y="198" width="10" height="9" rx="1.5" fill="#14B8A6" fill-opacity="0.55"/>
-<text x="260.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Droplet scRNA-seq</text>
+<text x="260.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Single-cell RNA sequencing</text>
 <text x="260.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">19,720 genes per cell</text>
 </g>
 <path d="M477 136 L487 136 M483 131 L488 136 L483 141" stroke="#8C9AB0" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -236,14 +236,14 @@
 <rect class="stage-hit" x="486" y="6" width="228" height="268" rx="14" fill="transparent"/>
 <circle cx="503" cy="30" r="11" fill="#14B8A6"/>
 <text x="503.0" y="34.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#04201D" text-anchor="middle">3</text>
-<text x="522.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Encode</text>
+<text x="522.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Predict</text>
 <rect class="stage-panel" x="492" y="52" width="216" height="168" rx="10" fill="#16213A" stroke="#24324D"/>
-<rect x="514.0" y="62" width="46.0" height="19" rx="9.5" fill="#10B981" fill-opacity="0.16" stroke="#10B981"/>
-<text x="537.0" y="75.5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#10B981" text-anchor="middle">+MMP1</text>
-<rect x="568.0" y="62" width="46.0" height="19" rx="9.5" fill="#F43F5E" fill-opacity="0.16" stroke="#F43F5E"/>
-<text x="591.0" y="75.5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#F43F5E" text-anchor="middle">-CDH1</text>
-<rect x="622.0" y="62" width="58.8" height="19" rx="9.5" fill="#10B981" fill-opacity="0.16" stroke="#10B981"/>
-<text x="651.4" y="75.5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#10B981" text-anchor="middle">+CXCL13</text>
+<rect x="514.0" y="62" width="52.4" height="19" rx="9.5" fill="#10B981" fill-opacity="0.16" stroke="#10B981"/>
+<text x="540.2" y="75.5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#10B981" text-anchor="middle">+HLA-A</text>
+<rect x="574.4" y="62" width="52.4" height="19" rx="9.5" fill="#10B981" fill-opacity="0.16" stroke="#10B981"/>
+<text x="600.6" y="75.5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#10B981" text-anchor="middle">+HLA-B</text>
+<rect x="634.8" y="62" width="52.4" height="19" rx="9.5" fill="#10B981" fill-opacity="0.16" stroke="#10B981"/>
+<text x="661.0" y="75.5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#10B981" text-anchor="middle">+HLA-C</text>
 <rect x="514" y="92" width="172" height="17" rx="5" fill="#111A2E" stroke="#14B8A6" stroke-opacity="0.90"/>
 <rect x="524.0" y="98" width="9" height="5" rx="1.5" fill="#14B8A6" fill-opacity="0.25"/>
 <rect x="539.5" y="98" width="9" height="5" rx="1.5" fill="#14B8A6" fill-opacity="0.40"/>
@@ -290,15 +290,15 @@
 <rect x="632" y="192" width="11" height="11" rx="2.5" fill="#64748B"/>
 <rect x="654" y="192" width="11" height="11" rx="2.5" fill="#14B8A6"/>
 <rect x="676" y="192" width="11" height="11" rx="2.5" fill="#64748B"/>
-<text x="494.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">CellGemma E4B, Stage 1</text>
-<text x="494.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">signed +UP / -DOWN tokens</text>
+<text x="494.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">CellGemma lists genes</text>
+<text x="494.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">expected UP or DOWN</text>
 </g>
 <path d="M711 136 L721 136 M717 131 L722 136 L717 141" stroke="#8C9AB0" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <g>
 <rect class="stage-hit" x="720" y="6" width="228" height="268" rx="14" fill="transparent"/>
 <circle cx="737" cy="30" r="11" fill="#14B8A6"/>
 <text x="737.0" y="34.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#04201D" text-anchor="middle">4</text>
-<text x="756.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Decode</text>
+<text x="756.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Size</text>
 <rect class="stage-panel" x="726" y="52" width="216" height="168" rx="10" fill="#16213A" stroke="#24324D"/>
 <rect x="740" y="64" width="9" height="9" rx="1.5" fill="#F43F5E" fill-opacity="0.15"/>
 <rect x="751" y="64" width="9" height="9" rx="1.5" fill="#14B8A6" fill-opacity="0.41"/>
@@ -378,19 +378,20 @@
 <rect x="894" y="131.5" width="6" height="5" rx="1" fill="#10B981"/>
 <rect x="891" y="139.0" width="3" height="5" rx="1" fill="#F43F5E"/>
 <rect x="894" y="146.5" width="16" height="5" rx="1" fill="#10B981"/>
-<text x="740.0" y="184.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">decoded 0.35</text>
+<text x="740.0" y="167.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#8C9AB0" text-anchor="start">largest gene change (log units)</text>
+<text x="740.0" y="184.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">predicted 0.35</text>
 <rect x="832" y="176" width="4.2" height="9" rx="2" fill="#14B8A6"/>
 <text x="740.0" y="204.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">biopsy 8.05</text>
 <rect x="832" y="196" width="96" height="9" rx="2" fill="#F59E0B"/>
-<text x="728.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Stage 2 decoder</text>
-<text x="728.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">.safetensors MLP, 4 atlases</text>
+<text x="728.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Decoder estimates change</text>
+<text x="728.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">4 decoders, lab-grown cells</text>
 </g>
 <path d="M945 136 L955 136 M951 131 L956 136 L951 141" stroke="#8C9AB0" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <g>
 <rect class="stage-hit" x="954" y="6" width="228" height="268" rx="14" fill="transparent"/>
 <circle cx="971" cy="30" r="11" fill="#14B8A6"/>
 <text x="971.0" y="34.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#04201D" text-anchor="middle">5</text>
-<text x="990.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Falsify</text>
+<text x="990.0" y="35.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="650" fill="#E8EDF5" text-anchor="start">Check</text>
 <rect class="stage-panel" x="960" y="52" width="216" height="168" rx="10" fill="#16213A" stroke="#24324D"/>
 <circle cx="978" cy="66.0" r="2.2" fill="#64748B"/>
 <circle cx="985" cy="66.0" r="2.2" fill="#64748B"/>
@@ -495,33 +496,35 @@
 <path d="M1056 96 l6 -6 l6 6 l-6 6 Z" fill="#10B981"/>
 <text x="1072.0" y="92.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#14B8A6" text-anchor="start">p = 0.0099</text>
 <text x="1072.0" y="108.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">100/100 beaten</text>
-<text x="974.0" y="154.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">CG 0.134</text>
-<rect x="1046" y="146" width="64.5" height="9" rx="2" fill="#14B8A6"/>
-<text x="974.0" y="174.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">D0 0.187</text>
+<text x="974.0" y="154.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">CellGemma</text>
+<rect x="1046" y="146" width="64.5" height="9" rx="2" fill="#E8EDF5"/>
+<text x="1116.5" y="154.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">0.134</text>
+<text x="974.0" y="174.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">Baseline</text>
 <rect x="1046" y="166" width="89.7" height="9" rx="2" fill="#64748B"/>
-<text x="974.0" y="202.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#F43F5E" text-anchor="start">Delta_0 wins on parse</text>
-<text x="962.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Popperian gate</text>
-<text x="962.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">Delta_0 + 100x permutation</text>
+<text x="1141.7" y="174.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#C3CCDA" text-anchor="start">0.187</text>
+<text x="974.0" y="202.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#F43F5E" text-anchor="start">parse: baseline wins</text>
+<text x="962.0" y="244.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#C3CCDA" text-anchor="start">Beats simple controls?</text>
+<text x="962.0" y="262.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#8C9AB0" text-anchor="start">baseline + 100 shuffles</text>
 </g>
 </g>
 <rect x="48" y="446" width="276" height="88" rx="10" fill="#16213A" stroke="#24324D"/>
-<rect x="48" y="446" width="4" height="88" rx="2" fill="#14B8A6"/>
-<text x="66.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">Stage 1 gene-ranking signal</text>
-<text x="66.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#14B8A6" text-anchor="start">p = 0.0099</text>
-<text x="66.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">100/100 permutations beaten, 4/4 setups</text>
+<rect x="48" y="446" width="4" height="88" rx="2" fill="#E8EDF5"/>
+<text x="66.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">Gene placement vs random</text>
+<text x="66.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#E8EDF5" text-anchor="start">p = 0.0099</text>
+<text x="66.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">beat 100/100 shuffles in 4/4 setups</text>
 <rect x="340" y="446" width="276" height="88" rx="10" fill="#16213A" stroke="#24324D"/>
-<rect x="340" y="446" width="4" height="88" rx="2" fill="#F43F5E"/>
-<text x="358.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">Stage 2 vs Delta_0 (parse)</text>
-<text x="358.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#F43F5E" text-anchor="start">0.1343 vs 0.1868</text>
-<text x="358.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">Delta_0 wins: in vitro domain shift</text>
+<rect x="340" y="446" width="4" height="88" rx="2" fill="#E8EDF5"/>
+<text x="358.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">CellGemma vs baseline (parse)</text>
+<text x="358.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#E8EDF5" text-anchor="start">0.1343 vs 0.1868</text>
+<text x="358.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">baseline wins; model ahead on 7/60 cells</text>
 <rect x="632" y="446" width="276" height="88" rx="10" fill="#16213A" stroke="#24324D"/>
 <rect x="632" y="446" width="4" height="88" rx="2" fill="#F59E0B"/>
-<text x="650.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">Amplitude compression (OSCC tahoe)</text>
-<text x="650.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#F59E0B" text-anchor="start">22.7x</text>
-<text x="650.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">peak 8.05 biopsy vs 0.354 decoded</text>
+<text x="650.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">Effect size shrinkage</text>
+<text x="650.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#F59E0B" text-anchor="start">1.8x to 69.9x</text>
+<text x="650.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">OSCC tahoe: 8.05 biopsy vs 0.354</text>
 <rect x="924" y="446" width="276" height="88" rx="10" fill="#16213A" stroke="#24324D"/>
 <rect x="924" y="446" width="4" height="88" rx="2" fill="#E8EDF5"/>
-<text x="942.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">Evaluated human cohort</text>
-<text x="942.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#E8EDF5" text-anchor="start">110 cells</text>
-<text x="942.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">245,869 cached tokens, 0 W local GPU</text>
+<text x="942.0" y="470.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8C9AB0" text-anchor="start">Token direction vs biopsy</text>
+<text x="942.0" y="500.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#E8EDF5" text-anchor="start">53% | 51%</text>
+<text x="942.0" y="521.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="500" fill="#8C9AB0" text-anchor="start">OSCC | perio; 50% is a coin flip</text>
 </svg>
