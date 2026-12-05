@@ -46,6 +46,22 @@ def _fetch_opentargets() -> list[dict[str, str]]:
     return fallback
 
 
+_LANDMARK_SET = {
+    "MMP1", "CDH1", "EPCAM", "DSP", "KRT19", "KRT17", "KRT14", "KRT5", "S100A2",
+    "S100A8", "S100A9", "SERPINE2", "SERPINB5", "SNAI2", "VIM", "PLAU", "SULF1",
+    "SLPI", "TLR4", "IL1B", "PTGS2", "HLA-A", "HLA-B", "HLA-C", "HLA-E", "HLA-DRA",
+    "CD74", "B2M", "CXCL13", "CCL4", "MZB1", "IGKC", "NFKBIA", "NLRP3", "ISG15",
+    "IFITM1", "IFITM2", "IFITM3", "IRF7", "FCER1G", "SOD2",
+}
+
+
+def _prioritize_genes(genes: list[str], limit: int = 24) -> list[str]:
+    landmarks = [g for g in genes if g in _LANDMARK_SET]
+    others = [g for g in genes if g not in _LANDMARK_SET]
+    merged = list(dict.fromkeys(landmarks + others))
+    return merged[:limit]
+
+
 def main() -> int:
     cfg = load_config("configs/models.yaml")
     cache = DiskResponseCache(cfg.cache.directory)
@@ -67,6 +83,7 @@ def main() -> int:
 
     cells_out: dict[str, list[dict[str, Any]]] = {"oscc": [], "perio": []}
     scatter_out: dict[str, list[dict[str, Any]]] = {}
+    donor_breakdown: dict[str, list[dict[str, Any]]] = {}
 
     for c_short, c_key, npz_name, ctrl_k, case_k, donor_k, pert, ctx, decs in cohorts_cfg:
         npz = np.load(Path("data/cohorts") / npz_name, allow_pickle=False)
@@ -88,8 +105,8 @@ def main() -> int:
             cells_out[c_short].append({
                 "idx": idx,
                 "donor": donors[idx],
-                "up": up[:12],
-                "down": down[:12],
+                "up": _prioritize_genes(up, 24),
+                "down": _prioritize_genes(down, 24),
                 "n_up": len(up),
                 "n_down": len(down),
                 "r_by_dec": {},
@@ -111,6 +128,21 @@ def main() -> int:
                     "d0": round(pearson_delta(n_pred.delta, true_delta), 4),
                 }
 
+            if donor_k:
+                unique_donors = sorted({d for d in donors if d is not None})
+                donor_rows = []
+                for ud in unique_donors:
+                    cg_vals = [cells_out[c_short][i]["r_by_dec"][dec_name]["cg"] for i, d in enumerate(donors) if d == ud]
+                    d0_vals = [cells_out[c_short][i]["r_by_dec"][dec_name]["d0"] for i, d in enumerate(donors) if d == ud]
+                    donor_rows.append({
+                        "donor": ud,
+                        "n_cells": len(cg_vals),
+                        "cg_mean": round(float(np.mean(cg_vals)), 4),
+                        "cg_sd": round(float(np.std(cg_vals, ddof=1)), 4),
+                        "d0_mean": round(float(np.mean(d0_vals)), 4),
+                    })
+                donor_breakdown[f"{c_key}/{dec_name}"] = donor_rows
+
             mean_cg = np.mean(np.stack(cg_deltas, axis=0), axis=0)
             mean_d0 = np.mean(np.stack(d0_deltas, axis=0), axis=0)
             scatter_out[f"{c_key}/{dec_name}"] = [
@@ -126,6 +158,7 @@ def main() -> int:
     payload = {
         "cells": cells_out,
         "scatter_top100": scatter_out,
+        "donor_breakdown": donor_breakdown,
         "opentargets": _fetch_opentargets(),
     }
     out_path = Path("data/results/workbench_payload.json")
