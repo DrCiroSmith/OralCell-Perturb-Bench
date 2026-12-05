@@ -149,10 +149,33 @@
       "CDH1": "E-cadherin loss (-CDH1): canonical hallmark of epithelial-to-mesenchymal transition (p-EMT).",
       "EPCAM": "Epithelial cell adhesion molecule loss (-EPCAM): reflects loss of epithelial polarity.",
       "DSP": "Desmoplakin loss (-DSP): desmosomal junction disassembly during tumor detachment.",
+      "KRT19": "Keratin 19: classic epithelial differentiation marker lost in p-EMT.",
+      "KRT17": "Keratin 17: stratified epithelial cytoskeleton shift in OSCC.",
+      "KRT14": "Keratin 14: basal stratified squamous epithelial marker.",
+      "KRT5": "Keratin 5: basal epithelial cytokeratin paired with KRT14.",
+      "S100A2": "S100 calcium-binding protein A2: squamous epithelial stress and p-EMT marker.",
       "S100A8": "Calprotectin subunit A8: mucosal alarmin in oral inflammation and OSCC.",
-      "HLA-B": "MHC Class I heavy chain B: cytotoxic T-cell immune synapse activation in gingiva.",
+      "S100A9": "Calprotectin subunit A9: dimerizes with S100A8 in oral inflammation.",
+      "SERPINE2": "Serpin peptidase inhibitor E2: promotes ECM remodeling and p-EMT invasion.",
+      "SERPINB5": "Maspin (SERPINB5): squamous epithelial protease inhibitor.",
+      "SNAI2": "Slug (SNAI2): master EMT transcription factor repressing E-cadherin.",
+      "VIM": "Vimentin: mesenchymal intermediate filament upregulated during p-EMT.",
+      "PLAU": "Urokinase plasminogen activator: drives pericellular proteolysis at tumor front.",
+      "TLR4": "Toll-like receptor 4: innate bacterial LPS sensor in gingival leukocytes.",
+      "IL1B": "Interleukin-1 beta: pro-inflammatory cytokine driving alveolar bone resorption.",
+      "PTGS2": "COX-2 (PTGS2): prostaglandin synthesis in acute periodontal inflammation.",
+      "HLA-A": "MHC Class I heavy chain A: antigen presentation in inflamed gingival leukocytes.",
+      "HLA-B": "MHC Class I heavy chain B: cytotoxic T-cell immune synapse activation.",
+      "HLA-C": "MHC Class I heavy chain C: NK/T-cell recognition in periodontal lesions.",
+      "B2M": "Beta-2 microglobulin: light chain stabilizing MHC-I surface expression.",
       "CXCL13": "B-cell chemoattractant: recruits B-cells/plasma cells in severe periodontitis.",
-      "NFKBIA": "NF-kappa-B inhibitor alpha: feedback regulator of acute inflammatory signaling."
+      "CCL4": "MIP-1 beta: recruits monocytes and T-cells to gingiva.",
+      "MZB1": "Marginal zone B1 protein: plasma-cell differentiation marker in periodontitis.",
+      "IGKC": "Immunoglobulin kappa constant: local gingival plasma-cell antibody production.",
+      "NFKBIA": "NF-kappa-B inhibitor alpha: feedback regulator of acute inflammatory signaling.",
+      "NLRP3": "NLRP3 inflammasome: drives caspase-1 and IL-1beta alveolar bone loss.",
+      "ISG15": "Interferon-stimulated gene 15: innate interferon response in leukocytes.",
+      "IRF7": "Interferon regulatory factor 7: master regulator of type-I interferon."
     };
 
     let state = { cohort: 'oscc', dec: 'sciplex', scope: 'all', cellIdx: 0 };
@@ -243,22 +266,33 @@
     function renderCanvasB() {
       const key = (state.cohort === 'oscc' ? 'oscc_pemt/' : 'periodontitis_immune/') + state.dec;
       const pts = PAYLOAD.scatter_top100[key] || [];
-      const w = 640, h = 240, pad = 36;
-      const maxAbs = Math.max(0.5, ...pts.map(p => Math.max(Math.abs(p.true), Math.abs(p.cg))));
-      const sx = v => w/2 + (v / maxAbs) * (w/2 - pad);
-      const sy = v => h/2 - (v / maxAbs) * (h/2 - pad);
+      const w = 640, h = 260, padL = 54, padR = 24, padT = 24, padB = 38;
+      const maxAbsX = Math.max(0.5, ...pts.map(p => Math.abs(p.true))) * 1.1;
+      const maxAbsY = Math.max(0.08, ...pts.map(p => Math.max(Math.abs(p.cg), Math.abs(p.d0)))) * 1.15;
+      const cx0 = padL + (w - padL - padR) / 2;
+      const cy0 = padT + (h - padT - padB) / 2;
+      const sx = v => cx0 + (v / maxAbsX) * ((w - padL - padR) / 2);
+      const sy = v => cy0 - (v / maxAbsY) * ((h - padT - padB) / 2);
       let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;display:block;background:var(--surface);border-radius:8px;">`;
-      svg += `<line x1="${pad}" y1="${h/2}" x2="${w-pad}" y2="${h/2}" stroke="var(--border)"/>`;
-      svg += `<line x1="${w/2}" y1="${pad}" x2="${w/2}" y2="${h-pad}" stroke="var(--border)"/>`;
-      svg += `<line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${pad}" stroke="var(--null)" stroke-dasharray="4 3"/>`;
+      svg += `<line x1="${padL}" y1="${cy0}" x2="${w-padR}" y2="${cy0}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      svg += `<line x1="${cx0}" y1="${padT}" x2="${cx0}" y2="${h-padB}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      [-maxAbsX, 0, maxAbsX].forEach(tx => {
+        const x = sx(tx);
+        svg += `<text x="${x.toFixed(1)}" y="${h-padB+14}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">${tx.toFixed(1)}</text>`;
+      });
+      [-maxAbsY, 0, maxAbsY].forEach(ty => {
+        const y = sy(ty);
+        svg += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="var(--muted)">${ty.toFixed(2)}</text>`;
+      });
       pts.forEach(p => {
         const cx = sx(p.true), cy = sy(p.cg);
         const hi = Boolean(GENE_ROLES[p.g]);
-        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${hi?5:3}" fill="${hi?'var(--warn)':'var(--accent)'}" opacity="0.8" style="cursor:pointer;" onclick="showScatter('${p.g}',${p.true},${p.cg},${p.d0})" onmouseover="showScatter('${p.g}',${p.true},${p.cg},${p.d0})"/>`;
+        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${hi?5:3}" fill="${hi?'var(--warn)':'var(--accent)'}" opacity="0.82" style="cursor:pointer;" onclick="showScatter('${p.g}',${p.true},${p.cg},${p.d0})" onmouseover="showScatter('${p.g}',${p.true},${p.cg},${p.d0})"/>`;
       });
-      svg += `<text x="${w/2}" y="${h-8}" text-anchor="middle" font-size="10" fill="var(--muted)">True Patient Biopsy Delta</text>`;
-      svg += `<text x="12" y="16" font-size="10" fill="var(--muted)">Stage 2 CellGemma Delta</text>`;
+      svg += `<text x="${cx0}" y="${h-6}" text-anchor="middle" font-size="10" fill="var(--muted)">True Biopsy Log-Delta (GSE103322 / GSE164241)</text>`;
+      svg += `<text x="10" y="14" font-size="10" fill="var(--muted)">Stage 2 Decoded Log-Delta (independent Y-axis)</text>`;
       svg += `</svg>`;
+      svg += `<div style="font-size:11px;color:var(--muted);margin-top:6px;">Stage 1 captures true directional shifts on landmark genes (S100A2, KRT17, KRT14 in OSCC; S100A8 in Periodontitis), while Stage 2 petri-dish decoders compress amplitude ~15-20x.</div>`;
       document.getElementById('canvasB').innerHTML = svg;
     }
 
@@ -269,12 +303,25 @@
 
     function renderCanvasC() {
       const c = PAYLOAD.cells[state.cohort][state.cellIdx];
-      const ups = c.up.map(g => `<span class="pill up">+${g}</span>`).join('');
-      const downs = c.down.map(g => `<span class="pill down">-${g}</span>`).join('');
+      const pill = (g, dir) => {
+        const role = GENE_ROLES[g] || '';
+        const cls = dir === '+' ? 'up' : 'down';
+        return `<span class="pill ${cls}" style="cursor:${role?'pointer':'default'};" title="${role}" onclick="showGeneRole('${g}')">${dir}${g}${role?' *':''}</span>`;
+      };
+      const ups = c.up.map(g => pill(g, '+')).join('');
+      const downs = c.down.map(g => pill(g, '-')).join('');
       const rInfo = c.r_by_dec[state.dec];
       document.getElementById('canvasC').innerHTML =
-        `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Cell #${c.idx}${c.donor?' (Donor '+c.donor+')':''} | r=${rInfo.cg.toFixed(4)} vs Delta_0=${rInfo.d0.toFixed(4)} | ${c.n_up} up, ${c.n_down} down</div>` +
-        `<div>${ups}</div><div style="margin-top:4px;">${downs}</div>`;
+        `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Cell #${c.idx}${c.donor?' (Donor '+c.donor+')':''} | r=${rInfo.cg.toFixed(4)} vs Delta_0=${rInfo.d0.toFixed(4)} | ${c.n_up} up, ${c.n_down} down (click * genes for oral pathology role)</div>` +
+        `<div>${ups}</div><div style="margin-top:4px;">${downs}</div>` +
+        `<div id="geneRoleBox" style="margin-top:10px;padding:10px;background:var(--surface);border-radius:6px;font-size:12px;color:var(--muted);">Click any annotated gene (*) above to inspect its oral pathology mechanism.</div>`;
+    }
+
+    function showGeneRole(g) {
+      const role = GENE_ROLES[g];
+      if (role) {
+        document.getElementById('geneRoleBox').innerHTML = `<strong>${g}:</strong> ${role}`;
+      }
     }
 
     function renderDonorChart() {
