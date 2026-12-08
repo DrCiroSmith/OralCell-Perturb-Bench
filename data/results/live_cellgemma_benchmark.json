@@ -112,5 +112,81 @@
     }
   },
   "run_id": "d800bf55-da91-48d6-94c2-c9c82b1395a5",
+  "stage1_gene_selection": {
+    "cohorts": {
+      "oscc": {
+        "gene_level_mann_whitney": {
+          "auc": 0.3978,
+          "median_abs_delta_selected": 0.2965,
+          "median_abs_delta_unselected": 0.5477,
+          "n_selected_genes": 2018,
+          "n_unselected_pool_genes": 4917,
+          "p_two_sided": 6.42e-41,
+          "z": -13.4
+        },
+        "mean_abs_true_delta": {
+          "null_mean": 0.6024,
+          "observed": 0.861,
+          "perm_p": 0.001,
+          "ratio": 1.43
+        },
+        "n_cells": 50,
+        "n_genes": 19720,
+        "recall_at_100": {
+          "enrichment": 2.81,
+          "null_at_or_above": 0,
+          "null_mean": 0.0248,
+          "observed_mean": 0.0696,
+          "perm_p": 0.001,
+          "top100_ever_selected": 62
+        },
+        "selected_in_prompt_share": 0.1611,
+        "selected_never_expressed_share": 0.2183,
+        "selected_per_cell_mean": 123.02,
+        "selected_prompt_rank_median": 291
+      },
+      "perio": {
+        "gene_level_mann_whitney": {
+          "auc": 0.5536,
+          "median_abs_delta_selected": 0.0668,
+          "median_abs_delta_unselected": 0.047,
+          "n_selected_genes": 1984,
+          "n_unselected_pool_genes": 6327,
+          "p_two_sided": 5.22e-13,
+          "z": 7.22
+        },
+        "mean_abs_true_delta": {
+          "null_mean": 0.267,
+          "observed": 0.3044,
+          "perm_p": 0.001,
+          "ratio": 1.14
+        },
+        "n_cells": 60,
+        "n_genes": 19720,
+        "recall_at_100": {
+          "enrichment": 1.34,
+          "null_at_or_above": 0,
+          "null_mean": 0.0941,
+          "observed_mean": 0.126,
+          "perm_p": 0.001,
+          "top100_ever_selected": 85
+        },
+        "selected_in_prompt_share": 0.32,
+        "selected_never_expressed_share": 0.0988,
+        "selected_per_cell_mean": 109.32,
+        "selected_prompt_rank_median": 121
+      }
+    },
+    "expr_bins": 20,
+    "live_http_calls": 0,
+    "model_id": "google/cellgemma-e4b",
+    "n_permutations": 1000,
+    "null": "per cell, in-prompt picks are redrawn from the same 100-rank bins of that cell's prompt pool; out-of-prompt picks are redrawn from out-of-prompt genes in the same cohort-wide expression bin",
+    "rank_bin_size": 100,
+    "seed": 42,
+    "source_dataset_sha256": "7ca975910508b4f651df63d49d6eac0b44a4d79c4ffa53f1c4a243a169026427",
+    "source_run_id": "d800bf55-da91-48d6-94c2-c9c82b1395a5",
+    "top_k": 100
+  },
   "timestamp_utc": "2026-12-05T04:40:16.813287+00:00"
 }

@@ -1,7 +1,7 @@
 """Single-source-of-truth generator for OralCell-Perturb-Bench SVG figures, README.md, and docs/index.html.
 
-Every number rendered here is read from data/results/live_cellgemma_benchmark.json,
-data/results/workbench_payload.json, and data/results/stage1_gene_selection.json. No model, GPU, or network call is made at build time.
+Every number rendered here is read from data/results/live_cellgemma_benchmark.json and
+data/results/workbench_payload.json (Stage 1 gene selection lives under their stage1_gene_selection key). No model, GPU, or network call is made at build time.
 The interactive studio markup lives in scripts/studio_template.html; this script only
 computes derived values and injects them.
 """
@@ -19,7 +19,6 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_PATH = ROOT / "data/results/live_cellgemma_benchmark.json"
 PAYLOAD_PATH = ROOT / "data/results/workbench_payload.json"
-STAGE1_PATH = ROOT / "data/results/stage1_gene_selection.json"
 TEMPLATE_PATH = ROOT / "scripts/studio_template.html"
 REPO_URL = "https://github.com/DrCiroSmith/OralCell-Perturb-Bench"
 PAGES_URL = "https://drcirosmith.github.io/OralCell-Perturb-Bench/"
@@ -142,7 +141,8 @@ def compute_derived(data: dict[str, Any], payload: dict[str, Any]) -> dict[str, 
     n_perio = len(cells["perio"])
     perio_donors = sorted({c["donor"] for c in cells["perio"] if c["donor"]})
 
-    s1 = json.loads(STAGE1_PATH.read_text(encoding="utf-8"))
+    s1 = data["stage1_gene_selection"]
+    assert payload.get("stage1_gene_selection") == s1, "Stage 1 block differs between the two results files"
     assert s1["source_run_id"] == data["run_id"], "Stage 1 enrichment was computed from a different run"
     s1d: dict[str, Any] = {"s1_n_perm": s1["n_permutations"], "s1_top_k": s1["top_k"]}
     for coh, c in s1["cohorts"].items():
@@ -570,7 +570,8 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         "The answer splits in two:",
         "",
         f"1. **Better than random, but weak.** Placing the predicted change on the genes CellGemma chose beat {d['perm_beaten']} of {d['n_perm']} "
-        f"placements on random expressed genes (`p = {d['perm_p']}`) in {d['n_setups_pass_perm']} of 4 setups (on `parse` the model's own change still lowers r, only less than random placements do). This shows that gene placement matters, "
+        f"placements on random expressed genes (`p = {d['perm_p']}`) in {d['n_setups_pass_perm']} of 4 setups (on `parse` the model's own change still lowers r, only less than random placements do). "
+        "Each setup contributes one test on its cohort-centroid prediction, not one per donor or per cell. This shows that gene placement matters, "
         f"not that the biology is right: CellGemma's UP and DOWN calls agree with the biopsy direction for only {d['conc_oscc']} (OSCC) and "
         f"{d['conc_perio']} (periodontitis) of emitted genes, close to a coin flip.",
         f"2. **Effect sizes fail.** Mean per-cell Pearson r stays between `{d['r_min']}` and `{d['r_max']}` across setups (single cells span `{d['cell_r_min']}` to `{d['cell_r_max']}`). On `parse` the baseline "
@@ -669,10 +670,10 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         "",
         f"- **Pearson r:** agreement between the predicted and the true {d['n_genes']}-gene log-expression change (1 is perfect, 0 is no linear agreement).",
         "- **Baseline (Delta_0):** emits zero gene tokens, so the decoder returns only its average training shift. It is not zero change. A model must beat it to justify its compute.",
-        f"- **Perm p:** one test per setup on the cell-averaged prediction. The statistic is the gain in Pearson r that CellGemma's own change adds on top of the baseline; "
+        f"- **Perm p:** one test per setup on one cohort-centroid prediction (the mean predicted change over all of that setup's cells), not a donor-level test. The statistic is the gain in Pearson r that CellGemma's own change adds on top of the baseline; "
         f"the same values are shuffled onto random expressed genes {d['n_perm']} times, and `p = (k + 1) / (n + 1)` where `k` counts shuffles that gain at least as much. "
         f"`p = {d['perm_p']}` means none did. On `parse` the observed gain is negative, so there it only shows the model's change hurts r less than shuffled values. "
-        "It tests Stage 1 and Stage 2 together, not the biology of the tokens alone.",
+        "The shuffled values are Stage 2 decoder output (they are not re-decoded per shuffle), so it tests Stage 1 and Stage 2 together; it is not a decoder-free test of gene choice (the Stage 1 enrichment section is that test).",
         f"- **Dir. conc.:** share of all genes with a non-zero true change whose full predicted change (baseline plus tokens) has the matching sign; every setup is at or below {d['dir_conc_max']}. "
         "A prediction of exactly zero counts as a miss, so 0.5 is not its chance level. It differs from the token-level direction figure above, which counts only emitted genes.",
         "- **sciplex, tahoe:** decoders that learned from cancer cell lines treated with drugs in a dish (paired with OSCC).",

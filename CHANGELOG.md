@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+Release candidate for 1.0.0. The tag is applied only after the Adversary and Supervisor review rounds sign off.
+
+### Added
+- `LICENSE` (MIT), `CITATION.cff` (with the `GSE103322` and `GSE164241` source papers), and this changelog.
+- Stage 1 gene-selection enrichment (`scripts/compute_stage1_enrichment.py`), computed from the 110 cached CellGemma responses with zero API, GPU, or network calls. It scores Recall@100 per cell with `recall_at_k` (the Stage 1 metric registered in `PROTOCOL.md` section 3) against an expression-matched null (1,000 draws, seed 42), plus the mean absolute true change of selected genes and a gene-level Mann-Whitney contrast. Results are exported additively under `stage1_gene_selection` in both `data/results/live_cellgemma_benchmark.json` and `data/results/workbench_payload.json`.
+- Pure-NumPy `mann_whitney_u` (tie-corrected normal approximation) in `oralcell_perturb.metrics`, with tests.
+- `PROTOCOL.md` section 6: a Pre-Registration versus Executed Scope table and deviation log covering cohorts, perturbations, endpoints, all four disproof gates (including a post hoc reading of the OSCC directionality gate), and serving.
+- The Modal A100 completions server and live benchmark runner that produced the cached responses (`scripts/modal_cellgemma_server.py`, `scripts/run_live_cellgemma_benchmark.py`).
+- Executive callout on the README and studio separating the working benchmark harness from the falsified zero-shot model, and a three-row table scoring gene selection, sign, and amplitude separately.
+- Mobile compartment list under the studio cell map.
+
+### Changed
+- The permutation test (`p = 0.0099`) is now described everywhere as one cohort-centroid test per setup, built from Stage 2 decoder output, and not a donor-level or decoder-free test.
+- Studio verdict tags read MODEL TEST 1, MODEL TEST 2, and MODEL GENE CHOICE.
+- Studio colours meet WCAG AA 4.5:1 for text in light and dark themes.
+- At 620 px and below the cell map fits the viewport instead of a 1,000 px pan.
+- Package version set to 1.0.0 with an MIT license field.
+
+### Removed
+- Tracked `src/oralcell_perturb_bench.egg-info/` build metadata (now ignored).
+
+## [0.1.0] - 2026-12-05
+
+### Added
+- Cloud-API-first benchmark scaffold, pre-registered protocol, cohort loaders for `GSE103322` and `GSE164241`, pure-NumPy `ExpressionDecoder`, `MeanShiftBaseline` and `PermutedResidualNull`, SHA-256 response cache, live CellGemma E4B run (`run_id = d800bf55-da91-48d6-94c2-c9c82b1395a5`), README figures, and the interactive studio on GitHub Pages.

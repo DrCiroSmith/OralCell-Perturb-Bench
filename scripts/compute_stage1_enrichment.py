@@ -31,12 +31,13 @@ import numpy as np
 from oralcell_perturb.cache import DiskResponseCache, compute_prompt_hash
 from oralcell_perturb.config import load_config
 from oralcell_perturb.decoder import parse_output_sentence
-from oralcell_perturb.metrics import mann_whitney_u
+from oralcell_perturb.metrics import mann_whitney_u, recall_at_k
 from oralcell_perturb.prompt import build_perturbation_prompt, rank_top_genes
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_PATH = ROOT / "data/results/stage1_gene_selection.json"
 RESULTS_PATH = ROOT / "data/results/live_cellgemma_benchmark.json"
+PAYLOAD_PATH = ROOT / "data/results/workbench_payload.json"
+KEY = "stage1_gene_selection"
 N_PERM = 1000
 SEED = 42
 BIN = 100
@@ -64,6 +65,7 @@ def _cohort(cache: DiskResponseCache, model_id: str, gens: list[dict[str, Any]],
     abs_true = np.abs(np.mean(case, axis=0) - np.mean(ctrl, axis=0))
     top = np.zeros(len(genes), dtype=bool)
     top[np.argsort(abs_true, kind="mergesort")[-TOP_K:]] = True
+    top_genes = [genes[i].upper() for i in np.flatnonzero(top)]
     # Cohort-wide expression bins for out-of-pool picks: 0 = never expressed, 1..N_EXPR_BINS = quantiles.
     gmean = ctrl.mean(axis=0)
     nz = gmean > 0
@@ -82,7 +84,10 @@ def _cohort(cache: DiskResponseCache, model_id: str, gens: list[dict[str, Any]],
         if rec is None:
             raise FileNotFoundError("Cached Stage 1 response missing; this script never calls the API.")
         up, down = parse_output_sentence(rec["response"]["choices"][0]["text"], g2i)
-        sel = np.array(sorted({g2i[g] for g in up + down}), dtype=np.int64)
+        emitted = list(dict.fromkeys(up + down))
+        sel = np.array(sorted({g2i[g] for g in emitted}), dtype=np.int64)
+        # PROTOCOL.md section 3 Recall@K, with K = every distinct gene the cell emitted.
+        recall = recall_at_k(emitted, top_genes, k=len(emitted))
         pool = np.array([g2i[g.upper()] for g in rank_top_genes(expr, top_k=1000)], dtype=np.int64)
         rank_of = {int(gi): r for r, gi in enumerate(pool)}
         ranks = [rank_of[int(gi)] for gi in sel if int(gi) in rank_of]
@@ -96,7 +101,7 @@ def _cohort(cache: DiskResponseCache, model_id: str, gens: list[dict[str, Any]],
             if int(gi) not in rank_of:
                 out_bins[int(expr_bin[gi])] = out_bins.get(int(expr_bin[gi]), 0) + 1
         out_pools = {b: outside[expr_bin[outside] == b] for b in out_bins}
-        cells.append({"sel": sel, "pool": pool, "ranks": ranks, "bins": in_bins, "n_out": n_out,
+        cells.append({"recall": recall, "sel": sel, "pool": pool, "ranks": ranks, "bins": in_bins, "n_out": n_out,
                       "out_bins": out_bins, "out_pools": out_pools})
 
     def stats(selections: list[np.ndarray]) -> tuple[int, float]:
@@ -105,6 +110,7 @@ def _cohort(cache: DiskResponseCache, model_id: str, gens: list[dict[str, Any]],
         return hits, mean_abs
 
     obs_hits, obs_abs = stats([c["sel"] for c in cells])
+    assert abs(obs_hits / TOP_K - sum(c["recall"] for c in cells)) < 1e-9, "recall_at_k disagrees with hit count"
     null_hits = np.empty(N_PERM, dtype=np.int64)
     null_abs = np.empty(N_PERM, dtype=np.float64)
     for i in range(N_PERM):
@@ -135,7 +141,7 @@ def _cohort(cache: DiskResponseCache, model_id: str, gens: list[dict[str, Any]],
         "selected_never_expressed_share": round(sum(int(np.sum(expr_bin[c["sel"]] == 0)) for c in cells) / sum(n_sel), 4),
         "selected_prompt_rank_median": int(np.median(in_pool_ranks)) + 1,
         "recall_at_100": {
-            "observed_mean": round(obs_hits / (TOP_K * n_cells), 4),
+            "observed_mean": round(float(np.mean([c["recall"] for c in cells])), 4),
             "null_mean": round(float(null_hits.mean()) / (TOP_K * n_cells), 4),
             "enrichment": round(obs_hits / float(null_hits.mean()), 2),
             "null_at_or_above": int(np.sum(null_hits >= obs_hits)),
@@ -167,6 +173,7 @@ def main() -> int:
     gens = [{**model.generation, "max_tokens": 256}, dict(model.generation)]
     rng = np.random.default_rng(SEED)
     source = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    source.pop(KEY, None)
     out: dict[str, Any] = {
         "source_run_id": source["run_id"],
         "source_dataset_sha256": source["dataset_sha256"],
@@ -183,7 +190,13 @@ def main() -> int:
     }
     for short, npz_name, ctrl_k, case_k, pert, ctx in COHORTS:
         out["cohorts"][short] = _cohort(cache, model.model_id, gens, npz_name, ctrl_k, case_k, pert, ctx, rng)
-    OUT_PATH.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    # Additive export: the live run's own fields are left untouched.
+    live = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    live[KEY] = out
+    RESULTS_PATH.write_text(json.dumps(live, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    payload = json.loads(PAYLOAD_PATH.read_text(encoding="utf-8"))
+    payload[KEY] = out
+    PAYLOAD_PATH.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=2))
     return 0
 

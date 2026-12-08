@@ -13,11 +13,12 @@ import pytest
 from oralcell_perturb.metrics import mann_whitney_u
 
 ROOT = Path(__file__).resolve().parent.parent
-STAGE1 = ROOT / "data/results/stage1_gene_selection.json"
+LIVE = ROOT / "data/results/live_cellgemma_benchmark.json"
+PAYLOAD = ROOT / "data/results/workbench_payload.json"
 
 
 def _s1() -> dict:
-    return json.loads(STAGE1.read_text(encoding="utf-8"))
+    return json.loads(LIVE.read_text(encoding="utf-8"))["stage1_gene_selection"]
 
 
 def test_mann_whitney_separated_samples() -> None:
@@ -53,7 +54,8 @@ def test_mann_whitney_rejects_empty() -> None:
 
 def test_stage1_provenance_matches_live_run() -> None:
     s1 = _s1()
-    live = json.loads((ROOT / "data/results/live_cellgemma_benchmark.json").read_text(encoding="utf-8"))
+    live = json.loads(LIVE.read_text(encoding="utf-8"))
+    assert json.loads(PAYLOAD.read_text(encoding="utf-8"))["stage1_gene_selection"] == s1
     assert s1["source_run_id"] == live["run_id"]
     assert s1["source_dataset_sha256"] == live["dataset_sha256"]
     assert s1["live_http_calls"] == 0
@@ -80,8 +82,12 @@ def test_stage1_enrichment_is_reproducible_from_cache(tmp_path, monkeypatch) -> 
     spec = importlib.util.spec_from_file_location("s1", ROOT / "scripts/compute_stage1_enrichment.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    out = tmp_path / "s1.json"
-    monkeypatch.setattr(mod, "OUT_PATH", out)
+    live, payload = tmp_path / "live.json", tmp_path / "payload.json"
+    live.write_text(LIVE.read_text(encoding="utf-8"), encoding="utf-8")
+    payload.write_text(PAYLOAD.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(mod, "RESULTS_PATH", live)
+    monkeypatch.setattr(mod, "PAYLOAD_PATH", payload)
     monkeypatch.setattr("builtins.print", lambda *a, **k: None)
     assert mod.main() == 0
-    assert json.loads(out.read_text(encoding="utf-8")) == _s1()
+    assert live.read_text(encoding="utf-8") == LIVE.read_text(encoding="utf-8")
+    assert payload.read_text(encoding="utf-8") == PAYLOAD.read_text(encoding="utf-8")
