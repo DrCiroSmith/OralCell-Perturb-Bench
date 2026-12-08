@@ -1,7 +1,7 @@
 """Single-source-of-truth generator for OralCell-Perturb-Bench SVG figures, README.md, and docs/index.html.
 
-Every number rendered here is read from data/results/live_cellgemma_benchmark.json and
-data/results/workbench_payload.json. No model, GPU, or network call is made at build time.
+Every number rendered here is read from data/results/live_cellgemma_benchmark.json,
+data/results/workbench_payload.json, and data/results/stage1_gene_selection.json. No model, GPU, or network call is made at build time.
 The interactive studio markup lives in scripts/studio_template.html; this script only
 computes derived values and injects them.
 """
@@ -19,6 +19,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_PATH = ROOT / "data/results/live_cellgemma_benchmark.json"
 PAYLOAD_PATH = ROOT / "data/results/workbench_payload.json"
+STAGE1_PATH = ROOT / "data/results/stage1_gene_selection.json"
 TEMPLATE_PATH = ROOT / "scripts/studio_template.html"
 REPO_URL = "https://github.com/DrCiroSmith/OralCell-Perturb-Bench"
 PAGES_URL = "https://drcirosmith.github.io/OralCell-Perturb-Bench/"
@@ -141,7 +142,33 @@ def compute_derived(data: dict[str, Any], payload: dict[str, Any]) -> dict[str, 
     n_perio = len(cells["perio"])
     perio_donors = sorted({c["donor"] for c in cells["perio"] if c["donor"]})
 
+    s1 = json.loads(STAGE1_PATH.read_text(encoding="utf-8"))
+    assert s1["source_run_id"] == data["run_id"], "Stage 1 enrichment was computed from a different run"
+    s1d: dict[str, Any] = {"s1_n_perm": s1["n_permutations"], "s1_top_k": s1["top_k"]}
+    for coh, c in s1["cohorts"].items():
+        rc, ab, mw = c["recall_at_100"], c["mean_abs_true_delta"], c["gene_level_mann_whitney"]
+        s1d.update({
+            f"s1_{coh}_recall": f"{rc['observed_mean'] * 100:.1f}%",
+            f"s1_{coh}_recall_null": f"{rc['null_mean'] * 100:.1f}%",
+            f"s1_{coh}_enrich": f"{rc['enrichment']:.1f}x",
+            f"s1_{coh}_p": f"{rc['perm_p']:.3f}",
+            f"s1_{coh}_beaten": s1["n_permutations"] - rc["null_at_or_above"],
+            f"s1_{coh}_ever": rc["top100_ever_selected"],
+            f"s1_{coh}_abs": f"{ab['observed']:.3f}",
+            f"s1_{coh}_abs_null": f"{ab['null_mean']:.3f}",
+            f"s1_{coh}_abs_ratio": f"{ab['ratio']:.2f}x",
+            f"s1_{coh}_abs_p": f"{ab['perm_p']:.3f}",
+            f"s1_{coh}_in_prompt": f"{c['selected_in_prompt_share'] * 100:.0f}%",
+            f"s1_{coh}_per_cell": f"{c['selected_per_cell_mean']:.0f}",
+            f"s1_{coh}_mw_auc": f"{mw['auc']:.2f}",
+            f"s1_{coh}_mw_sel": f"{mw['median_abs_delta_selected']:.3f}",
+            f"s1_{coh}_mw_unsel": f"{mw['median_abs_delta_unselected']:.3f}",
+            f"s1_{coh}_mw_nsel": f"{mw['n_selected_genes']:,}",
+            f"s1_{coh}_mw_nunsel": f"{mw['n_unselected_pool_genes']:,}",
+        })
+
     return {
+        **s1d,
         "n_perm": n_perm,
         "perm_p": f"{p_vals[0]:.4f}",
         "perm_p_all_equal": len(set(p_vals)) == 1,
@@ -523,6 +550,14 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         f'  <a href="{REPO_URL}/actions/workflows/ci.yml"><img src="{REPO_URL}/actions/workflows/ci.yml/badge.svg" alt="CI"></a>',
         "</p>",
         "",
+        "> **What this is.** `OralCell-Perturb-Bench` is an automated validation gate for biotech and dental research teams. "
+        f"It scores a single-cell AI model against real oral biopsies, and here it caught a {d['amp_ratio']} petri-dish-to-biopsy gap "
+        "before any wet-lab money was spent.",
+        ">",
+        "> **Benchmark harness: working** (cached, reproducible, tested, no GPU or model call at build time). "
+        f"**Model under test (`{data['exact_model_id']}`, zero-shot): falsified on effect size.** "
+        "A negative model result is the gate doing its job.",
+        "",
         "## The 15-second answer",
         "",
         f"I tested whether `{data['exact_model_id']}`, with no fine-tuning, can predict how real human oral cells change in two diseases:",
@@ -542,6 +577,16 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         f"(`{d['parse_d0']}`) beats CellGemma (`{d['parse_cg']}`), which wins on only {d['parse_wins']} of {d['n_perio']} cells; on the other three setups "
         f"CellGemma leads by only `{d['win_margin_min']}` to `{d['win_margin_max']}`. Predicted changes are {d['amp_peak_min']} to {d['amp_peak_max']} "
         f"smaller than the biopsy at their peak ({d['amp_ratio']} on OSCC `tahoe`: `{d['amp_true']}` versus `{d['amp_cg']}`).",
+        "",
+        "Three separate questions, scored separately so one failure cannot hide behind another:",
+        "",
+        "| Question | Stage | Answer | Evidence |",
+        "| :--- | :--- | :--- | :--- |",
+        f"| Did it pick genes that really change? | Stage 1 gene selection | Partly: enriched but sparse | Recall@100 `{d['s1_oscc_recall']}` vs `{d['s1_oscc_recall_null']}` "
+        f"for expression-matched random picks on OSCC ({d['s1_oscc_enrich']}), `{d['s1_perio_recall']}` vs `{d['s1_perio_recall_null']}` on periodontitis "
+        f"({d['s1_perio_enrich']}); perm `p = {d['s1_oscc_p']}` and `{d['s1_perio_p']}` |",
+        f"| Did it call the direction? | Stage 1 sign | No: close to a coin flip | {d['conc_oscc']} (OSCC) and {d['conc_perio']} (periodontitis) of emitted UP / DOWN calls match the biopsy |",
+        f"| Did it size the change? | Stage 2 amplitude | No | Predicted peaks {d['amp_peak_min']} to {d['amp_peak_max']} smaller than the biopsy ({d['amp_ratio']} on OSCC `tahoe`) |",
         "",
         "**Required input.** Single-cell RNA sequencing of a tissue biopsy "
         f"({d['n_genes']} genes per cell). Not a photo, saliva test, or radiograph. Research use only; not a diagnostic.",
@@ -567,6 +612,29 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         "",
         f"Across every emitted token (genes with zero true change excluded): OSCC {d['conc_oscc_n']} agree ({d['conc_oscc']}); "
         f"periodontitis {d['conc_perio_n']} ({d['conc_perio']}).",
+        "",
+    ]
+    lines += [
+        "## Stage 1 gene selection: did CellGemma pick genes that really change?",
+        "",
+        "This ignores sign and amplitude and asks only whether the genes CellGemma names are the genes the biopsy moves. "
+        f"Each cell's prompt lists its top 1,000 expressed genes; CellGemma names about {d['s1_oscc_per_cell']} (OSCC) and {d['s1_perio_per_cell']} "
+        f"(periodontitis) distinct genes per cell, and only {d['s1_oscc_in_prompt']} and {d['s1_perio_in_prompt']} of them come from that list. "
+        f"The null redraws, {d['s1_n_perm']:,} times, the same number of genes per cell at the same expression level: picks from the prompt come from "
+        "the same 100-rank bin of that cell's list, and picks outside it come from the same cohort-wide expression bin. "
+        "Computed from the cached responses alone (`scripts/compute_stage1_enrichment.py`, zero API calls).",
+        "",
+        f"| Cohort | Recall@{d['s1_top_k']} (CellGemma) | Recall@{d['s1_top_k']} (matched random) | Enrichment | Mean abs true change (CellGemma / random) | Top-{d['s1_top_k']} genes ever named | Perm p |",
+        "| :--- | ---: | ---: | ---: | :---: | ---: | ---: |",
+        f"| OSCC | `{d['s1_oscc_recall']}` | `{d['s1_oscc_recall_null']}` | {d['s1_oscc_enrich']} | `{d['s1_oscc_abs']}` / `{d['s1_oscc_abs_null']}` | {d['s1_oscc_ever']} | `{d['s1_oscc_p']}` |",
+        f"| Periodontitis | `{d['s1_perio_recall']}` | `{d['s1_perio_recall_null']}` | {d['s1_perio_enrich']} | `{d['s1_perio_abs']}` / `{d['s1_perio_abs_null']}` | {d['s1_perio_ever']} | `{d['s1_perio_p']}` |",
+        "",
+        f"Reading it: gene discovery is real but thin. On Recall@{d['s1_top_k']} CellGemma beats {d['s1_oscc_beaten']:,} (OSCC) and {d['s1_perio_beaten']:,} (periodontitis) "
+        f"of {d['s1_n_perm']:,} expression-matched random draws, yet the average cell still names only {d['s1_oscc_recall']} and {d['s1_perio_recall']} of the {d['s1_top_k']} most-changed genes. "
+        "Without expression matching the picture differs by cohort: counting each gene once, genes CellGemma ever named have a lower median absolute change "
+        f"than prompt genes it never named on OSCC (`{d['s1_oscc_mw_sel']}` vs `{d['s1_oscc_mw_unsel']}`, Mann-Whitney AUC {d['s1_oscc_mw_auc']}) and a higher one "
+        f"on periodontitis (`{d['s1_perio_mw_sel']}` vs `{d['s1_perio_mw_unsel']}`, AUC {d['s1_perio_mw_auc']}), because the most expressed OSCC genes carry the largest shifts "
+        "and CellGemma mostly names genes outside its prompt. Cells from one donor or tumour share picks, so the permutation p is conditional on these cells, not on new patients.",
         "",
     ]
     lines += ["## Pipeline", ""]

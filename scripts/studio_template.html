@@ -93,7 +93,15 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 .specimen { margin-top: 14px; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line-strong); background: var(--panel); font-size: 13px; color: var(--ink-2); max-width: 64ch; }
 .specimen b { color: var(--ink); }
 .specimen svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+.verdict-card.mixed .tag { background: var(--warn-tint); color: var(--warn); border: 1px solid var(--warn); }
 .verdict-card strong { display: block; font-size: 14px; }
+.exec-callout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px 18px; margin-bottom: 26px; border-radius: 12px; border: 1px solid var(--line-strong); border-left: 4px solid var(--accent-strong); background: var(--panel); box-shadow: var(--shadow); }
+.exec-callout p { margin: 0; font-size: 15px; color: var(--ink); max-width: 70ch; }
+.exec-status { display: grid; gap: 8px; }
+.exec-status div { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--ink-2); }
+.exec-status b { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.exec-status .ok b { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); }
+.exec-status .no b { background: var(--ink); color: var(--panel); }
 .verdict-card span.sub { font-size: 13px; color: var(--muted); }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
@@ -304,6 +312,7 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
   .brand-sub { display: none; }
   main { padding: 20px 16px 32px; }
   .hero-head { grid-template-columns: 1fr; gap: 18px; }
+  .exec-callout { grid-template-columns: 1fr; }
   .wb-grid { grid-template-columns: 1fr; }
   .rail { position: static; max-height: none; overflow: visible; }
   .audit-grid { grid-template-columns: 1fr; }
@@ -369,6 +378,13 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
 
 <main>
 <section class="hero" aria-labelledby="heroTitle">
+  <aside class="exec-callout" aria-label="What this project is">
+    <p><b>OralCell-Perturb-Bench is an automated validation gate for biotech and dental research teams.</b> It scores a single-cell AI model against real oral biopsies, and here it caught a {{D_AMP_RATIO}} petri-dish-to-biopsy gap before any wet-lab money was spent. A negative model result is the gate doing its job.</p>
+    <div class="exec-status">
+      <div class="ok"><b>HARNESS: WORKING</b><span>Cached, reproducible, tested; no GPU or model call on this page.</span></div>
+      <div class="no"><b>MODEL: FALSIFIED</b><span>{{MODEL_ID}} zero-shot fails on effect size.</span></div>
+    </div>
+  </aside>
   <div class="hero-head">
     <div>
       <span class="eyebrow">Zero-shot test of an AI cell model on oral biopsies</span>
@@ -377,6 +393,7 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
       <p class="specimen"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span><b>Required input:</b> single-cell RNA sequencing of a tissue biopsy. Not a photo, saliva test, or radiograph. <b>Research use only; not a diagnostic.</b> Every number here is read from cached results; nothing on this page calls a model.</span></p>
     </div>
     <div class="verdicts">
+      <div class="verdict-card mixed"><span class="tag">GENE CHOICE: THIN</span><div><strong>It names some genes that really change, but few of them.</strong><span class="sub">Against {{D_S1_N_PERM}} expression-matched random picks, the average cell names {{D_S1_OSCC_RECALL}} of the 100 most-changed OSCC genes versus {{D_S1_OSCC_RECALL_NULL}} by chance ({{D_S1_OSCC_ENRICH}}), and {{D_S1_PERIO_RECALL}} versus {{D_S1_PERIO_RECALL_NULL}} in periodontitis ({{D_S1_PERIO_ENRICH}}); p = {{D_S1_OSCC_P}} and {{D_S1_PERIO_P}}.</span></div></div>
       <div class="verdict-card pass"><span class="tag">TEST 1 PASSES</span><div><strong>Better than random, but the match is weak.</strong><span class="sub">Putting the predicted change on CellGemma's chosen genes beat {{D_PERM_BEATEN}} of {{D_N_PERM}} random placements (p = {{D_PERM_P}}) in {{D_N_SETUPS_PASS_PERM}} of 4 setups (on parse its change still beat random placements, though CellGemma lost to the baseline there). Yet its UP / DOWN calls match the biopsy direction for only {{D_CONC_OSCC}} (OSCC) and {{D_CONC_PERIO}} (periodontitis) of genes, close to a coin flip.</span></div></div>
       <div class="verdict-card fail"><span class="tag">TEST 2 FAILS</span><div><strong>Predicted effect sizes do not match the biopsy.</strong><span class="sub">Mean per-cell r stays {{D_R_MIN}} to {{D_R_MAX}} across setups (0 = no match, 1 = perfect; single cells span {{D_CELL_R_MIN}} to {{D_CELL_R_MAX}}). The baseline beats CellGemma on parse ({{D_PARSE_D0}} vs {{D_PARSE_CG}}; model ahead on {{D_PARSE_WINS}} of {{D_N_PERIO}} cells). Predicted changes are {{D_AMP_PEAK_MIN}} to {{D_AMP_PEAK_MAX}} smaller than the biopsy.</span></div></div>
     </div>

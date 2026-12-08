@@ -12,6 +12,10 @@
   <a href="https://github.com/DrCiroSmith/OralCell-Perturb-Bench/actions/workflows/ci.yml"><img src="https://github.com/DrCiroSmith/OralCell-Perturb-Bench/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
+> **What this is.** `OralCell-Perturb-Bench` is an automated validation gate for biotech and dental research teams. It scores a single-cell AI model against real oral biopsies, and here it caught a 22.7x petri-dish-to-biopsy gap before any wet-lab money was spent.
+>
+> **Benchmark harness: working** (cached, reproducible, tested, no GPU or model call at build time). **Model under test (`google/cellgemma-e4b`, zero-shot): falsified on effect size.** A negative model result is the gate doing its job.
+
 ## The 15-second answer
 
 I tested whether `google/cellgemma-e4b`, with no fine-tuning, can predict how real human oral cells change in two diseases:
@@ -23,6 +27,14 @@ The answer splits in two:
 
 1. **Better than random, but weak.** Placing the predicted change on the genes CellGemma chose beat 100 of 100 placements on random expressed genes (`p = 0.0099`) in 4 of 4 setups (on `parse` the model's own change still lowers r, only less than random placements do). This shows that gene placement matters, not that the biology is right: CellGemma's UP and DOWN calls agree with the biopsy direction for only 53% (OSCC) and 51% (periodontitis) of emitted genes, close to a coin flip.
 2. **Effect sizes fail.** Mean per-cell Pearson r stays between `0.0117` and `0.1343` across setups (single cells span `-0.1138` to `0.2208`). On `parse` the baseline (`0.1868`) beats CellGemma (`0.1343`), which wins on only 7 of 60 cells; on the other three setups CellGemma leads by only `0.0067` to `0.1065`. Predicted changes are 1.8x to 69.9x smaller than the biopsy at their peak (22.7x on OSCC `tahoe`: `8.05` versus `0.354`).
+
+Three separate questions, scored separately so one failure cannot hide behind another:
+
+| Question | Stage | Answer | Evidence |
+| :--- | :--- | :--- | :--- |
+| Did it pick genes that really change? | Stage 1 gene selection | Partly: enriched but sparse | Recall@100 `7.0%` vs `2.5%` for expression-matched random picks on OSCC (2.8x), `12.6%` vs `9.4%` on periodontitis (1.3x); perm `p = 0.001` and `0.001` |
+| Did it call the direction? | Stage 1 sign | No: close to a coin flip | 53% (OSCC) and 51% (periodontitis) of emitted UP / DOWN calls match the biopsy |
+| Did it size the change? | Stage 2 amplitude | No | Predicted peaks 1.8x to 69.9x smaller than the biopsy (22.7x on OSCC `tahoe`) |
 
 **Required input.** Single-cell RNA sequencing of a tissue biopsy (19,720 genes per cell). Not a photo, saliva test, or radiograph. Research use only; not a diagnostic.
 
@@ -52,6 +64,17 @@ The landmark oral genes CellGemma emits most often, scored against the true biop
 | Periodontitis | `ISG15` | `-0.330` | 34 | 0 | 0 / 34 |
 
 Across every emitted token (genes with zero true change excluded): OSCC 2,787 of 5,228 agree (53%); periodontitis 3,144 of 6,122 (51%).
+
+## Stage 1 gene selection: did CellGemma pick genes that really change?
+
+This ignores sign and amplitude and asks only whether the genes CellGemma names are the genes the biopsy moves. Each cell's prompt lists its top 1,000 expressed genes; CellGemma names about 123 (OSCC) and 109 (periodontitis) distinct genes per cell, and only 16% and 32% of them come from that list. The null redraws, 1,000 times, the same number of genes per cell at the same expression level: picks from the prompt come from the same 100-rank bin of that cell's list, and picks outside it come from the same cohort-wide expression bin. Computed from the cached responses alone (`scripts/compute_stage1_enrichment.py`, zero API calls).
+
+| Cohort | Recall@100 (CellGemma) | Recall@100 (matched random) | Enrichment | Mean abs true change (CellGemma / random) | Top-100 genes ever named | Perm p |
+| :--- | ---: | ---: | ---: | :---: | ---: | ---: |
+| OSCC | `7.0%` | `2.5%` | 2.8x | `0.861` / `0.602` | 62 | `0.001` |
+| Periodontitis | `12.6%` | `9.4%` | 1.3x | `0.304` / `0.267` | 85 | `0.001` |
+
+Reading it: gene discovery is real but thin. On Recall@100 CellGemma beats 1,000 (OSCC) and 1,000 (periodontitis) of 1,000 expression-matched random draws, yet the average cell still names only 7.0% and 12.6% of the 100 most-changed genes. Without expression matching the picture differs by cohort: counting each gene once, genes CellGemma ever named have a lower median absolute change than prompt genes it never named on OSCC (`0.296` vs `0.548`, Mann-Whitney AUC 0.40) and a higher one on periodontitis (`0.067` vs `0.047`, AUC 0.55), because the most expressed OSCC genes carry the largest shifts and CellGemma mostly names genes outside its prompt. Cells from one donor or tumour share picks, so the permutation p is conditional on these cells, not on new patients.
 
 ## Pipeline
 

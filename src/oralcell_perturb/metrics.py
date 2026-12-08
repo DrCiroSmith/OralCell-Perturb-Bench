@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Sequence
 
 import numpy as np
@@ -68,6 +69,34 @@ def recall_at_k(
     top_pred = set(predicted_genes[:k])
     targets = set(target_genes)
     return float(len(top_pred & targets) / len(targets))
+
+
+def mann_whitney_u(x: Sequence[float], y: Sequence[float]) -> dict[str, float]:
+    """Two-sample Mann-Whitney U in pure NumPy (normal approximation with tie correction).
+
+    Returns U for ``x``, the common-language effect size ``auc = U / (n_x * n_y)``
+    (probability that a random ``x`` exceeds a random ``y``, ties counted as half),
+    the tie-corrected z score, and the two-sided p-value.
+    """
+    xa = np.asarray(x, dtype=np.float64).ravel()
+    ya = np.asarray(y, dtype=np.float64).ravel()
+    n1, n2 = xa.size, ya.size
+    if n1 == 0 or n2 == 0:
+        raise ValueError("Both samples must be non-empty.")
+    pooled = np.concatenate([xa, ya])
+    ranks = _rankdata_average(pooled)
+    u = float(np.sum(ranks[:n1]) - n1 * (n1 + 1) / 2.0)
+    n = n1 + n2
+    _, counts = np.unique(pooled, return_counts=True)
+    tie_term = float(np.sum(counts.astype(np.float64) ** 3 - counts))
+    var = n1 * n2 / 12.0 * ((n + 1) - tie_term / (n * (n - 1))) if n > 1 else 0.0
+    mu = n1 * n2 / 2.0
+    if var <= 0.0:
+        z, p = 0.0, 1.0
+    else:
+        z = (u - mu) / math.sqrt(var)
+        p = min(1.0, math.erfc(abs(z) / math.sqrt(2.0)))
+    return {"u": u, "auc": u / (n1 * n2), "z": z, "p_two_sided": p, "n_x": float(n1), "n_y": float(n2)}
 
 
 def exact_permutation_pvalue(
