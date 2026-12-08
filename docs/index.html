@@ -13,11 +13,11 @@
 :root {
   --bg: #F6F5F1; --panel: #FFFFFF; --surface: #F1EFE9; --surface-2: #EAE7DF;
   --line: #E2DFD6; --line-strong: #CFCBC0;
-  --ink: #0F172A; --ink-2: #334155; --muted: #64748B; --faint: #94A3B8;
+  --ink: #0F172A; --ink-2: #334155; --muted: #5B6577; --faint: #94A3B8;
   --accent: #0D9488; --accent-strong: #0F766E; --accent-tint: rgba(13,148,136,0.10); --accent-border: rgba(13,148,136,0.32);
-  --up: #059669; --up-tint: rgba(5,150,105,0.12);
-  --down: #E11D48; --down-tint: rgba(225,29,72,0.10);
-  --warn: #D97706; --warn-tint: rgba(217,119,6,0.11);
+  --up: #047857; --up-tint: rgba(4,120,87,0.12);
+  --down: #BE123C; --down-tint: rgba(190,18,60,0.10);
+  --warn: #B45309; --warn-tint: rgba(180,83,9,0.11);
   --slate: #64748B;
   --donor-a: #4F46E5; --donor-b: #0284C7; --donor-c: #A16207;
   --model: #0F172A;
@@ -37,7 +37,7 @@
   --ink: #E8EDF5; --ink-2: #C3CCDA; --muted: #8C9AB0; --faint: #5E6C84;
   --accent: #14B8A6; --accent-strong: #2DD4BF; --accent-tint: rgba(20,184,166,0.13); --accent-border: rgba(20,184,166,0.36);
   --up: #10B981; --up-tint: rgba(16,185,129,0.15);
-  --down: #F43F5E; --down-tint: rgba(244,63,94,0.14);
+  --down: #FB7185; --down-tint: rgba(251,113,133,0.14);
   --warn: #F59E0B; --warn-tint: rgba(245,158,11,0.13);
   --slate: #94A3B8;
   --donor-a: #A5B4FC; --donor-b: #38BDF8; --donor-c: #FACC15;
@@ -188,6 +188,7 @@ main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 40px; }
 .cell-metrics div { background: var(--panel); padding: 8px 10px; }
 .cell-metrics dt { font-size: 11px; color: var(--muted); }
 .cell-metrics dd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 650; }
+.map-list { display: none; }
 .cell-metrics dd.up { color: var(--up); } .cell-metrics dd.down { color: var(--down); }
 .sig { padding: 9px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; }
 .sig b { display: block; font-size: 13px; }
@@ -347,6 +348,18 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
   .stage-item p { font-size: 12.5px; color: var(--ink-2); }
   .stage-item .step { font-family: var(--font-mono); font-size: 11px; color: var(--accent-strong); font-weight: 600; }
   svg.narrowable { min-width: 0 !important; }
+  .map-wrap svg.wide { min-width: 0; }
+  .map-wrap.pan { -webkit-mask-image: none; mask-image: none; }
+  .swipe.map-swipe { display: none; }
+  .map-list { display: grid; gap: 10px; margin: 12px 18px 4px; }
+  .map-list section { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--panel); }
+  .map-list h4 { margin: 0 0 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--ink-2); }
+  .map-list h4 span { color: var(--muted); font-weight: 500; }
+  .map-list .genes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .map-list button { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .map-list button.up { background: var(--up-tint); color: var(--up); border-color: var(--up); }
+  .map-list button.down { background: var(--down-tint); color: var(--down); border-color: var(--down); }
+  .map-list button.wrong { border-style: dashed; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -393,9 +406,9 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
       <p class="specimen"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span><b>Required input:</b> single-cell RNA sequencing of a tissue biopsy. Not a photo, saliva test, or radiograph. <b>Research use only; not a diagnostic.</b> Every number here is read from cached results; nothing on this page calls a model.</span></p>
     </div>
     <div class="verdicts">
-      <div class="verdict-card mixed"><span class="tag">GENE CHOICE: THIN</span><div><strong>It names some genes that really change, but few of them.</strong><span class="sub">Against 1000 expression-matched random picks, the average cell names 7.0% of the 100 most-changed OSCC genes versus 2.5% by chance (2.8x), and 12.6% versus 9.4% in periodontitis (1.3x); p = 0.001 and 0.001.</span></div></div>
-      <div class="verdict-card pass"><span class="tag">TEST 1 PASSES</span><div><strong>Better than random, but the match is weak.</strong><span class="sub">Putting the predicted change on CellGemma's chosen genes beat 100 of 100 random placements (p = 0.0099) in 4 of 4 setups (on parse its change still beat random placements, though CellGemma lost to the baseline there). Yet its UP / DOWN calls match the biopsy direction for only 53% (OSCC) and 51% (periodontitis) of genes, close to a coin flip.</span></div></div>
-      <div class="verdict-card fail"><span class="tag">TEST 2 FAILS</span><div><strong>Predicted effect sizes do not match the biopsy.</strong><span class="sub">Mean per-cell r stays 0.0117 to 0.1343 across setups (0 = no match, 1 = perfect; single cells span -0.1138 to 0.2208). The baseline beats CellGemma on parse (0.1868 vs 0.1343; model ahead on 7 of 60 cells). Predicted changes are 1.8x to 69.9x smaller than the biopsy.</span></div></div>
+      <div class="verdict-card mixed"><span class="tag">MODEL GENE CHOICE: THIN</span><div><strong>It names some genes that really change, but few of them.</strong><span class="sub">Against 1000 expression-matched random picks, the average cell names 7.0% of the 100 most-changed OSCC genes versus 2.5% by chance (2.8x), and 12.6% versus 9.4% in periodontitis (1.3x); p = 0.001 and 0.001.</span></div></div>
+      <div class="verdict-card pass"><span class="tag">MODEL TEST 1: PASSES</span><div><strong>Better than random, but the match is weak.</strong><span class="sub">Putting the predicted change on CellGemma's chosen genes beat 100 of 100 random placements (p = 0.0099) in 4 of 4 setups (on parse its change still beat random placements, though CellGemma lost to the baseline there). Yet its UP / DOWN calls match the biopsy direction for only 53% (OSCC) and 51% (periodontitis) of genes, close to a coin flip.</span></div></div>
+      <div class="verdict-card fail"><span class="tag">MODEL TEST 2: FAILS</span><div><strong>Predicted effect sizes do not match the biopsy.</strong><span class="sub">Mean per-cell r stays 0.0117 to 0.1343 across setups (0 = no match, 1 = perfect; single cells span -0.1138 to 0.2208). The baseline beats CellGemma on parse (0.1868 vs 0.1343; model ahead on 7 of 60 cells). Predicted changes are 1.8x to 69.9x smaller than the biopsy.</span></div></div>
     </div>
   </div>
 
@@ -1016,8 +1029,9 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
           </div>
           <div class="legend"><span><i style="background:#10B981"></i>UP call</span><span><i style="background:#E11D48"></i>DOWN call</span><span><i style="background:#334155"></i>not called</span><span>ring: right direction vs biopsy</span><span>+n / -n: landmark genes called the right / wrong way</span></div>
         </div>
-        <span class="swipe">Swipe sideways to pan the cell map</span>
+        <span class="swipe map-swipe">Swipe sideways to pan the cell map</span>
         <div class="map-wrap figure-scroll pan"><svg id="mapSvg" class="map-svg wide" viewBox="0 0 920 430" role="img" aria-label="Oral cell compartment map"></svg></div>
+        <div class="map-list" id="mapList" aria-label="Cell map compartments as a list"></div>
         <div class="inspector" id="inspector" aria-live="polite"></div>
       </article>
 
@@ -1614,6 +1628,25 @@ const META = {"run_id":"d800bf55-da91-48d6-94c2-c9c82b1395a5","dataset_sha256":"
         pg.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.gene = g; renderMap(); renderInspector(); renderScatter(); } });
         x += w + 7;
       });
+    });
+    const list = $("#mapList"); list.innerHTML = "";
+    COMPARTMENTS.forEach((cp) => {
+      const cc = counts[cp.id];
+      const sec = document.createElement("section");
+      const h = document.createElement("h4");
+      h.textContent = cp.title + " ";
+      const n = document.createElement("span"); n.textContent = "+" + cc.up + " -" + cc.dn; h.appendChild(n);
+      const box = document.createElement("div"); box.className = "genes";
+      cp.genes.forEach((g) => {
+        const st = geneState(c, g), right = callRight(state.cohort, c, g);
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = g;
+        b.className = st + (right === false ? " wrong" : "");
+        b.setAttribute("aria-label", g + " " + st + (right === null ? "" : right ? ", right direction" : ", wrong direction"));
+        b.addEventListener("click", () => { state.gene = g; renderMap(); renderInspector(); renderScatter(); });
+        box.appendChild(b);
+      });
+      sec.appendChild(h); sec.appendChild(box); list.appendChild(sec);
     });
     const lit = Object.keys(GENE_INFO).filter((g) => geneState(c, g) !== "none");
     const nRight = lit.filter((g) => callRight(state.cohort, c, g) === true).length;
