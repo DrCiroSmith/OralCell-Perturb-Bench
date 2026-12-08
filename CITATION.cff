@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite it with the metadata below."
+title: "OralCell-Perturb-Bench: a falsification benchmark for single-cell perturbation models on human oral biopsies"
+type: software
+authors:
+  - family-names: Castrellon
+    given-names: Roi
+version: 1.0.0
+date-released: "2026-12-08"
+license: MIT
+repository-code: "https://github.com/DrCiroSmith/OralCell-Perturb-Bench"
+url: "https://drcirosmith.github.io/OralCell-Perturb-Bench/"
+abstract: >-
+  OralCell-Perturb-Bench is a cached, reproducible validation gate that scores
+  zero-shot single-cell perturbation models against real human oral biopsy
+  single-cell RNA sequencing. It separates Stage 1 gene selection, Stage 1 sign
+  prediction, and Stage 2 decoder amplitude, and tests each against
+  pre-registered null baselines. Version 1.0.0 evaluates google/cellgemma-e4b on
+  OSCC partial-EMT cells (GSE103322) and gingival leukocytes in health versus
+  severe periodontitis (GSE164241).
+keywords:
+  - single-cell RNA sequencing
+  - perturbation prediction
+  - foundation model evaluation
+  - oral squamous cell carcinoma
+  - periodontitis
+  - falsification
+references:
+  - type: article
+    title: "Single-Cell Transcriptomic Analysis of Primary and Metastatic Tumor Ecosystems in Head and Neck Cancer"
+    authors:
+      - family-names: Puram
+        given-names: Sidharth V.
+    journal: Cell
+    year: 2017
+    notes: "GEO accession GSE103322; PMID 29198524"
+  - type: article
+    title: "Human oral mucosa cell atlas reveals a stromal-neutrophil axis regulating tissue immunity"
+    authors:
+      - family-names: Williams
+        given-names: Drake Winslow
+    journal: Cell
+    year: 2021
+    notes: "GEO accession GSE164241; PMID 34129837"
