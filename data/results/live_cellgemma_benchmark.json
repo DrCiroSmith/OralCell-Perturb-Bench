@@ -121,8 +121,7 @@
           "median_abs_delta_unselected": 0.5477,
           "n_selected_genes": 2018,
           "n_unselected_pool_genes": 4917,
-          "p_two_sided": 6.42e-41,
-          "z": -13.4
+          "note": "Descriptive only: genes are co-regulated and not independent observations, so no p-value is reported. Not expression-matched."
         },
         "mean_abs_true_delta": {
           "null_mean": 0.6024,
@@ -152,8 +151,7 @@
           "median_abs_delta_unselected": 0.047,
           "n_selected_genes": 1984,
           "n_unselected_pool_genes": 6327,
-          "p_two_sided": 5.22e-13,
-          "z": 7.22
+          "note": "Descriptive only: genes are co-regulated and not independent observations, so no p-value is reported. Not expression-matched."
         },
         "mean_abs_true_delta": {
           "null_mean": 0.267,

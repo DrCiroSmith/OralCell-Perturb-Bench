@@ -635,7 +635,7 @@ def build_readme(data: dict[str, Any], payload: dict[str, Any], d: dict[str, Any
         "Without expression matching the picture differs by cohort: counting each gene once, genes CellGemma ever named have a lower median absolute change "
         f"than prompt genes it never named on OSCC (`{d['s1_oscc_mw_sel']}` vs `{d['s1_oscc_mw_unsel']}`, Mann-Whitney AUC {d['s1_oscc_mw_auc']}) and a higher one "
         f"on periodontitis (`{d['s1_perio_mw_sel']}` vs `{d['s1_perio_mw_unsel']}`, AUC {d['s1_perio_mw_auc']}), because the most expressed OSCC genes carry the largest shifts "
-        "and CellGemma mostly names genes outside its prompt. Cells from one donor or tumour share picks, so the permutation p is conditional on these cells, not on new patients.",
+        "and CellGemma mostly names genes outside its prompt. This unmatched contrast is descriptive only (genes are co-regulated, not independent, so it carries no p-value). Cells from one donor or tumour share picks, so the permutation p is conditional on these cells, not on new patients.",
         "",
     ]
     lines += ["## Pipeline", ""]

@@ -16,8 +16,9 @@ from the same cohort-wide expression bin (mean input expression, 20 quantile bin
 This holds expression level fixed, so a model that only echoes highly expressed genes does not pass.
 p = (k + 1) / (n + 1) with k the number of null draws at or above the observed value.
 
-A gene-level Mann-Whitney test (each gene counted once: ever selected versus in some pool but never
-selected) is reported as a descriptive effect size; it is not expression-matched.
+A gene-level contrast (each gene counted once: ever selected versus in some pool but never selected)
+is reported as the Mann-Whitney AUC and the two medians. It is descriptive only: genes are co-regulated
+and not independent observations, so no z score or p-value is exported. It is not expression-matched.
 """
 
 from __future__ import annotations
@@ -160,8 +161,8 @@ def _cohort(cache: DiskResponseCache, model_id: str, gens: list[dict[str, Any]],
             "median_abs_delta_selected": round(float(np.median(abs_true[ever])), 4),
             "median_abs_delta_unselected": round(float(np.median(abs_true[never])), 4),
             "auc": round(mw["auc"], 4),
-            "z": round(mw["z"], 2),
-            "p_two_sided": float(f"{mw['p_two_sided']:.3g}"),
+            "note": ("Descriptive only: genes are co-regulated and not independent observations, "
+                     "so no p-value is reported. Not expression-matched."),
         },
     }
 

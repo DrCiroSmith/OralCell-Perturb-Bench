@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-08
+
+### Changed
+- Studio hero cards now follow the three README questions: MODEL GENE CHOICE: THIN, MODEL SIGN: COIN FLIP, and MODEL EFFECT SIZE: FAILS. The permutation result is stated as a narrow gene-placement check with no pass tag, and two metric cards drop their test numbers.
+
+### Fixed
+- `PROTOCOL.md` section 6.1 pointed to a results file that does not exist; it now names the `stage1_gene_selection` key in the two results files.
+
+### Removed
+- The z score and p-value of the gene-level Mann-Whitney contrast from the exported results. Genes are co-regulated and not independent, so the AUC and medians are reported as descriptive only.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

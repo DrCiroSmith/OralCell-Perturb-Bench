@@ -64,6 +64,9 @@ def test_stage1_provenance_matches_live_run() -> None:
         n = s1["n_permutations"]
         assert math.isclose(rc["perm_p"], round((rc["null_at_or_above"] + 1) / (n + 1), 4))
         assert 0.0 <= rc["observed_mean"] <= 1.0
+        mw = c["gene_level_mann_whitney"]
+        assert not {"z", "p_two_sided"} & mw.keys(), "gene-level contrast must stay descriptive"
+        assert "Descriptive only" in mw["note"]
 
 
 def test_stage1_numbers_published() -> None:
