@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-08
+
+### Added
+- Anime.js 5.0.1 (MIT) vendored at `docs/vendor/anime.min.js` with its license at `docs/vendor/anime.LICENSE.md`. The studio loads it from the repository, with no CDN request and no API or GPU call.
+- Four studio motion sequences in `scripts/studio_template.html`: an mRNA droplet and Stage 1 token stream running the five-step pipeline rail on first view and on step selection; a signaling wave across the virtual oral cell (nucleus, keratins, junctions, MHC surface, invasive ECM) with called gene pills brightening at `stagger(14)` when the cell or disease changes; beeswarm marks gliding between decoders, rings closing on a selected cell, and Top-100 scatter points and amplitude bars revealed on scroll; and entrances for the 101-bar permutation strip, the parse baseline bars, the shrinkage bars, and the coin-flip bars.
+- `tests/test_vendor_offline.py`: checks the vendored file's checksum, MIT header, and license file, that the studio loads it by relative path, and that the page has no external script source.
+
+### Changed
+- Every sequence tweens toward the geometry already written from the results JSON and then writes the exact attribute strings and labels back, so the settled page is identical to the static one. With `prefers-reduced-motion: reduce`, `?motion=off`, printing, or no script, nothing animates and the page renders its final state at once. In-page scrolling also drops smooth scrolling under those conditions.
+
 ## [1.0.1] - 2026-12-08
 
 ### Changed

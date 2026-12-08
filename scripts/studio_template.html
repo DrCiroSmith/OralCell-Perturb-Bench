@@ -361,6 +361,7 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
   .map-list button.down { background: var(--down-tint); color: var(--down); border-color: var(--down); }
   .map-list button.wrong { border-style: dashed; }
 }
+.pipe-fx, .map-fx { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -418,6 +419,7 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
 <g id="schemRoot">
 {{SCHEMATIC_SVG}}
 </g>
+<g id="pipeTrace" aria-hidden="true"></g>
       </svg>
     </div>
     <div class="stage-detail" id="stageDetail" aria-live="polite"></div>
@@ -678,6 +680,7 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
 </footer>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 
+<script src="vendor/anime.min.js"></script>
 <script>
 const RESULTS = {{RESULTS_JSON}};
 const PAYLOAD = {{PAYLOAD_JSON}};
@@ -847,7 +850,7 @@ const META = {{META_JSON}};
   }
   $$(".topbar .seg button").forEach((b) => b.addEventListener("click", () => {
     setView(b.dataset.view);
-    $("#" + (b.dataset.view === "audit" ? "view-audit" : "view-workbench")).scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#" + (b.dataset.view === "audit" ? "view-audit" : "view-workbench")).scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }));
 
   /* ---------------- Tooltip ---------------- */
@@ -861,6 +864,95 @@ const META = {{META_JSON}};
     tip.style.left = x + "px"; tip.style.top = y + "px";
   }
   const hideTip = () => tip.classList.remove("on");
+
+  /* ---------------- Motion: vendored Anime.js (docs/vendor/anime.min.js) ---------------- */
+  // Every renderer writes the final, data-exact geometry first. A sequence then tweens from a start
+  // state back to those attribute strings and, on completion or cancellation, writes the captured
+  // strings back verbatim. With prefers-reduced-motion: reduce, ?motion=off, printing, or no Anime.js,
+  // nothing animates and the static geometry is already final.
+  const M = { A: window.anime || null, off: qs.get("motion") === "off", printing: false, live: {}, seen: {}, waiting: {}, last: {}, io: null,
+    rm: window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false } };
+  const motionOn = () => !!(M.A && M.A.animate) && !M.off && !M.rm.matches && !M.printing;
+  const scrollBehavior = () => motionOn() ? "smooth" : "auto";
+  function markMotion() { document.documentElement.setAttribute("data-motion", motionOn() ? "on" : "off"); }
+  // Capture exact attribute strings (and optionally text) so a tween restores them byte for byte.
+  function keep(nodes, names, text) {
+    const saved = nodes.map((n) => ({ n: n, a: names.map((k) => n.getAttribute(k)), t: text ? n.textContent : null }));
+    return () => saved.forEach((s) => {
+      names.forEach((k, j) => { if (s.a[j] === null) s.n.removeAttribute(k); else s.n.setAttribute(k, s.a[j]); });
+      if (text) s.n.textContent = s.t;
+    });
+  }
+  function stopMotion(group) {
+    const x = M.live[group];
+    if (!x) return;
+    delete M.live[group];
+    try { x.anim.cancel(); } catch (e) { /* already settled */ }
+    x.finish();
+  }
+  function finishAllMotion() { Object.keys(M.live).forEach(stopMotion); }
+  // n items share one Anime.js animation over plain objects; frame(i, t) paints item i at eased progress t.
+  // o.delay(i) gives each item its start offset; o.restore() snaps to the exact final state; o.done() removes overlays.
+  function tween(group, o) {
+    stopMotion(group);
+    if (!motionOn() || !o.n) { o.restore(); if (o.done) o.done(); return null; }
+    const objs = [];
+    for (let i = 0; i < o.n; i++) objs.push({ t: 0, d: o.delay ? o.delay(i) : 0 });
+    let over = false;
+    const finish = () => { if (over) return; over = true; o.restore(); if (o.done) o.done(); };
+    const paint = () => { for (let i = 0; i < objs.length; i++) o.frame(i, objs[i].t); };
+    let anim = null;
+    try {
+      paint();
+      anim = M.A.animate(objs, { t: 1, duration: o.duration, delay: (ob) => ob.d, ease: o.ease || "outCubic", autoplay: !o.armed,
+        onUpdate: paint,
+        onComplete: () => { if (M.live[group] && M.live[group].anim === anim) delete M.live[group]; finish(); } });
+    } catch (e) {
+      M.off = true; markMotion(); finish(); return null;
+    }
+    M.live[group] = { anim: anim, finish: finish };
+    return anim;
+  }
+  // Arm a sequence in its start state and play it the first time its box scrolls into view.
+  function whenSeen(group, box, arm) {
+    if (!motionOn() || !box) return;
+    const anim = arm();
+    if (!anim) return;
+    if (!("IntersectionObserver" in window)) { M.seen[group] = true; anim.play(); return; }
+    if (!M.io) M.io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      Object.keys(M.waiting).forEach((g) => {
+        const w = M.waiting[g];
+        if (w.box !== e.target) return;
+        delete M.waiting[g]; M.seen[g] = true;
+        if (M.live[g] && M.live[g].anim === w.anim) w.anim.play();
+      });
+      if (!Object.keys(M.waiting).some((g) => M.waiting[g].box === e.target)) M.io.unobserve(e.target);
+    }), { threshold: 0.2 });
+    M.waiting[group] = { box: box, anim: anim };
+    M.io.observe(box);
+  }
+  // Entry on first view; afterwards replay only when the data key changes (not on resize or font reflow).
+  function chartMotion(group, box, key, play) {
+    const prev = M.last[group];
+    M.last[group] = key;
+    if (!motionOn()) return;
+    if (!M.seen[group]) { whenSeen(group, box, () => play(true)); return; }
+    if (prev !== key) play(false);
+  }
+  // Count a label up to its final number, keeping its prefix, suffix, and decimals.
+  function countText(node) {
+    const s = node.textContent, m = /(-?\d+(?:\.\d+)?)/.exec(s);
+    if (!m) return () => {};
+    const v = parseFloat(m[1]), dec = (m[1].split(".")[1] || "").length;
+    return (t) => { node.textContent = s.slice(0, m.index) + (v * t).toFixed(dec) + s.slice(m.index + m[1].length); };
+  }
+  const num = (n, k) => parseFloat(n.getAttribute(k));
+  markMotion();
+  const onRm = () => { if (!motionOn()) finishAllMotion(); markMotion(); };
+  if (M.rm.addEventListener) M.rm.addEventListener("change", onRm); else if (M.rm.addListener) M.rm.addListener(onRm);
+  addEventListener("beforeprint", () => { M.printing = true; finishAllMotion(); markMotion(); });
+  addEventListener("afterprint", () => { M.printing = false; markMotion(); });
 
   /* ---------------- Hero: schematic detail and KPI sparks ---------------- */
   const STAGES = [
@@ -877,12 +969,68 @@ const META = {{META_JSON}};
       '<div><span class="step">STEP ' + (i + 1) + ' OF 5</span><h3>' + s.t + '</h3><p>' + s.what + '</p></div></div>').join("");
   }
   function renderStage(i) {
+    const prev = state.stage;
     state.stage = i;
     $$(".stage-col").forEach((g) => g.classList.toggle("active", Number(g.dataset.stage) === i));
     const s = STAGES[i];
     $("#stageDetail").innerHTML = '<div><span class="step">STEP ' + (i + 1) + ' OF 5</span><h3>' + s.t + '</h3></div>' +
       '<div><span class="k">What happens</span><p>' + s.what + '</p></div>' +
       '<div><span class="k">In this benchmark</span><p>' + s.data + '</p></div>';
+    renderPipe();
+    if (M.seen.pipe) animatePipe(prev, i, false);
+  }
+
+  // Pipeline trace under the five panels: a progress rail from Step 1 to the selected step.
+  const PIPE_X = (v) => 132 + v * 234, PIPE_Y = 227, PIPE_LEN = 936;
+  function renderPipe() {
+    const g = $("#pipeTrace"); if (!g) return;
+    clear(g);
+    const s = state.stage;
+    el("path", { d: "M132 227 H1068", fill: "none", stroke: "var(--line-strong)", "stroke-width": 2, "stroke-linecap": "round" }, g);
+    el("path", { class: "pipe-prog", d: "M132 227 H1068", fill: "none", stroke: "var(--accent)", "stroke-width": 2.6,
+      "stroke-dasharray": PIPE_LEN + " " + PIPE_LEN, "stroke-dashoffset": String(PIPE_LEN - 234 * s) }, g);
+    for (let i = 0; i < 5; i++) el("circle", { class: "pipe-node", cx: PIPE_X(i), cy: PIPE_Y, r: 4.5,
+      fill: i <= s ? "var(--accent)" : "var(--panel)", stroke: i <= s ? "var(--accent)" : "var(--line-strong)", "stroke-width": 1.6 }, g);
+  }
+  // An mRNA droplet runs the rail from step `from` to step `to`, trailed by a stream of four Stage 1 tokens.
+  function animatePipe(from, to, armed) {
+    const g = $("#pipeTrace");
+    if (!g || !motionOn()) return null;
+    const prog = $(".pipe-prog", g), nodes = $$(".pipe-node", g);
+    const restore = keep([prog].concat(nodes), ["stroke-dashoffset", "fill", "stroke"]);
+    const fx = el("g", { class: "pipe-fx" }, g);
+    const drop = el("circle", { cx: PIPE_X(from), cy: PIPE_Y, r: 6.5, fill: "var(--accent)", stroke: "var(--panel)", "stroke-width": 2 }, fx);
+    const toks = [0, 1, 2, 3].map(() => el("rect", { x: PIPE_X(from) - 3, y: PIPE_Y - 3.5, width: 6, height: 7, rx: 1.5, fill: "var(--accent-strong)", opacity: 0 }, fx));
+    const ring = el("circle", { cx: PIPE_X(to), cy: PIPE_Y, r: 4.5, fill: "none", stroke: "var(--accent)", "stroke-width": 1.6, opacity: 0 }, fx);
+    const stg = M.A.stagger(70, { start: 90 });
+    const tokObjs = toks.map(() => ({}));
+    return tween("pipe", {
+      n: 1 + toks.length, armed: armed, duration: 380 + 300 * Math.abs(to - from), ease: "inOutCubic",
+      delay: (i) => i === 0 ? 0 : stg(tokObjs[i - 1], i - 1, tokObjs),
+      frame: (i, t) => {
+        const pos = from + (to - from) * t, x = PIPE_X(pos).toFixed(2);
+        if (i > 0) {
+          const tk = toks[i - 1];
+          tk.setAttribute("x", (PIPE_X(pos) - 3).toFixed(2));
+          tk.setAttribute("opacity", t > 0 && t < 1 ? (0.85 * Math.sin(Math.PI * t)).toFixed(3) : 0);
+          return;
+        }
+        drop.setAttribute("cx", x);
+        drop.setAttribute("opacity", t < 0.88 ? 1 : ((1 - t) / 0.12).toFixed(3));
+        prog.setAttribute("stroke-dashoffset", (PIPE_LEN - 234 * pos).toFixed(2));
+        // A node is lit once the droplet has reached it, in either direction of travel.
+        nodes.forEach((n, k) => {
+          const on = k <= pos + 1e-6;
+          n.setAttribute("fill", on ? "var(--accent)" : "var(--panel)");
+          n.setAttribute("stroke", on ? "var(--accent)" : "var(--line-strong)");
+        });
+        const u = t < 0.72 ? 0 : (t - 0.72) / 0.28;
+        ring.setAttribute("r", (4.5 + 11 * u).toFixed(2));
+        ring.setAttribute("opacity", u > 0 ? (0.8 * (1 - u)).toFixed(3) : 0);
+      },
+      restore: restore,
+      done: () => fx.remove()
+    });
   }
   $$(".stage-col").forEach((g) => {
     g.addEventListener("click", () => renderStage(Number(g.dataset.stage)));
@@ -897,8 +1045,8 @@ const META = {{META_JSON}};
       const y = 6 + i * 20;
       el("text", { x: 0, y: y + 9 }, svg, r.label);
       el("rect", { x: x0, y: y, width: w, height: 11, rx: 2, fill: "var(--surface-2)" }, svg);
-      el("rect", { x: x0, y: y, width: Math.max(2, w * r.v / maxV).toFixed(1), height: 11, rx: 2, fill: r.fill }, svg);
-      el("text", { x: 240, y: y + 9, "text-anchor": "end", class: "em" }, svg, r.txt);
+      el("rect", { x: x0, y: y, width: Math.max(2, w * r.v / maxV).toFixed(1), height: 11, rx: 2, fill: r.fill, class: "kb" }, svg);
+      el("text", { x: 240, y: y + 9, "text-anchor": "end", class: "em kt" }, svg, r.txt);
     });
   }
   function renderKpis() {
@@ -907,7 +1055,7 @@ const META = {{META_JSON}};
     el("text", { x: 0, y: 12 }, perm, DERIVED.n_perm + " random placements");
     for (let i = 0; i < n; i++) {
       const obs = i === n - 1;
-      el("rect", { x: (i * 236 / n).toFixed(2), y: obs ? 16 : 24, width: obs ? 3 : 1.3, height: obs ? 22 : 12, rx: 0.6, fill: obs ? "var(--ink)" : "var(--faint)" }, perm);
+      el("rect", { x: (i * 236 / n).toFixed(2), y: obs ? 16 : 24, width: obs ? 3 : 1.3, height: obs ? 22 : 12, rx: 0.6, fill: obs ? "var(--ink)" : "var(--faint)", class: "pb" }, perm);
     }
     el("text", { x: 240, y: 53, "text-anchor": "end", class: "em" }, perm, "observed score: rank 1 of " + n);
     const r = RESULTS["periodontitis_immune/parse"];
@@ -926,11 +1074,41 @@ const META = {{META_JSON}};
       const y = 6 + i * 20, x0 = 78, w = 120, share = c.concordant / c.tokens;
       el("text", { x: 0, y: y + 9 }, co, lab);
       el("rect", { x: x0, y: y, width: w, height: 11, rx: 2, fill: "var(--surface-2)" }, co);
-      el("rect", { x: x0, y: y, width: (w * share).toFixed(1), height: 11, rx: 2, fill: "var(--model)" }, co);
+      el("rect", { x: x0, y: y, width: (w * share).toFixed(1), height: 11, rx: 2, fill: "var(--model)", class: "kb" }, co);
       el("line", { x1: x0 + w / 2, y1: y - 2, x2: x0 + w / 2, y2: y + 13, stroke: "var(--warn)", "stroke-width": 1.5, "stroke-dasharray": "2 2" }, co);
-      el("text", { x: x0 + w + 6, y: y + 9, class: "em" }, co, Math.round(100 * share) + "%");
+      el("text", { x: x0 + w + 6, y: y + 9, class: "em kt" }, co, Math.round(100 * share) + "%");
     });
     el("text", { x: 138, y: 53, "text-anchor": "middle" }, co, "dashed line: coin flip, 50%");
+    whenSeen("kpi", $(".kpi-grid"), () => kpiMotion(true));
+  }
+  // The 101-bar rank strip rises left to right (the observed score last), then each card's bars grow
+  // and their labels count up, settling on the exact strings written from the results JSON.
+  function kpiMotion(armed) {
+    const perm = $$(".pb", $("#kpiPerm"));
+    const cards = ["#kpiD0", "#kpiAmp", "#kpiCohort"].map((id) => ({ bars: $$(".kb", $(id)), txts: $$(".kt", $(id)) }));
+    const rows = [];
+    cards.forEach((c, ci) => c.bars.forEach((b, ri) => rows.push({ bar: b, w: num(b, "width"), count: countText(c.txts[ri]), d: 260 + ci * 140 + ri * 90 })));
+    const pf = perm.map((b) => ({ y: num(b, "y"), h: num(b, "height") }));
+    const restore = keep(perm.concat(rows.map((r) => r.bar)), ["y", "height", "width"]);
+    const restoreTxt = keep(cards.reduce((a, c) => a.concat(c.txts), []), [], true);
+    const stg = M.A.stagger(5);
+    const permObjs = perm.map(() => ({}));
+    return tween("kpi", {
+      n: perm.length + rows.length, armed: armed, duration: 720, ease: "outCubic",
+      delay: (i) => i < perm.length ? stg(permObjs[i], i, permObjs) : rows[i - perm.length].d,
+      frame: (i, t) => {
+        if (i < perm.length) {
+          const h = pf[i].h * t;
+          perm[i].setAttribute("y", (pf[i].y + pf[i].h - h).toFixed(2));
+          perm[i].setAttribute("height", h.toFixed(2));
+          return;
+        }
+        const r = rows[i - perm.length];
+        r.bar.setAttribute("width", (r.w * t).toFixed(2));
+        r.count(t);
+      },
+      restore: () => { restore(); restoreTxt(); }
+    });
   }
 
   /* ---------------- Rail ---------------- */
@@ -1098,10 +1276,10 @@ const META = {{META_JSON}};
         const w = g.length * 6.6 + 14;
         if (x + w > cp.x + cp.w) { x = cp.x; y += 25; }
         const right = callRight(state.cohort, c, g);
-        const pg = el("g", { class: "pill" + (state.gene === g ? " sel" : ""), tabindex: 0, role: "button", "aria-label": g + " " + st + (right === null ? "" : right ? ", right direction" : ", wrong direction") }, svg);
+        const pg = el("g", { class: "pill" + (state.gene === g ? " sel" : ""), tabindex: 0, role: "button", "data-comp": cp.id, "data-st": st, "aria-label": g + " " + st + (right === null ? "" : right ? ", right direction" : ", wrong direction") }, svg);
         if (right !== null) el("rect", { x: x - 2.5, y: y - 2.5, width: w + 5, height: 23, rx: 11.5, fill: "none", stroke: right ? "#F8FAFC" : "#64748B", "stroke-width": 1.2, "stroke-dasharray": right ? "none" : "2 2" }, pg);
-        el("rect", { x: x, y: y, width: w, height: 18, rx: 9, fill: st === "up" ? MAP.up : st === "down" ? MAP.down : MAP.none, stroke: st === "none" ? MAP.noneStroke : "none" }, pg);
-        el("text", { x: x + w / 2, y: y + 12.6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: st === "none" ? MAP.noneText : (st === "up" ? "#022C22" : "#FFF1F2") }, pg, g);
+        el("rect", { x: x, y: y, width: w, height: 18, rx: 9, fill: st === "up" ? MAP.up : st === "down" ? MAP.down : MAP.none, stroke: st === "none" ? MAP.noneStroke : "none", class: "pf" }, pg);
+        el("text", { x: x + w / 2, y: y + 12.6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: st === "none" ? MAP.noneText : (st === "up" ? "#022C22" : "#FFF1F2"), class: "pt" }, pg, g);
         pg.addEventListener("click", () => { state.gene = g; renderMap(); renderInspector(); renderScatter(); });
         pg.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.gene = g; renderMap(); renderInspector(); renderScatter(); } });
         x += w + 7;
@@ -1131,6 +1309,51 @@ const META = {{META_JSON}};
     const nWrong = lit.filter((g) => callRight(state.cohort, c, g) === false).length;
     $("#mapCaption").innerHTML = "<b>" + cellLabel(state.cohort, state.cell[state.cohort]) + ": " + nRight + " of " + lit.length +
       " called landmark genes point the same way as the biopsy, " + nWrong + " the opposite way.</b> Solid white ring: right direction; dashed grey ring: wrong direction. Click a gene or compartment title.";
+    chartMotion("map", $("#mapSvg"), state.cohort + ":" + state.cell[state.cohort], mapWave);
+  }
+  // Signaling wave: a pulse hops Nucleus, Keratins, Junctions, MHC surface, invasive ECM, and the called
+  // gene pills in each compartment brighten as it arrives (stagger(14) within a compartment). Only the
+  // pill fill and label fade; the right / wrong direction rings never move, so they stay crisp.
+  const WAVE = [["nucleus", 504, 262], ["keratin", 322, 236], ["junction", 211, 250], ["mhc", 510, 150], ["ecm", 486, 366]];
+  const WAVE_STEP = { nucleus: 0, keratin: 1, cyto: 1, junction: 2, mhc: 3, secreted: 3, innate: 3, ecm: 4 };
+  function mapWave(armed) {
+    const svg = $("#mapSvg"), HOP = 210, PULSE = "#5EEAD4";
+    const fx = el("g", { class: "map-fx" });
+    svg.insertBefore(fx, $(".comp-title", svg));
+    const segs = WAVE.slice(1).map((w, k) => {
+      const a = WAVE[k], len = Math.hypot(w[1] - a[1], w[2] - a[2]);
+      return { len: len, p: el("path", { d: "M" + a[1] + " " + a[2] + " L" + w[1] + " " + w[2], fill: "none", stroke: PULSE, "stroke-width": 2.4, "stroke-linecap": "round",
+        "stroke-dasharray": "20 " + Math.ceil(len + 40), "stroke-dashoffset": 20, opacity: 0 }, fx) };
+    });
+    const rings = WAVE.map((w) => el("ellipse", { cx: w[1], cy: w[2], rx: 6, ry: 4, fill: "none", stroke: PULSE, "stroke-width": 1.6, opacity: 0 }, fx));
+    const byComp = {};
+    $$(".pill", svg).filter((p) => p.dataset.st !== "none").forEach((p) => { (byComp[p.dataset.comp] = byComp[p.dataset.comp] || []).push(p); });
+    const stg = M.A.stagger(14);
+    const pills = [];
+    Object.keys(byComp).forEach((cid) => byComp[cid].forEach((p, j, list) => pills.push({ nodes: [$(".pf", p), $(".pt", p)], d: WAVE_STEP[cid] * HOP + 120 + stg(p, j, list) })));
+    const restore = keep(pills.reduce((a, p) => a.concat(p.nodes), []), ["opacity"]);
+    const nS = segs.length, nR = rings.length;
+    return tween("map", {
+      n: nS + nR + pills.length, armed: armed, duration: 460, ease: "outQuad",
+      delay: (i) => i < nS ? i * HOP : i < nS + nR ? (i - nS) * HOP : pills[i - nS - nR].d,
+      frame: (i, t) => {
+        if (i < nS) {
+          const s = segs[i];
+          s.p.setAttribute("stroke-dashoffset", (20 - t * (s.len + 20)).toFixed(2));
+          s.p.setAttribute("opacity", t > 0 && t < 1 ? 0.95 : 0);
+        } else if (i < nS + nR) {
+          const r = rings[i - nS];
+          r.setAttribute("rx", (6 + 34 * t).toFixed(2));
+          r.setAttribute("ry", (4 + 22 * t).toFixed(2));
+          r.setAttribute("opacity", t > 0 ? (0.8 * (1 - t)).toFixed(3) : 0);
+        } else {
+          const o = (0.22 + 0.78 * t).toFixed(3);
+          pills[i - nS - nR].nodes.forEach((n) => n.setAttribute("opacity", o));
+        }
+      },
+      restore: restore,
+      done: () => fx.remove()
+    });
   }
   function defaultGene(c) {
     const lit = Object.keys(GENE_INFO).filter((g) => geneState(c, g) !== "none");
@@ -1232,7 +1455,8 @@ const META = {{META_JSON}};
       if (!pos.some((p) => clash(p, r))) break;
     }
     const ci = state.cell[state.cohort];
-    el("line", { x1: pos[0][ci][0], y1: pos[0][ci][1], x2: pos[1][ci][0], y2: pos[1][ci][1], stroke: "var(--ink-2)", "stroke-dasharray": "2 3", "stroke-width": 1.2 }, svg);
+    const conn = el("line", { x1: pos[0][ci][0], y1: pos[0][ci][1], x2: pos[1][ci][0], y2: pos[1][ci][1], stroke: "var(--ink-2)", "stroke-dasharray": "2 3", "stroke-width": 1.2 }, svg);
+    const marks = [], rings = [];
     rows.forEach((row, ri) => {
       const sub = dim ? "top-100 r " + fmt(row.top) : "mean r " + fmt(row.mean) + " [" + f4(row.ci[0]) + ", " + f4(row.ci[1]) + "]";
       if (N) {
@@ -1249,7 +1473,7 @@ const META = {{META_JSON}};
         const mark = row.fill
           ? el("circle", { cx: p[0], cy: p[1], r: Lw.rad, fill: col, "fill-opacity": 0.9, "pointer-events": "none" }, g)
           : el("rect", { x: p[0] - Lw.rad + 0.4, y: p[1] - Lw.rad + 0.4, width: 2 * Lw.rad - 0.8, height: 2 * Lw.rad - 0.8, rx: 1, fill: "var(--panel)", stroke: "var(--slate)", "stroke-width": 1.4, "pointer-events": "none" }, g);
-        void mark;
+        marks.push({ mark: mark, hit: hit, ri: ri, i: i, round: row.fill });
         hit.addEventListener("click", () => selectCell(i));
         hit.addEventListener("mousemove", (e) => showTip(e, cellLabel(state.cohort, i) + (cellUnit(cells[i]) ? " | " + cellUnit(cells[i]) : "") + "<br>CellGemma r " + fmt(cg[i]) + "<br>Baseline r " + fmt(d0[i])));
         hit.addEventListener("mouseleave", hideTip);
@@ -1263,7 +1487,7 @@ const META = {{META_JSON}};
         el("path", { d: "M" + xs(row.top) + " " + (row.y - 9) + " l9 9 l-9 9 l-9 -9 Z", fill: row.fill ? "var(--model)" : "var(--slate)", stroke: "var(--panel)", "stroke-width": 2 }, svg);
       }
       const p = pos[ri][ci];
-      el("circle", { cx: p[0], cy: p[1], r: Lw.rad + 4, fill: "none", stroke: "var(--ink)", "stroke-width": 1.8 }, svg);
+      rings.push(el("circle", { cx: p[0], cy: p[1], r: Lw.rad + 4, fill: "none", stroke: "var(--ink)", "stroke-width": 1.8 }, svg));
     });
     // Leader-line callout for the selected cell, placed beside the CellGemma ring on the side with room.
     const sp = pos[0][ci], right = sp[0] < (Lw.L + Lw.R) / 2;
@@ -1291,6 +1515,64 @@ const META = {{META_JSON}};
     $("#benchCaption").innerHTML = dim
       ? "<b>On the 100 most-changed genes, CellGemma scores " + fmt(R.cellgemma_top100_deg_pearson) + " and the baseline " + fmt(R.delta_0_top100_deg_pearson) + ".</b> This score uses the average prediction across cells, so per-cell dots are dimmed."
       : "<b>CellGemma beats the baseline on " + wins + " of " + cells.length + " cells (" + dec + " decoder); median per-cell gap " + fmt(med, 3) + ".</b> Each mark is one cell; brackets are cell-level 95% intervals; the dashed line joins the selected cell's two scores. Click any mark to select that cell.";
+    benchMotion({ cohort: state.cohort, dec: dec, cell: ci, narrow: N, pos: pos, rad: Lw.rad, marks: marks, sel: rings.concat([conn, lead, callout]), frame: [gG, ax] });
+  }
+  // Beeswarm motion. Decoder switch: every mark glides from its old slot to its new one. Cell selection:
+  // the rings close in on the chosen cell. New cohort or first view: marks grow in, left to right.
+  let benchPrev = null;
+  function benchMotion(info) {
+    const prev = benchPrev;
+    benchPrev = info;
+    if (!motionOn()) return;
+    if (!M.seen.bench) { whenSeen("bench", $("#benchSvg"), () => benchTween(info, null, true)); return; }
+    if (!prev || prev.cohort !== info.cohort || prev.narrow !== info.narrow) benchTween(info, null, false);
+    else if (prev.dec !== info.dec) benchTween(info, prev, false);
+    else if (prev.cell !== info.cell) benchSelect(info);
+  }
+  function setMark(m, x, y, r) {
+    if (m.round) { m.mark.setAttribute("cx", x.toFixed(2)); m.mark.setAttribute("cy", y.toFixed(2)); m.mark.setAttribute("r", Math.max(0, r).toFixed(2)); return; }
+    const s = Math.max(0, r - 0.4);
+    m.mark.setAttribute("x", (x - s).toFixed(2)); m.mark.setAttribute("y", (y - s).toFixed(2));
+    m.mark.setAttribute("width", (2 * s).toFixed(2)); m.mark.setAttribute("height", (2 * s).toFixed(2));
+  }
+  function benchTween(info, prev, armed) {
+    const ms = info.marks, nM = ms.length;
+    const restore = keep(ms.map((m) => m.mark), ["cx", "cy", "r", "x", "y", "width", "height"]);
+    const restoreSel = keep(info.sel.concat(prev ? info.frame : []), ["opacity"]);
+    const order = ms.map((m, k) => k).sort((a, b) => info.pos[ms[a].ri][ms[a].i][0] - info.pos[ms[b].ri][ms[b].i][0] || a - b);
+    const rankOf = new Array(nM);
+    order.forEach((k, r) => { rankOf[k] = r; });
+    const stg = M.A.stagger(prev ? 2 : 4), objs = order.map(() => ({}));
+    return tween("bench", {
+      n: nM + 1, armed: armed, duration: prev ? 640 : 520, ease: prev ? "inOutCubic" : "outCubic",
+      delay: (k) => k < nM ? stg(objs[rankOf[k]], rankOf[k], objs) : (prev ? 380 : 4 * nM * 0.6),
+      frame: (k, t) => {
+        if (k === nM) {
+          info.sel.forEach((n) => n.setAttribute("opacity", t.toFixed(3)));
+          if (prev) info.frame.forEach((n) => n.setAttribute("opacity", (0.35 + 0.65 * t).toFixed(3)));
+          return;
+        }
+        const m = ms[k], p = info.pos[m.ri][m.i];
+        if (prev) {
+          const q = prev.pos[m.ri][m.i];
+          setMark(m, q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t, prev.rad + (info.rad - prev.rad) * t);
+        } else setMark(m, p[0], p[1], info.rad * t);
+      },
+      restore: () => { restore(); restoreSel(); }
+    });
+  }
+  function benchSelect(info) {
+    const rings = info.sel.slice(0, 2), rest = info.sel.slice(2), rr = rings.map((n) => num(n, "r"));
+    const restore = keep(info.sel, ["r", "opacity"]);
+    return tween("bench", {
+      n: 2, duration: 420, ease: "outCubic",
+      delay: (k) => k * 120,
+      frame: (k, t) => {
+        if (k === 0) rings.forEach((n, j) => { n.setAttribute("r", (rr[j] + 12 * (1 - t)).toFixed(2)); n.setAttribute("opacity", t.toFixed(3)); });
+        else rest.forEach((n) => n.setAttribute("opacity", t.toFixed(3)));
+      },
+      restore: restore
+    });
   }
 
   /* ---------------- Panel 3: Top-100 DEG scatter ---------------- */
@@ -1332,7 +1614,7 @@ const META = {{META_JSON}};
     const n = pts.length, mx = xsV.reduce((a, b) => a + b, 0) / n, my = pts.reduce((a, p) => a + p.cg, 0) / n;
     let sxy = 0, sxx = 0; pts.forEach((p) => { sxy += (p.true - mx) * (p.cg - my); sxx += (p.true - mx) * (p.true - mx); });
     const slope = sxx ? sxy / sxx : 0, icpt = my - slope * mx;
-    el("line", { x1: X(xd[0]), y1: Y(icpt + slope * xd[0]), x2: X(xd[1]), y2: Y(icpt + slope * xd[1]), stroke: "var(--ink-2)", "stroke-width": 1.4, "stroke-dasharray": "6 4" }, svg);
+    const fit = el("line", { x1: X(xd[0]), y1: Y(icpt + slope * xd[0]), x2: X(xd[1]), y2: Y(icpt + slope * xd[1]), stroke: "var(--ink-2)", "stroke-width": 1.4, "stroke-dasharray": "6 4" }, svg);
     const conc = pts.filter((p) => (p.true > 0 && p.cg > 0) || (p.true < 0 && p.cg < 0)).length;
     el("text", { x: px0, y: 22, class: "lbl-sub" }, svg, N ? "same sign " + conc + " / " + n + " | slope " + slope.toFixed(4)
       : "top-100 r: CellGemma " + fmt(R.cellgemma_top100_deg_pearson) + " | baseline " + fmt(R.delta_0_top100_deg_pearson) + " | least-squares slope " + slope.toFixed(4) + " | same sign " + conc + " / " + n);
@@ -1354,11 +1636,13 @@ const META = {{META_JSON}};
     const sx = (xd[1] - xd[0]) || 1, sy = (yd[1] - yd[0]) || 1;
     const labelSet = new Set(pts.slice().sort((a, b) => Math.hypot(b.true / sx, b.cg / sy) - Math.hypot(a.true / sx, a.cg / sy)).slice(0, N ? 5 : 8).map((p) => p.g));
     if (state.gene && pts.some((p) => p.g === state.gene)) labelSet.add(state.gene);
+    const dots = [];
     pts.forEach((p) => {
       const isL = labelSet.has(p.g), sel = p.g === state.gene, same = (p.true > 0) === (p.cg > 0);
       const cc = el("circle", { cx: X(p.true), cy: Y(p.cg), r: isL ? 4.6 : 3.2,
         fill: same ? "var(--model)" : "var(--panel)", "fill-opacity": same ? (isL ? 1 : 0.55) : 1,
         stroke: sel ? "var(--warn)" : "var(--model)", "stroke-width": sel ? 2.4 : (same ? 0 : 1.3), class: "dot" }, gp);
+      dots.push({ n: cc, d: Math.hypot(p.true / sx, p.cg / sy) });
       cc.addEventListener("mousemove", (e) => showTip(e, "<b>" + p.g + "</b><br>true " + fmt(p.true) + "<br>CellGemma " + fmt(p.cg) + "<br>baseline " + fmt(p.d0) + "<br>" + (same ? "same sign" : "opposite sign")));
       cc.addEventListener("mouseleave", hideTip);
       cc.addEventListener("click", () => { state.gene = p.g; renderMap(); renderInspector(); renderScatter(); });
@@ -1390,6 +1674,25 @@ const META = {{META_JSON}};
     const ratio = Math.max(...xsV.map(Math.abs)) / Math.max(...pts.map((p) => Math.abs(p.cg)));
     $("#scatterCaption").innerHTML = "<b>" + conc + " of " + n + " genes move the same way in the prediction and the biopsy, but predicted changes are about " + ratio.toFixed(0) + "x smaller.</b> " +
       "Axes use separate scales. Filled dot: same sign; open dot: opposite sign; shaded quadrants: agreement; dashed line: least-squares fit. Click a dot to inspect the gene.";
+    chartMotion("scatter", $("#scatterSvg"), key + "|" + N, (armed) => scatterReveal(dots, [fit, gl], armed));
+  }
+  // Top-100 genes appear from the origin outward (nearest first), then the fit line and labels fade in.
+  function scatterReveal(dots, fades, armed) {
+    const order = dots.map((d, k) => k).sort((a, b) => dots[a].d - dots[b].d || a - b);
+    const rankOf = new Array(dots.length);
+    order.forEach((k, r) => { rankOf[k] = r; });
+    const rr = dots.map((d) => num(d.n, "r"));
+    const restore = keep(dots.map((d) => d.n).concat(fades), ["r", "opacity"]);
+    const stg = M.A.stagger(6), objs = order.map(() => ({}));
+    return tween("scatter", {
+      n: dots.length + 1, armed: armed, duration: 460, ease: "outBack(1.4)",
+      delay: (k) => k < dots.length ? stg(objs[rankOf[k]], rankOf[k], objs) : 6 * dots.length * 0.75,
+      frame: (k, t) => {
+        if (k < dots.length) dots[k].n.setAttribute("r", Math.max(0, rr[k] * t).toFixed(2));
+        else fades.forEach((n) => n.setAttribute("opacity", Math.min(1, t).toFixed(3)));
+      },
+      restore: restore
+    });
   }
 
   function renderWorkbench() {
@@ -1470,10 +1773,27 @@ const META = {{META_JSON}};
       const [coh, dec] = k.split("/");
       el("text", { x: 16, y: y + 8, class: "lbl" }, svg, (coh === "oscc_pemt" ? "OSCC" : "Perio") + " / " + dec);
       el("text", { x: 16, y: y + 25, class: "lbl-sub" }, svg, A.true_abs_max.toFixed(2) + " vs " + A.cg_abs_max.toFixed(3));
-      el("rect", { x: L, y: y, width: X(A.true_abs_max) - L, height: 11, rx: 2, fill: "var(--warn)" }, svg);
-      el("rect", { x: L, y: y + 15, width: Math.max(2, X(A.cg_abs_max) - L), height: 11, rx: 2, fill: "var(--model)" }, svg);
-      el("text", { x: 660, y: y + 13, "text-anchor": "end", class: "lbl", fill: "var(--warn)" }, svg, DERIVED.peak_ratio[k].toFixed(1) + "x");
-      el("text", { x: 660, y: y + 29, "text-anchor": "end", class: "lbl-sub" }, svg, DERIVED.p99_ratio[k].toFixed(1) + "x at p99");
+      el("rect", { x: L, y: y, width: X(A.true_abs_max) - L, height: 11, rx: 2, fill: "var(--warn)", class: "ab" }, svg);
+      el("rect", { x: L, y: y + 15, width: Math.max(2, X(A.cg_abs_max) - L), height: 11, rx: 2, fill: "var(--model)", class: "ab" }, svg);
+      el("text", { x: 660, y: y + 13, "text-anchor": "end", class: "lbl at", fill: "var(--warn)" }, svg, DERIVED.peak_ratio[k].toFixed(1) + "x");
+      el("text", { x: 660, y: y + 29, "text-anchor": "end", class: "lbl-sub at" }, svg, DERIVED.p99_ratio[k].toFixed(1) + "x at p99");
+    });
+    whenSeen("amp", svg, () => ampMotion(svg));
+  }
+  // Shrinkage bars: biopsy (amber) then predicted (ink) grow per setup, and the ratios count up to their exact values.
+  function ampMotion(svg) {
+    const bars = $$(".ab", svg), txts = $$(".at", svg);
+    const w = bars.map((b) => num(b, "width")), counts = txts.map(countText);
+    const restore = keep(bars, ["width"]), restoreTxt = keep(txts, [], true);
+    const stg = M.A.stagger(90), objs = bars.map(() => ({}));
+    return tween("amp", {
+      n: bars.length, armed: true, duration: 760, ease: "outCubic",
+      delay: (k) => stg(objs[k], k, objs),
+      frame: (k, t) => {
+        bars[k].setAttribute("width", (w[k] * t).toFixed(2));
+        if (k % 2 === 1) { counts[k - 1](t); counts[k](t); }
+      },
+      restore: () => { restore(); restoreTxt(); }
     });
   }
   let auditDone = false;
@@ -1495,7 +1815,7 @@ const META = {{META_JSON}};
     }
     state.gene = g;
     setView("workbench");
-    $("#inspector").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("#inspector").scrollIntoView({ behavior: scrollBehavior(), block: "center" });
   }));
 
   /* ---------------- Boot ---------------- */
@@ -1503,6 +1823,7 @@ const META = {{META_JSON}};
   renderStage(state.stage);
   renderStageList();
   renderKpis();
+  whenSeen("pipe", $(".schematic-card"), () => animatePipe(0, state.stage, true));
   setView(state.view);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.view === "workbench") { renderBench(); renderScatter(); } });
   let rt = null;
