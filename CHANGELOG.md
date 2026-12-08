@@ -2,9 +2,7 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-Release candidate for 1.0.0. The tag is applied only after the Adversary and Supervisor review rounds sign off.
+## [1.0.0] - 2026-12-08
 
 ### Added
 - `LICENSE` (MIT), `CITATION.cff` (with the `GSE103322` and `GSE164241` source papers), and this changelog.
