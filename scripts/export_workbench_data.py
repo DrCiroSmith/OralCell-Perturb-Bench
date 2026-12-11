@@ -49,7 +49,7 @@ def _fetch_opentargets() -> list[dict[str, str]]:
 
 _LANDMARK_SET = {
     "MMP1", "CDH1", "EPCAM", "DSP", "KRT19", "KRT17", "KRT14", "KRT5", "S100A2",
-    "S100A8", "S100A9", "SERPINE2", "SERPINB5", "SNAI2", "VIM", "PLAU", "SULF1",
+    "S100A8", "S100A9", "SERPINE1", "SERPINE2", "SERPINB5", "LAMB3", "SNAI2", "VIM", "PLAU", "SULF1",
     "SLPI", "TLR4", "IL1B", "PTGS2", "HLA-A", "HLA-B", "HLA-C", "HLA-E", "HLA-DRA",
     "CD74", "B2M", "CXCL13", "CCL4", "MZB1", "IGKC", "NFKBIA", "NLRP3", "ISG15",
     "IFITM1", "IFITM2", "IFITM3", "IRF7", "FCER1G", "SOD2",
@@ -131,15 +131,21 @@ def main() -> int:
             txt = rec["response"]["choices"][0]["text"]
             texts.append(txt)
             up, down = parse_output_sentence(txt, g2i)
+            cell_ok = 0
+            cell_tot = 0
+            cell_zero = 0
             for sign, toks in ((1.0, up), (-1.0, down)):
                 for g in toks:
                     tv = float(true_delta[g2i[g.upper()]])
                     if tv == 0.0:
                         conc["zero_truth_tokens"] += 1
+                        cell_zero += 1
                         continue
                     ok = int(tv * sign > 0)
                     conc["tokens"] += 1
                     conc["concordant"] += ok
+                    cell_tot += 1
+                    cell_ok += ok
                     if g.upper() in top100_set:
                         conc["top100_tokens"] += 1
                         conc["top100_concordant"] += ok
@@ -150,6 +156,9 @@ def main() -> int:
                 "down": _prioritize_genes(down, 24),
                 "n_up": len(up),
                 "n_down": len(down),
+                "conc_ok": cell_ok,
+                "conc_tot": cell_tot,
+                "conc_zero_truth": cell_zero,
                 "r_by_dec": {},
             }
             if ctrl_lin:
@@ -224,6 +233,13 @@ def main() -> int:
         "opentargets": _fetch_opentargets(),
     }
     out_path = Path("data/results/workbench_payload.json")
+    if out_path.exists():
+        try:
+            existing = json.loads(out_path.read_text(encoding="utf-8"))
+            if "stage1_gene_selection" in existing:
+                payload["stage1_gene_selection"] = existing["stage1_gene_selection"]
+        except Exception:
+            pass
     out_path.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Exported {out_path} ({out_path.stat().st_size:,} bytes)")
     return 0

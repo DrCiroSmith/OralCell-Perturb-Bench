@@ -138,6 +138,18 @@ def test_amplitude_kpi_is_computed_not_asserted() -> None:
     assert f"{amp['true_abs_max']:.2f}" in html
 
 
+def test_per_cell_concordance_sums_and_gate4_landmarks() -> None:
+    p = _payload()
+    for coh in ("oscc", "perio"):
+        cells = p["cells"][coh]
+        assert sum(c["conc_ok"] for c in cells) == p["concordance"][coh]["concordant"]
+        assert sum(c["conc_tot"] for c in cells) == p["concordance"][coh]["tokens"]
+        assert sum(c["conc_zero_truth"] for c in cells) == p["concordance"][coh]["zero_truth_tokens"]
+        assert all(c["conc_tot"] > 0 for c in cells)
+    for g in ("CDH1", "LAMB3", "SNAI2", "VIM", "SERPINE1"):
+        assert g in p["truth"]["oscc"]
+
+
 def test_donor_breakdown_matches_cells() -> None:
     p = _payload()
     cells = p["cells"]["perio"]
