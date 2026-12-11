@@ -37,3 +37,17 @@ def test_motion_respects_reduced_motion_and_off_switch() -> None:
     assert 'qs.get("motion") === "off"' in html
     # The page must still render if the library is missing: motion is gated on window.anime.
     assert "window.anime || null" in html
+
+
+def test_studio_fonts_are_vendored_woff2_with_ofl() -> None:
+    fonts = ROOT / "docs/vendor/fonts"
+    for p in (ROOT / "docs/index.html", ROOT / "scripts/studio_template.html"):
+        html = p.read_text(encoding="utf-8")
+        assert "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html
+        urls = re.findall(r'url\("(vendor/fonts/[^"]+\.woff2)"\)', html)
+        assert len(urls) == 4, f"{p.name} font sources: {urls}"
+        for u in urls:
+            blob = (ROOT / "docs" / u).read_bytes()
+            assert blob[:4] == b"wOF2", f"{u} is not a woff2 file"
+    for fam in ("instrumentsans", "instrumentserif", "jetbrainsmono"):
+        assert "SIL OPEN FONT LICENSE" in (fonts / f"OFL-{fam}.txt").read_text(encoding="utf-8").upper()

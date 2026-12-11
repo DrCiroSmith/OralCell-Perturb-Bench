@@ -2,6 +2,19 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Studio redesigned on the shared Castrellon Lab system: archival paper and confocal obsidian palette (emerald and carmine), Instrument Serif headings, Instrument Sans text, and JetBrains Mono data, on a hairline grid with registration reticles and tick rulers in place of rounded shadow cards.
+- The first screen now carries the finding as the headline, three figures read from the results JSON, and the live virtual oral cell, with previous and next cell controls. The four verdicts sit in a hairline ledger below it; the five-step method, KPI figures, and facts move below the workbench.
+- Labels are sentence case throughout, including the cell compartments.
+- The page draws the virtual cell once, in the hero. Selecting a gene or compartment there shows a two-line readout under the cell, and an OSCC / Perio switch sits beside the cell controls. The workbench keeps the control rail, the full gene inspector, the beeswarm, and the Top-100 scatter. On phones the compartments are also available as a list.
+
+### Added
+- Fonts vendored as woff2 under `docs/vendor/fonts/` with their SIL Open Font License files; the page makes no font request to an external host.
+- Ambient hero motion (membrane pulse and mRNA particle flow), a scroll-drawn overlay on the pipeline rail, and spring feedback on button presses. Each is a decorative overlay that tweens no data-bearing attribute, and none runs with `prefers-reduced-motion: reduce`, `?motion=off`, printing, or no Anime.js.
+- `tests/test_vendor_offline.py`: checks that the four font sources are local woff2 files with OFL licenses and that no Google Fonts host is referenced.
+
 ## [1.0.2] - 2026-12-08
 
 ### Added
