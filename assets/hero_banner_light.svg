@@ -6,7 +6,7 @@
 <text x="48.0" y="62.0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#0D9488" text-anchor="start">ZERO-SHOT CLINICAL FALSIFICATION BENCHMARK</text>
 <text x="48.0" y="98.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="32" font-weight="700" fill="#0F172A" text-anchor="start">OralCell-Perturb-Bench</text>
 <text x="48.0" y="126.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14.5" font-weight="500" fill="#334155" text-anchor="start">Can a single-cell AI model predict how oral cancer and gum-disease cells change? Research use only, not a diagnostic.</text>
-<text x="1200.0" y="62.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">Dr. Roi Castrellon, DDS</text>
+<text x="1200.0" y="62.0" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">Roi Castrellon</text>
 <line x1="48" y1="148" x2="1200" y2="148" stroke="#E2DFD6"/>
 <g transform="translate(24,156)">
 <g>

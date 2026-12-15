@@ -448,7 +448,7 @@ def build_hero_svg(data: dict[str, Any], d: dict[str, Any], theme: str) -> str:
     out.append(_t(48, 98, "OralCell-Perturb-Bench", p, size=32, weight=700))
     out.append(_t(48, 126, "Can a single-cell AI model predict how oral cancer and gum-disease cells change? "
                   "Research use only, not a diagnostic.", p, size=14.5, fill="ink2"))
-    out.append(_t(w - 48, 62, "Dr. Roi Castrellon, DDS", p, size=12.5, weight=600, fill="ink2", anchor="end"))
+    out.append(_t(w - 48, 62, "Roi Castrellon", p, size=12.5, weight=600, fill="ink2", anchor="end"))
     out.append(f'<line x1="48" y1="148" x2="{w - 48}" y2="148" stroke="{p["line"]}"/>')
     out.append(schematic_svg(p, d, x0=24, y0=156))
     kpis = [
